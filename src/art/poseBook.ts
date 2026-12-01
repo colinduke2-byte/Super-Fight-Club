@@ -282,7 +282,7 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     uair: uairArm(6, -54, true),
     // dair: the crater hammer: balled up with both fists over the helm, then both pistons rammed straight down under the
     // tucked boots
-    dair: dairDrive(40, -2, 12, {}, [[8, -36], [18, -36]], [0, 0]),
+    dair: dairDrive(40, -4, 24, { tw: 2 }, [[8, -36], [18, -36]], [0, 0]),
   },
   vex: {
     // the second slash comes back the other way, rising off the rear hand; the dash attack is a long low slide
