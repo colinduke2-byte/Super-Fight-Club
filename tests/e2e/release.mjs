@@ -24,6 +24,7 @@ import { pathToFileURL } from 'node:url';
 const target = process.argv[2] || 'dist/super-fight-club.html';
 const base = /^(https?|file):/.test(target) ? target : pathToFileURL(resolve(target)).href;
 const WAIT = Number(process.env.RELEASE_TIMEOUT_MS || 120_000);
+const REPLAY_SECONDS = Number(process.env.REPLAY_SECONDS || 12); // a short timed match that ends by itself
 const BENCH_SECONDS = Number(process.env.BENCH_SECONDS || 10);
 const SETTINGS_KEY = 'sfc.settings.v1'; // src/settings.ts: { version, values }
 const SETTINGS_VERSION = 2;
@@ -139,8 +140,7 @@ async function forceTopKo(page, victim = 1) {
     const s = window.__game.scene.getScene('Match');
     window.__e2eBlasts0 = s.koBlast.blasts.length;
     const f = s.fighters[v];
-    f.y = s.world.blast.top - 300;
-    f.vy = 0;
+    f.placeAt(f.x, s.world.blast.top - 300); // (a bare f.y = ... is undone by the grounded-fighter snap)
   }, victim);
   // (the 'ko' state is brief and the cloud renders at a few fps, so wait for the persistent evidence instead: the KoBlast)
   await page.waitForFunction(() => window.__game.scene.getScene('Match').koBlast.blasts.length > window.__e2eBlasts0, null, { timeout: WAIT });
@@ -155,8 +155,7 @@ async function forceMatchEnd(page) {
       if (m.over) return clearInterval(window.__e2eKill);
       s.fighters.forEach((f, i) => {
         if (i > 0 && !m.scores[i].eliminated && f.state !== 'ko') {
-          f.y = s.world.blast.top - 300;
-          f.vy = 0;
+          f.placeAt(f.x, s.world.blast.top - 300);
         }
       });
     }, 40);
@@ -227,7 +226,7 @@ async function matchChecks(label, reduce) {
 
 async function replayCheck() {
   await attempt('5 replay playback ends on the same world hash', async () => {
-    const page = await openPage(DEV_MATCH, false);
+    const page = await openPage(`${DEV_MATCH}&time=${REPLAY_SECONDS}`, false);
     try {
       await waitMatchRunning(page, 0);
       // record a world hash after every tick of the live match (the scene's world is rebuilt per match: hook this one)
@@ -243,9 +242,8 @@ async function replayCheck() {
         };
         window.__liveWorld = w;
       });
-      await page.waitForFunction(() => window.__hashes.length >= 240, null, { timeout: WAIT }); // ~4 s of play
-      await forceMatchEnd(page);
-      await page.waitForFunction(() => window.__game.scene.isActive('Results'), null, { timeout: WAIT });
+      // (nothing is forced here: a forced KO is not in the recorded inputs, so the replay could not reproduce it)
+      await page.waitForFunction(() => window.__game.scene.isActive('Results'), null, { timeout: WAIT * 2 });
       const live = await page.evaluate(() => ({ ticks: window.__session.replay?.ticks, n: window.__hashes.length, end: window.__hashes[window.__hashes.length - 1] }));
       if (!live.ticks) throw new Fail('no replay was recorded (session.replay empty)');
       // (the scene can step a few more ticks in the frame it leaves for Results: only the recorded ticks count)
