@@ -60,7 +60,7 @@ Owner-cut: right-stick attacks, ledge invulnerability, limb hurtboxes. Lead-cut 
 | ID | Stream | Model | Owns | Depends on | Session | Status |
 |---|---|---|---|---|---|---|
 | M1 | Footstool (engine) + teeter (anim only) + their poses | Opus | fighter.ts, WorldEventType in world.ts, art/poses.ts, poseBook.ts, FighterView.ts anim map, artHashes.json | - | session_01ByytwbXdRjnhrHBStHoNgX | building |
-| M2 | Jab reset (cap 2 per knockdown) + optional per-fighter roll/spot-dodge/air-dodge/shield stats | Opus | fighter.ts (rebases on M1), types.ts CharacterStats, combat.ts | M1 for merge order only | - | check being written |
+| M2 | Jab reset (cap 2 per knockdown) + optional per-fighter roll/spot-dodge/air-dodge/shield stats | Opus | fighter.ts (rebases on M1), types.ts CharacterStats, combat.ts | M1 for merge order only | session_01ByytwY2oFTKGHzxonz6qHZ | building |
 | P1 | Star KO + screen KO (presentation only) | Sonnet | ui/koStyle.ts, KoBlast.ts, KoStarScreen.ts, match/flow.ts, match/state.ts, KO lines of MatchScene/WorldEventFx, 2 sounds | - | session_01ByytwbvGxfSoAcBEeRCvmf | building |
 | A1 | Last-stock / final-30 s / sudden-death music intensity + stinger | Sonnet | src/audio/* (except P1's 2 sounds), one call in flow.ts | - | - | check being written |
 | B1 | Balance identity: weights 80..125+, kill power by class, air feel; later sets M2's new stats | Opus specialist | src/characters/* numbers, docs tables | - | session_01ByytwbCtoQnDu8RQ9axCL3 | building (targets corrected 05:06) |

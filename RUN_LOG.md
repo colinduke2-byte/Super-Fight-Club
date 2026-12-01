@@ -23,3 +23,4 @@
 2026-12-01 05:05 UTC M1 check 8b8c1ad failing 5/13 for intended reasons; M1 worker started session_01ByytwbXdRjnhrHBStHoNgX -> M1
 2026-12-01 05:06 UTC AUD-2 (play/cpu/bal) reported: 21 FIXED, 3 OPEN, 12 UNCLEAR of 37. Wave-2 candidates: H1 hazards (KO% vs 110 floor via STAGEAUDIT on reactor/storm; hazards respect shields), item spawn interval (P3). CPU items mostly fixed. -> lead
 2026-12-01 05:06 UTC AUD-3 (phone/ux/modes) reported: ~39 FIXED, 7 OPEN, ~15 UNCLEAR of 61. OPEN: training help keyboard text (P2), screen readers (P3), story/campaign (P2), more fighters (P2), coin battle / KOTH (P3), 5-8 players (P3), wide-screen char select (P3). -> lead
+2026-12-01 05:06 UTC M2 check 7f6a812 failing 10/13 for intended reasons (jab reset + defensive stats; edge slip confirmed existing). Lead accepts "2 resets" reading (hit during forced-up state counts). M2 worker started session_01ByytwY2oFTKGHzxonz6qHZ, parallel with M1, rebases on M1 before merge -> M2
