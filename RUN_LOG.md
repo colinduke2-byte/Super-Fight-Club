@@ -52,3 +52,4 @@
 2026-12-01 05:30 UTC M2 suite on 481300c (based on main 340da3a): 1306 passed, 20 skipped, 0 failed -> PR #2 MERGED. batch 3 - jab reset + per-fighter defensive stats. Deferred: launch() general lagFrames clear (to C1)
 2026-12-01 05:35 UTC A1 PR #8 lead gate PASS; updated onto main (1ebb3fd), A1.test.ts unchanged since ae47169; suite 1323 passed, 20 skipped, 0 failed -> MERGED. batch 4 - match-state music intensity + final-stock stinger
 2026-12-01 05:33 UTC E2E PR #9 (0a2c1a0): green on pre-P1 main; SENT BACK attempt 1: merge main, real star/screen assertion, robust winner-pose check, music intensity check -> E2E
+2026-12-01 05:38 UTC PERF1 PR #10 head c7e485f: title-interactive 9.0 s -> 0.97 s, first match frame 9.2 -> 3.4 s, art pixel-identical, fixes pre-existing Container crash in LOADING card; 643+/209- lines -> mandatory Fable review started (Fable jobs 4/12) -> PERF1
