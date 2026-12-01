@@ -32,3 +32,6 @@
 2026-12-01 05:11 UTC H1 check 75ea6a5: all hazard KOs already >= 125% (geyser 125, bolts 185-205, spouts 145, avalanche >= 225, stalactites none); audit's ~93% was wrong. Only shield interaction fails (11 tests). H1 worker started session_01ByytwaKMxNPSuUTWFM1jTu, scope = shields block hazards -> H1
 2026-12-01 05:11 UTC F12 asked to add one literal to the helmet union in engine/types.ts (type-only) -> approved
 2026-12-01 05:12 UTC M2 PR #2 head 9c13c53: lead gate PASS (scope ok, tests/accept untouched, defaults preserve hash; concern: jab reset keyed on damage not knockback). Fable PR REVIEW started session_01ByytwbfoKNAZTm5LQzwnkb (Fable jobs 2/12); lead suite rerun in progress -> M2
+2026-12-01 05:12 UTC M1 worker blocked by its own permission check on common.ts / movePoses.ts; lead committed the 2 approved lines to v70/M1 as 75792da -> M1 continues
+2026-12-01 05:12 UTC AUD-4 (art/stage/audio/tech) reported: 23 FIXED, 4 OPEN (P3 tech/stage), 9 UNCLEAR (P1 art items not visually verified). ART-AUDIT started (Opus, renders every fighter's rows) -> lead
+2026-12-01 05:12 UTC M3 check f26d34a: 46/63 fail on base for intended reasons; guards are exact base traces of up-specials/full hops (fragile vs B1). M3 worker started session_01ByytwbmCzxABqqY7dkHgXQ -> M3
