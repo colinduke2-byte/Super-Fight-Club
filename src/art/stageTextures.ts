@@ -2221,17 +2221,32 @@ export function ensureGroundTextures(scene: Phaser.Scene, key: string): void {
 
 /** Generates all stage / background / effect textures. */
 export function buildStageTextures(scene: Phaser.Scene): void {
+  for (const [, build] of stageTextureJobs(scene)) build();
+}
+
+/**
+ * The stage textures as one job per texture (key, build-and-register), in build order, so boot can build them one at a time:
+ * each on demand, the first time something asks for its key, and the rest in idle time (see bootTextures.ts). Every job
+ * draws exactly what buildStageTextures does (each texture has its own seed: the order does not change a pixel).
+ */
+export function stageTextureJobs(scene: Phaser.Scene): [string, () => void][] {
+  const jobs: [string, () => void][] = [];
   const add = (key: string, build: () => HTMLCanvasElement): void => {
-    let c: HTMLCanvasElement;
-    try {
-      c = build();
-    } catch (err) {
-      // no canvas memory (the browser's cap): this texture is skipped, its users draw without it, nothing throws
-      console.warn(`[stageTextures] could not build ${key}:`, err);
-      return;
-    }
-    if (scene.textures.exists(key)) scene.textures.remove(key);
-    addCanvasTexture(scene, key, c);
+    jobs.push([
+      key,
+      () => {
+        let c: HTMLCanvasElement;
+        try {
+          c = build();
+        } catch (err) {
+          // no canvas memory (the browser's cap): this texture is skipped, its users draw without it, nothing throws
+          console.warn(`[stageTextures] could not build ${key}:`, err);
+          return;
+        }
+        if (scene.textures.exists(key)) scene.textures.remove(key);
+        addCanvasTexture(scene, key, c);
+      },
+    ]);
   };
   add('tile-stone', () => stoneTile());
   const SLATE = ['#0e141c', '#18212d', '#243040', '#32425a', '#44587a', '#5a7298'];
@@ -2296,4 +2311,5 @@ export function buildStageTextures(scene: Phaser.Scene): void {
     px(g, '#ffffff', 0, 0, 4, 4);
     return p;
   });
+  return jobs;
 }

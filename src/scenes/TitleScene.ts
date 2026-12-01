@@ -2,6 +2,7 @@ import { startDemo } from '../game/demo';
 import { releaseUnusedOutfits } from './outfits';
 import Phaser from 'phaser';
 import { ensureFightersReady, fighterAnimKey, fighterTextureKey, uiTexK } from '../art/proceduralFighter';
+import { SheetPriority } from '../art/sheetPool';
 import { CHARACTER_LIST } from '../characters';
 import { inputManager } from '../input/inputManager';
 import { keyboardHub } from '../input/keyboard';
@@ -112,7 +113,8 @@ export class TitleScene extends MenuScene {
     this.sprites = CHARACTER_LIST.map(() => null);
     this.addArrivals();
     const missing = CHARACTER_LIST.filter((c) => !this.textures.exists(fighterTextureKey(c.id)));
-    if (missing.length) ensureFightersReady(this, missing).catch(() => undefined);
+    // (at background priority: a screen that is waiting for a sheet goes first)
+    if (missing.length) ensureFightersReady(this, missing, SheetPriority.background).catch(() => undefined);
     for (const c of CHARACTER_LIST) this.names.push(text(this, this.ui, c.name, parseInt(c.sprite.placeholder.accent.slice(1), 16)).setOrigin(0.5));
     // a white flash over everything when the player presses in
     this.flash = this.add.rectangle(0, 0, 1, 1, 0xffffff, 1).setOrigin(0, 0).setAlpha(0);

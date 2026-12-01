@@ -23,11 +23,14 @@ export function hudUnit(h: number): number {
  * The card shown while a match's art is still being built: a menu panel with LOADING over the stage's name and three pips
  * that light in turn (held still under REDUCE MOTION). Destroying the returned container ends it.
  */
-export function loadingCard(scene: Phaser.Scene, layer: Phaser.GameObjects.Layer, stageName: string): Phaser.GameObjects.Container {
+export function loadingCard(scene: Phaser.Scene, layer: Phaser.GameObjects.Layer, stageName: string): { destroy(): void } {
   const w = scene.scale.width;
   const h = scene.scale.height;
   const u = hudUnit(h);
-  const c = scene.add.container(Math.round(w / 2), Math.round(h / 2));
+  // (no Container: the production build's trimmed Phaser has none, see src/vendor/phaser-trimmed.js; the parts are placed
+  // around the centre themselves)
+  const cx = Math.round(w / 2);
+  const cy = Math.round(h / 2);
   const head = scene.add.bitmapText(0, 0, PIXEL_FONT, 'LOADING').setOrigin(0.5).setScale(u * 2).setTint(COLORS.title);
   const name = scene.add.bitmapText(0, 0, PIXEL_FONT, up(stageName)).setOrigin(0.5).setTint(COLORS.dim);
   name.setScale(Math.max(1, Math.min(u, Math.floor((w * 0.8) / Math.max(1, textPx(name))))));
@@ -48,10 +51,17 @@ export function loadingCard(scene: Phaser.Scene, layer: Phaser.GameObjects.Layer
   };
   draw();
   const timer = scene.time.addEvent({ delay: 220, loop: true, callback: () => (n++, draw()) });
-  c.add([g, pips, head, name]);
-  c.once('destroy', () => timer.remove());
-  layer.add(c);
-  return c;
+  const parts = [g, pips, head, name];
+  for (const o of parts) {
+    o.setPosition(o.x + cx, o.y + cy);
+    layer.add(o);
+  }
+  return {
+    destroy: () => {
+      timer.remove();
+      for (const o of parts) o.destroy();
+    },
+  };
 }
 
 /** Device pixels per CSS pixel of the canvas. */
