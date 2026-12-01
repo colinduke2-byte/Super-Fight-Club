@@ -14,14 +14,16 @@
  *   last look = the test fails. The chance of "proving" a step that is really a coin flip is at most the sum of the
  *   ALPHA (Bonferroni: 0.05), whatever the step; a strong step (about 75% wins) is proven at the first look (120 games),
  *   a thin one (about 56%) needs more. Deterministic: the same build plays the same games and gets the same verdict.
- * - Power, from a 1000-game measurement per step on the v70 build: the top steps win .56-.62. At the last look (1000
- *   games, threshold about .53) a step at .56 fails with about 3% chance, one at .58 with well under 1%.
+ * - Power, from a 1000-game measurement per step on the v70 build: the top steps win .56-.62. At the last look (2000
+ *   games, threshold about .52) a step at .56 fails about 1 run in 10,000, one at .54 about 1 in 25. The long last look
+ *   costs nothing on a passing run: a step at .56-.62 is normally proven by 400 games; it is only played out when a step
+ *   is already unproven at 400 (about 30 s more per such step).
  */
 import { CHARACTERS } from '../src/characters';
 import { competitiveStages, playMatch } from './tools/matchSim';
 
 /** Decisive games at each look, and the one-sided error spent at it (sum 0.05). */
-export const LOOKS = [120, 400, 1000] as const;
+export const LOOKS = [120, 400, 2000] as const;
 export const ALPHA = [0.005, 0.015, 0.03] as const;
 
 /** One-sided upper normal quantile z with P(Z > z) = a (Acklam's rational approximation; |error| < 1e-8 for these a). */

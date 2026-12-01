@@ -98,10 +98,14 @@ export function travel(m: MoveDef | undefined, decel: number, upTo = Infinity): 
  * Where a grounded move started now carries the fighter, following the engine's order (Fighter.updateAttack): the entry
  * speed `v0` (px/frame, + = the way the move faces) keeps sliding, `hold` extra frames are spent on the charge frame of a
  * held charge (Charge Shoulder, smash charge), each motion step sets / adds speed, friction `decel` bleeds it off every frame,
- * and `drift` (px/frame, a conveyor) is added on top. Returns the furthest px reached [forward, backward]. `travel` is the
- * from-a-standstill special case of this (no momentum, no hold, plain footing).
+ * and `drift` (px/frame, a conveyor) is added on top. Returns the furthest px reached [forward, backward] in a shared array
+ * (overwritten by the next call: read it at once). `travel` is the from-a-standstill special case of this (no momentum, no
+ * hold, plain footing). No move (`m` undefined) = a hold with no end in sight (the charge bank): attack friction all the way.
+ * Only `motion` steps are modelled: travel from teleport events or behaviour hooks (Blink Strike, Rime's upB, Brick's
+ * ground spin) and rising moves (which leave the ground) are outside it.
  */
-export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hold = 0, drift = 0): [number, number] {
+const slideOut: [number, number] = [0, 0];
+export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hold = 0, drift = 0): readonly [number, number] {
   let v = v0;
   let d = 0;
   let fwd = 0;
@@ -123,14 +127,17 @@ export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hol
     if (d > fwd) fwd = d;
     if (-d > back) back = -d;
   }
-  // speed left when the move ends: the rest of the slide, braking at the idle rate (attack friction is 0.7 of it, see attackDecel)
+  // speed left when the move ends: the rest of the slide, braking at the idle rate (attack friction is 0.7 of it, see
+  // attackDecel); with no move, the whole hold is in the attack state, so attack friction
   if (v !== 0 && decel > 0) {
-    const brake = decel / 0.7;
+    const brake = m ? decel / 0.7 : decel;
     const rest = (v * v) / (2 * brake) + Math.abs(v) / 2;
     if (v > 0) fwd = Math.max(fwd, d + rest);
     else back = Math.max(back, -d + rest);
   }
-  return [fwd, back];
+  slideOut[0] = fwd;
+  slideOut[1] = back;
+  return slideOut;
 }
 
 /** Frames a CPU holding the button for `holdFrames` from the press spends on move `m`'s charge frame (0 without a charge). */

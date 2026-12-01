@@ -34,9 +34,9 @@ describe('skill ladder statistics', () => {
     expect(r.proven).toBeLessThan(0.05 + 0.01); // Monte Carlo slack (sd ~0.0035)
   });
 
-  it('a step at 56% wins (the thinnest measured) fails rarely; one at 75% is proven at the first look', () => {
-    const thin = simulate(0.56, 2000, 2);
-    expect(thin.proven).toBeGreaterThan(0.96);
+  it('a step at 54% (below the thinnest measured, 56%) is still proven; one at 75% is proven at the first look', () => {
+    const thin = simulate(0.54, 2000, 2);
+    expect(thin.proven).toBeGreaterThan(0.93);
     const strong = simulate(0.75, 1000, 3);
     expect(strong.first).toBeGreaterThan(0.99);
     expect(strong.games).toBeLessThan(LOOKS[0] + 5);

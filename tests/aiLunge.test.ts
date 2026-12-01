@@ -74,6 +74,37 @@ describe('CPU lunge prediction (slidePath)', () => {
     });
   }
 
+  // the charge bank (CPU plan 'bank': Special held 66 frames, Shield at 62 stores the charge): the move never gets past its
+  // charge frame, so the whole slide is at attack friction (slidePath with no move)
+  for (const [v0, ice] of [
+    [2.4, false],
+    [2.4, true],
+  ] as const) {
+    it(`matches the engine: a banked charge entered at ${v0} px/f, ${ice ? 'ice' : 'plain floor'}`, () => {
+      const world = new World(floor(ice));
+      const f = new Fighter(0, brick);
+      world.addFighter(f);
+      const pl = world.platforms[0];
+      f.spawn(pl.x + 30, pl.top - 1, 1);
+      const inp = makeInput();
+      for (let t = 0; t < 30; t++) world.step([inp]);
+      const x0 = f.x;
+      f.vx = v0;
+      for (let t = 0; t < 240; t++) {
+        inp.held = t < 66 ? Button.Special : 0;
+        inp.pressed = t === 0 ? Button.Special : t === 62 ? Button.Shield : 0;
+        if (t === 62) inp.held |= Button.Shield;
+        world.step([inp]);
+        if (t > 70 && f.state !== 'attack' && Math.abs(f.vx) < 0.01) break;
+      }
+      expect(f.res.punch, 'the charge was banked').toBeGreaterThan(0);
+      const real = f.x - x0;
+      const [fwd] = slidePath(undefined, decel * (ice ? 0.15 : 1), v0);
+      expect(fwd, `real ${real.toFixed(1)}`).toBeGreaterThan(real - 4);
+      expect(fwd, `real ${real.toFixed(1)}`).toBeLessThan(real + 12);
+    });
+  }
+
   it('the standstill travel badly under-reads a sprint into a held shoulder on ice (the bug it replaces)', () => {
     const real = engineSlide('brick', 2.4, 26, true);
     expect(travel(shoulder, decel)).toBeLessThan(real / 2);

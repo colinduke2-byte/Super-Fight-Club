@@ -7,7 +7,7 @@ import { describeStep, ladderStep } from './ladderStats';
  * thinnest steps (8, 9) are in aiLadderTop.test.ts so the two halves run side by side.
  */
 describe('CPU skill ladder', () => {
-  it('skill N beats skill N-1 (one-sided 95% bound above 50%), for N = 2..7', () => {
+  it('skill N beats skill N-1 (one-sided bound above 50%, 95% overall), for N = 2..7', () => {
     const rs = [2, 3, 4, 5, 6, 7].map(ladderStep);
     const log = rs.map(describeStep).join(', ');
     if (process.env.LADDER_LOG) process.stdout.write(`${log}\n`); // console.log is swallowed by the runner
