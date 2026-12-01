@@ -1805,11 +1805,10 @@ export class CpuController implements Controller {
       // any ground move started while still sliding toward an edge (a landing, a run) carries that slide with it
       const sl = Math.sign(self.vx);
       if (grounded && Math.abs(self.vx) > 0.8 && this.lungesOff(self, Math.abs(self.vx) * 12 + (m.charge ? 30 : 0) + (sl === fwdDir ? m.travel : 0), sl)) return;
-      // the full slide of the move started now, with its charge hold and the footing (see slidesOff): specials play out to
-      // their end, and so do normals where nothing ends them at the edge (a smash or dash attack started on the lip). A
-      // smash is held at most 10 + 40 x charge frames (execMove)
-      const hold = m.kind === 'special' ? (ai.holds[m.slot ?? m.id] ?? 0) : m.charge ? Math.round(10 + 40 * p.charge) : 0;
-      if (SLIDE_AWARE_LUNGES && grounded && this.slidesOff(self, self.data.moves[m.id], fwdDir, hold)) return;
+      // a special plays out to its end: the full slide, with its charge hold and the footing (see slidesOff). Normals keep
+      // the rough tests above: the engine's edge cancel (EDGE_CANCEL) ends one that slides off, and refusing them at the
+      // edge measured worse (more self-destructs from what the CPU did instead)
+      if (SLIDE_AWARE_LUNGES && grounded && m.kind === 'special' && this.slidesOff(self, self.data.moves[m.id], fwdDir, ai.holds[m.slot ?? m.id] ?? 0)) return;
       if (!grounded && m.kind === 'special' && m.travel > 0 && this.airLungesOff(self, world, m.travel, fwdDir)) return;
       // the target cannot be hurt for the whole of this move's hit (respawn / roll / get-up invincibility)
       if (tgt.invuln >= m.startup + m.active) return;
