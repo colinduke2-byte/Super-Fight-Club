@@ -273,8 +273,20 @@ function artVersion(): Promise<string | null> {
 }
 
 function inline(task: ArtTask): unknown {
-  if (task.kind === 'sheet') return packedHeroSheet(task.spec);
-  return task.kind === 'mass' ? stageMassPixels(...task.args) : platformArtPixels(...task.args);
+  const t0 = performance.now();
+  const out = task.kind === 'sheet' ? packedHeroSheet(task.spec) : task.kind === 'mass' ? stageMassPixels(...task.args) : platformArtPixels(...task.args);
+  // main-thread art time, for diagnostics (tests/e2e/smoke.mjs prints `art:*` measures)
+  measure(`art:inline:${task.kind}:${costOf(task)}`, t0);
+  return out;
+}
+
+/** A diagnostic timing entry (never throws: performance.measure is missing or strict in some environments). */
+function measure(name: string, start: number): void {
+  try {
+    performance.measure(name, { start });
+  } catch {
+    /* diagnostics only */
+  }
 }
 
 function costOf(task: ArtTask): number {
@@ -283,12 +295,16 @@ function costOf(task: ArtTask): number {
 
 async function run<T>(task: ArtTask, cacheKey?: string, id?: string): Promise<T> {
   if (failed) return inlineLater<T>(task, id);
+  const t0 = performance.now();
   try {
-    return await new Promise<T>((resolve, reject) => {
+    const out = await new Promise<T>((resolve, reject) => {
       const prio = id !== undefined ? (wanted.get(id) ?? SheetPriority.now) : SheetPriority.now;
       queue.push({ job: nextJob++, task, cacheKey, cost: costOf(task), prio, id, resolve: resolve as (px: unknown) => void, reject });
       schedulePump();
     });
+    // submit to result, on a worker (diagnostics)
+    measure(`art:worker:${task.kind}:${costOf(task)}`, t0);
+    return out;
   } catch (err) {
     console.warn('[sheetPool] worker job failed, building inline:', err);
     // only this job falls back; an inline failure propagates to the caller

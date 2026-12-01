@@ -115,9 +115,15 @@ export function gateScene(scene: Phaser.Scene, needs: () => readonly CharacterDa
       label?.destroy();
       label = null;
     });
+    const t0 = performance.now();
     wait(scene, missing)
       .catch((err: unknown) => console.warn(`[art] ${scene.sys.settings.key}: waiting for sheets failed, building anyway:`, err))
       .then(() => {
+        try {
+          performance.measure(`art:gate:${scene.sys.settings.key}:${missing.map((c) => c.id).join(',')}`, { start: t0 });
+        } catch {
+          /* diagnostics only */
+        }
         if (visit === my) ready = { visit: my, data };
       });
   };
