@@ -38,6 +38,7 @@ import { EntityViews } from '../ui/EntityViews';
 import { FighterView } from '../ui/FighterView';
 import { HazardView } from '../ui/HazardView';
 import { KoBlast } from '../ui/KoBlast';
+import { KoStarScreen } from '../ui/KoStarScreen';
 import { LaunchView } from '../ui/LaunchView';
 import { COLORS } from '../ui/menuKit';
 import { OffscreenBubbles } from '../ui/OffscreenBubbles';
@@ -151,6 +152,7 @@ export class MatchScene extends Phaser.Scene {
   debug!: DebugOverlay;
   perf!: PerfCounter;
   koBlast!: KoBlast;
+  koStarScreen!: KoStarScreen;
   bubbles!: OffscreenBubbles;
   tags!: PlayerTags;
   bubblesSay!: TauntBubbles;
@@ -399,6 +401,7 @@ export class MatchScene extends Phaser.Scene {
     this.debug = new DebugOverlay(this, this.worldLayer, this.uiLayer, this.world, this.views, fontPx);
 
     this.koBlast = new KoBlast(this, this.uiLayer);
+    this.koStarScreen = new KoStarScreen(this, this.uiLayer);
     this.targetView = this.isTargets ? new TargetView(this, this.worldLayer, this.world) : null;
     this.launchView = this.launch ? new LaunchView(this, this.worldLayer, this.launch, bestLaunch(this.slots[0].character), stage.blast.right - 400) : null;
     const tagColors = this.fighters.map((f) => (f.team >= 0 ? COLORS.p[f.team] : COLORS.p[f.id % 4]));
@@ -635,6 +638,7 @@ export class MatchScene extends Phaser.Scene {
 
     this.hud.update();
     this.koBlast.update(Math.min(frameMs, 50) / 1000, this.scale.width, this.scale.height);
+    this.koStarScreen.update(Math.min(frameMs, 50) / 1000, this.scale.width, this.scale.height);
     const hu = hudUnit(this.scale.height);
     const view = this.camera.view;
     this.tags.update(view, this.scale.width, this.scale.height, hu);
