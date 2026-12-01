@@ -27,11 +27,11 @@ export const CHARACTERS: Record<string, CharacterData> = {
   [rime.id]: rime,
   [havoc.id]: havoc,
   [meridian.id]: meridian,
-  // the playable Overseer (the boss's art at fighter scale) comes last, after the ten
+  // the playable Overseer (the boss's art at fighter scale) comes last, after the eleven
   [overseerVersus.id]: overseerVersus,
 };
 export const CHARACTER_LIST: CharacterData[] = Object.values(CHARACTERS);
-/** The ten core fighters (the roster without the playable Overseer): the Gauntlet's lineup. */
+/** The eleven core fighters (the roster without the playable Overseer): the Gauntlet's lineup. */
 export const CORE_CHARACTER_LIST: CharacterData[] = CHARACTER_LIST.filter((c) => c.id !== overseerVersus.id);
 
 /** Non-roster fighters (never in character select): the Arcade Ladder boss (its playable form is `overseer-versus`). */

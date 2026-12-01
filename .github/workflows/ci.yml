@@ -15,7 +15,7 @@ concurrency:
 env:
   # Playwright is not a project dependency; pin the version the smoke test is known to work with
   PLAYWRIGHT_VERSION: 1.56.1
-  # bundle-size budget for the single game chunk, in KB (minified, before gzip)
+  # bundle-size budget for both game scripts together (total JS in dist/assets), in KB (minified, before gzip)
   BUNDLE_BUDGET_KB: 2400
 
 jobs:

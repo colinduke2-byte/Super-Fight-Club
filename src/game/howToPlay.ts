@@ -201,6 +201,18 @@ const PAGES: HowToPage[] = [
     demo: ['vex', ['mv_nair', 'mv_bair', 'mv_dair', 'idle']],
   },
   {
+    title: 'TRICKS',
+    rows: [
+      ['FOOTSTOOL', 'Jump in air onto a rival: you bounce, they get pushed down.'],
+      ['FOOTSTOOL: NO DAMAGE', 'Once per jump. Bounce to recover, or to drive a foe off.'],
+      ['JAB RESET', 'A weak hit on a rival lying after a missed tech pops them up.'],
+      ['EDGE CANCEL', 'A grounded attack that slides off an edge ends: act in air.'],
+      ['RUN TURNAROUND', 'Reverse mid-run and you burst away the other way.'],
+      ['TEETER', 'Standing at an edge, a fighter wobbles. Mind your step.'],
+    ],
+    demo: ['vex', ['idle', 'jump', 'fall', 'run']],
+  },
+  {
     title: 'PHYSICS',
     rows: [
       ['HUMAN CANNONBALL', 'Launch a rival into another: both get hurt.'],
@@ -240,6 +252,7 @@ const PAGES: HowToPage[] = [
     title: 'STAGES',
     rows: [
       ['STAGE HAZARDS', 'Lightning, spouts, avalanches: mind the warning.'],
+      ['SHIELD VS HAZARDS', 'Shields block stage hazards. Shielding a bolt is safe.'],
       ['SOAKED', 'Wet fighters fly further, and fire will not catch.'],
       ['VERSUS SETUP', 'Turn items and hazards on or off.'],
       ['STAGE SELECT', 'Each stage lists its size, platforms and hazard.'],

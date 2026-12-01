@@ -16,7 +16,11 @@ import { sfx } from '../audio/sfx';
 import { COLORS, MenuList, MenuScene, drawButton, drawIcon, pointerXY, tapMin, text, textPx, type IconName, type MenuBackdrop, type MenuItem } from '../ui/menuKit';
 import { PIXEL_FONT } from '../art/pixelFont';
 import { fighterAnimKey, fighterTextureKey, uiTexK } from '../art/proceduralFighter';
-import { CHARACTER_LIST } from '../characters';
+import { CHARACTER_LIST, CORE_CHARACTER_LIST } from '../characters';
+
+/** The Gauntlet runs the core roster (the ladder's pool), spelled out for its blurb. */
+const NUMBER_WORDS = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE', 'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN'];
+const GAUNTLET_COUNT = NUMBER_WORDS[CORE_CHARACTER_LIST.length] ?? String(CORE_CHARACTER_LIST.length);
 import { releaseUnusedOutfits } from './outfits';
 import { drawShowcaseLight } from '../ui/menuBackdrops';
 
@@ -50,7 +54,7 @@ const GROUPS: Group[] = [
       { label: 'CO-OP ARCADE', icon: 'teams', desc: 'TWO PLAYERS, ONE TEAM, THE WHOLE LADDER. THE RIVALS COME IN PAIRS.', go: (s) => s.startRun({ kind: 'arcade', coop: true }) },
       { label: 'BOSS BATTLE', icon: 'boss', desc: 'STRAIGHT TO THE OVERSEER. PICK A DIFFICULTY; A SECOND PLAYER CAN JOIN AS CO-OP.', go: (s) => s.startRun({ kind: 'boss', coop: true }) },
       { label: 'ENDLESS', icon: 'endless', desc: 'ONE STOCK, RIVAL AFTER RIVAL, EACH SHARPER. HALF YOUR DAMAGE CARRIES OVER. HOW FAR?', go: (s) => s.startRun({ kind: 'endless' }) },
-      { label: 'GAUNTLET', icon: 'gauntlet', desc: 'ALL TEN FIGHTERS IN A ROW ON THEIR HOME STAGES. THREE STOCKS, LITTLE HEALING. RACE THE CLOCK.', go: (s) => s.startRun({ kind: 'gauntlet' }) },
+      { label: 'GAUNTLET', icon: 'gauntlet', desc: `ALL ${GAUNTLET_COUNT} FIGHTERS IN A ROW ON THEIR HOME STAGES. THREE STOCKS, LITTLE HEALING. RACE THE CLOCK.`, go: (s) => s.startRun({ kind: 'gauntlet' }) },
       { label: 'CHALLENGES', icon: 'flag', desc: `${CHALLENGES.length} SET-PIECE FIGHTS, EACH WITH A TWIST. CLEAR THEM ALL.`, go: (s) => s.goTo('Challenges') },
       { label: 'DAILY CHALLENGE', icon: 'daily', desc: 'A NEW CHALLENGE EVERY DAY: TODAY\'S FIGHTER, STAGE, RULE AND GOALS. BEAT YOUR BEST.', go: (s) => s.goTo(startDaily()) },
       {

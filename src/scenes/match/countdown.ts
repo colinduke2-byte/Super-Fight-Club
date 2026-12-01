@@ -13,8 +13,8 @@ export const COUNT_STEP = 36;
 export const COUNTDOWN = COUNT_STEP * 3 + 40;
 
 /** How each fighter arrives during READY (visual only: the sim is frozen until GO). */
-type Entrance = 'slam' | 'jet' | 'blink' | 'rune' | 'flame' | 'glide' | 'splash' | 'erupt' | 'fade';
-const ENTRANCES: Record<string, Entrance> = { brick: 'slam', gizmo: 'jet', vex: 'blink', nova: 'rune', agni: 'flame', halcyon: 'glide', riptide: 'splash', obelisk: 'erupt', rime: 'blink', havoc: 'slam', overseer: 'rune', 'overseer-versus': 'rune' };
+type Entrance = 'slam' | 'jet' | 'blink' | 'rune' | 'flame' | 'glide' | 'splash' | 'erupt' | 'dawn' | 'fade';
+const ENTRANCES: Record<string, Entrance> = { brick: 'slam', gizmo: 'jet', vex: 'blink', nova: 'rune', agni: 'flame', halcyon: 'glide', riptide: 'splash', obelisk: 'erupt', rime: 'blink', havoc: 'slam', meridian: 'dawn', overseer: 'rune', 'overseer-versus': 'rune' };
 
 /** The pre-match READY / 3 / 2 / 1 / GO! sequence and the fighters' entrances during it. */
 export class Countdown {
@@ -247,6 +247,18 @@ export class Countdown {
             sfx.play('splash', 0.6, 0);
           }
           if (arrive) e.burst(f.x, f.y - 2, 10, 70, 0xbff0ff, 0.35, 2);
+          break;
+        case 'dawn':
+          // her sun / clock theme: a gold ring turns once like a dial, a flash of dawn light, and she steps out of it
+          a = Math.min(1, k * 2);
+          sy = 0.6 + 0.4 * Math.min(1, k * 1.5);
+          if (start) {
+            e.ring(f.x, f.y - f.h / 2, 46, 0xffd46a, 0.55);
+            e.flash(f.x, f.y - f.h / 2, 1.6, 0xfff0b0);
+            sfx.play('ready', 0.4, 0);
+          }
+          if (fresh && k > 0 && k < 1) e.burst(f.x, f.y - f.h / 2, 1, 40, 0xffc64a, 0.3, 2);
+          if (arrive) e.ring(f.x, f.y - 2, 30, 0xfff0b0, 0.3);
           break;
         case 'erupt':
           // bursts up out of the ground in a spray of rock and crystal, and lands with a thud
