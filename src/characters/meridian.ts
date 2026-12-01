@@ -90,7 +90,7 @@ export const meridian: CharacterData = {
     },
   },
   stats: {
-    weight: 94,
+    weight: 97,
     runSpeed: 2.9,
     airSpeed: 2.3,
     groundAccel: 0.38,

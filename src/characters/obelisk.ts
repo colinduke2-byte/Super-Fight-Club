@@ -83,6 +83,9 @@ export const obelisk: CharacterData = {
     doubleJumpHeight: 52,
     doubleJumps: 1,
     jumpsquatFrames: 4,
+    shieldSize: 1.08,
+    rollSpeed: 3.2,
+    rollFrames: 34,
   },
   body: { width: 17, height: 30, footHalfWidth: 6 },
   // pillar parkour: kick off the side of a pillar (or any wall)

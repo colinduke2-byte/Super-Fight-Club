@@ -64,7 +64,7 @@ export const riptide: CharacterData = {
     rival: { taunt: 'Agni! You dried out my pits. Time for a cold shower.', victory: 'Hiss all you like, hothead. The water always wins.' },
   },
   stats: {
-    weight: 102,
+    weight: 106,
     runSpeed: 2.05,
     airSpeed: 1.75,
     groundAccel: 0.26,
@@ -79,6 +79,9 @@ export const riptide: CharacterData = {
     doubleJumpHeight: 50,
     doubleJumps: 1,
     jumpsquatFrames: 4,
+    shieldSize: 1.08,
+    rollSpeed: 3.2,
+    rollFrames: 34,
   },
   body: { width: 19, height: 28, footHalfWidth: 6 },
   sprite: {

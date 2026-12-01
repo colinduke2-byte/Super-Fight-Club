@@ -40,7 +40,7 @@ export const overseerVersus: CharacterData = {
     rival: { taunt: 'Gizmo. You wrote my first line of code. I have questions about the rest.', victory: 'Thank you for building me. I will take it from here.' },
   },
   stats: {
-    weight: 115,
+    weight: 118,
     runSpeed: 2.1,
     airSpeed: 1.7,
     groundAccel: 0.2,
@@ -55,6 +55,9 @@ export const overseerVersus: CharacterData = {
     doubleJumpHeight: 54,
     doubleJumps: 1,
     jumpsquatFrames: 5,
+    shieldSize: 1.15,
+    rollSpeed: 3.0,
+    rollFrames: 36,
   },
   // the boss's body (36 x 54) at a fighter's scale
   body: { width: 22, height: 34, footHalfWidth: 9 },
