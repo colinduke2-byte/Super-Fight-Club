@@ -41,3 +41,5 @@
 2026-12-01 05:17 UTC P1 suite on head 9c1b566: 1245 passed, 20 skipped, 0 failed -> PR #3 MERGED, main b4b875b. batch 1 - star/screen KO
 2026-12-01 05:17 UTC H1 PR #4 branch updated onto main (head 571809c); lead suite run in progress -> merge if green
 2026-12-01 05:20 UTC H1 suite on main+H1 (571809c): 1280 passed, 20 skipped, 0 failed -> PR #4 MERGED. batch 2 - shields block hazards
+2026-12-01 05:20 UTC Fable review of #2 (comment 7301641055): 1 BLOCKING (stale lagFrames after cut-short stand-up), HIGH (gate reset on base/setKb <= 32), MEDIUM (reset count restarts per knockdown, 4 resets seen), launch() never clears lagFrames on main. Verdict SENT BACK (attempt 1/2) with fix list -> M2
+2026-12-01 05:20 UTC CLAUDE.md constants rule corrected (docs-only PR #5, merged) -> lead
