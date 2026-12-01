@@ -30,7 +30,7 @@ export interface AiMove {
   /** Px of that travel already covered when the last hitbox ends (what extends the reach). */
   travelHit: number;
   /** The launching hit (strongest base + scaling at ~100%): base, scaling, angle, move weight, damage. Used to predict KOs. */
-  kb: { base: number; scaling: number; angle: number; weight?: number; damage: number; away?: boolean } | null;
+  kb: { base: number; scaling: number; angle: number; weight?: number; damage: number; away?: boolean; setKb?: number } | null;
   /** Aerials: landing lag (frames) if it lands mid-move. */
   landingLag: number;
   /** Specials: the input slot (neutralB / sideB / upB / downB) and, for variant moves, the variant id this entry describes. */
@@ -154,7 +154,7 @@ function launcher(hbs: readonly HitboxDef[], best: AiMove['kb']): AiMove['kb'] {
   let out = best;
   for (const h of hbs) {
     if (h.damage <= 0 && !h.base) continue;
-    if (!out || h.base + h.scaling * 100 > out.base + out.scaling * 100) out = { base: h.base, scaling: h.scaling, angle: h.angle, weight: h.weight, damage: h.damage, away: h.dir === 'away' };
+    if (!out || h.base + h.scaling * 100 > out.base + out.scaling * 100) out = { base: h.base, scaling: h.scaling, angle: h.angle, weight: h.weight, damage: h.damage, away: h.dir === 'away', setKb: h.setKb };
   }
   return out;
 }
