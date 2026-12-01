@@ -1134,9 +1134,8 @@ export class Fighter implements Body {
     this.grabbedBy = -1;
     this.state = 'hitstun';
     this.stateFrame = 0;
-    // a jab-reset stand-up cut short by a launch leaves no landing lag for the next landing (only that case: clearing the lag
-    // on every launch, e.g. an interrupted rebound, is a separate fix that moves existing simulations)
-    if (this.jabResetUp) this.lagFrames = 0;
+    // a launch ends whatever lag was being served (a landing, a rebound, a jab-reset stand-up): the next landing is a fresh one
+    this.lagFrames = 0;
     this.jabResetUp = false;
     this.hitstun = Math.max(1, hitstun);
     this.hitstunTotal = this.hitstun;
