@@ -89,3 +89,4 @@
 2026-12-01 07:18 UTC C1 #16: Fable review no blockers (comment 7303876757); suite 1452 green on 0e06994; branch update docs only -> PR #16 MERGED (main af250b4). batch 11 - CPU footstool edge-guards, jab-reset kill predictor, launch() clears landing lag. Non-blocking items -> C1 follow-up PR
 2026-12-01 07:20 UTC Fable review of #7 (comment 7303922420): no blockers; no loops, normals hash-identical at centre for 12 fighters. Round 1: gate burst on real run speed, dash-special facing patch, verify stale lag after real hit (likely fixed by #16) -> M3
 2026-12-01 07:31 UTC M3 #7 round 1 on 80ea07f (includes main): 1524 passed, 24 skipped, 0 failed -> PR #7 marked ready (was draft) and MERGED. batch 12 - edge cancel, stale landing lag fix, run turnaround burst (gated on real run)
+2026-12-01 07:32 UTC watchdog: B1 active (merging main for round 2; told #16 + #7 merged, main af9c70c). PERF2 waiting on 2 green CI runs; C1 follow-up in progress. Next 07:52
