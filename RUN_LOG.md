@@ -95,3 +95,4 @@
 2026-12-01 07:47 UTC PERF2 on main+PR 1183fa0: 1529 passed, 0 failed; JS 2362 KiB (budget 2400); smoke + release smoke 9/9 -> PR #14 MERGED. batch 13 - bundle under budget, CI browser smoke running again (runner pin, warm-up aware smoke)
 2026-12-01 07:54 UTC release prep: rollback snapshot rollback/v69-live.html + rebuild-from-release/v69 instructions on ops; E2E asked to extend release.mjs for Meridian, footstool, teeter, jab reset, edge cancel (branch v70/E2E-2) -> lead/E2E
 2026-12-01 08:06 UTC E2E-2 PR #18 (tests/e2e/release.mjs only, based on current main): release smoke 15/15 incl. Meridian, footstool, teeter, jab reset, edge cancel -> MERGED (re-run on the RC in the release gate)
+2026-12-01 08:13 UTC C1 follow-up #19 on main+PR 765dc1d: 1532 passed, 0 failed -> MERGED. batch 14 - CPU teleport lunge model, footstool review fixes. Remaining lunge-offs (Riptide ftilt->sideB at lip, Brick neutralB 7 px room) -> next version

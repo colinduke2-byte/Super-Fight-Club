@@ -16,3 +16,5 @@ the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 - Older arcade routes never meet Meridian (runs.test exemption from F12); add her as a foe in some routes and remove the exemption.
 - CPU lunge check doesn't model teleport/behaviour travel (Vex Blink Strike, Rime upB, Overseer-versus upB) (C1 review).
 - Investigate per-match GPU warm-up (shader/texture first use) on low-end devices; CI SwiftShader shows ~4 s at match start (PERF2 bisect). Consider prewarming programs during the VS splash.
+- CPU: 2 remaining lunge-off paths not covered by the lunge check (Riptide ftilt->sideB from the lip; Brick neutralB with 7 px room) (C1 follow-up).
+- CPU: with team attack on, a recovery double jump can footstool a teammate (engine picks nearest body).
