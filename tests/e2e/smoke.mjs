@@ -39,9 +39,48 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const pageErrors = [];
 const consoleErrors = [];
 page.on('pageerror', (e) => pageErrors.push(String(e?.stack || e)));
+/** Every warning / info line, for the diagnostics printed after each match (output only: nothing is asserted on them). */
+const consoleNotes = [];
 page.on('console', (m) => {
   if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 300));
+  else if ((m.type() === 'warning' || m.type() === 'info') && !m.text().includes('GL Driver')) consoleNotes.push(`${m.type()}: ${m.text().slice(0, 200)}`);
 });
+/**
+ * Diagnostics (output only): the page's art and boot timings (`art:*` / `boot:*` performance entries: worker jobs, inline
+ * and main-thread sheet builds, sheet uploads, scene waits) and console notes since the last call.
+ */
+// long main-thread tasks and WebGL context loss / restore, to tell a blocked main thread from a stalled GPU process
+await page.addInitScript(() => {
+  const d = (window.__diag = { longtasks: [], gl: [] });
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) d.longtasks.push([Math.round(e.startTime), Math.round(e.duration)]);
+    }).observe({ type: 'longtask', buffered: true });
+  } catch {
+    /* no long task timing in this browser */
+  }
+  for (const ev of ['webglcontextlost', 'webglcontextrestored']) document.addEventListener(ev, () => d.gl.push([ev, Math.round(performance.now())]), true);
+});
+let diagFrom = 0;
+let notesFrom = 0;
+async function diagnostics(label) {
+  const d = await page.evaluate((from) => {
+    const at = performance.now();
+    const entries = performance
+      .getEntries()
+      .filter((e) => (e.name.startsWith('art:') || e.name.startsWith('boot:')) && e.startTime + e.duration >= from)
+      .map((e) => `${e.name} @${Math.round(e.startTime)}${e.duration ? ` ${Math.round(e.duration)}ms` : ''}`);
+    const long = window.__diag.longtasks.filter(([t, ms]) => t + ms >= from && ms >= 150).map(([t, ms]) => `${ms}ms@${t}`);
+    const gl = window.__diag.gl.filter(([, t]) => t >= from).map(([e, t]) => `${e}@${t}`);
+    return { at, entries, long, gl };
+  }, diagFrom);
+  console.log(`[smoke:diag] ${label}: main-thread tasks >= 150 ms: ${d.long.join(' ') || 'none'}; WebGL context events: ${d.gl.join(' ') || 'none'}`);
+  diagFrom = d.at;
+  console.log(`[smoke:diag] ${label}: ${d.entries.length} art/boot timings${d.entries.length ? '\n  ' + d.entries.join('\n  ') : ''}`);
+  const notes = consoleNotes.slice(notesFrom);
+  notesFrom = consoleNotes.length;
+  if (notes.length) console.log(`[smoke:diag] ${label}: console\n  ${notes.join('\n  ')}`);
+}
 
 let failed = false;
 const t0 = Date.now();
@@ -51,6 +90,8 @@ try {
   await page.goto(url);
   await page.waitForFunction(() => window.__game?.scene?.isActive('Title'), null, { timeout: 180_000 });
   step('Title is up');
+  console.log('[smoke:diag] environment:', JSON.stringify(await page.evaluate(() => ({ cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, ua: navigator.userAgent.replace(/.*(Chrome\/[\d.]+).*/, '$1') }))));
+  await diagnostics('boot');
   for (const { stage, chars } of MATCHES) {
     await page.evaluate(({ stage, chars }) => {
       const s = window.__session;
@@ -67,7 +108,15 @@ try {
     const label = `${stage} (${chars.join(', ')})`;
     step(`match started: ${label}`);
     const f0 = await page.evaluate(() => window.__game.loop.frame);
-    await page.waitForTimeout(MATCH_MS);
+    // the same wait, in one-second samples so a stall shows when it happened (diagnostics only)
+    const perSecond = [];
+    let fPrev = f0;
+    for (let waited = 0; waited < MATCH_MS; waited += 1000) {
+      await page.waitForTimeout(Math.min(1000, MATCH_MS - waited));
+      const f = await page.evaluate(() => window.__game.loop.frame);
+      perSecond.push(f - fPrev);
+      fPrev = f;
+    }
     const state = await page.evaluate(() => ({
       frame: window.__game.loop.frame,
       match: window.__game.scene.isActive('Match'),
@@ -78,6 +127,8 @@ try {
       caught: window.__errors ?? [],
     }));
     step(`after ${MATCH_MS / 1000}s: ${state.frame - f0} frames rendered, match=${state.match} results=${state.results}`);
+    console.log(`[smoke:diag] ${label}: frames per second ${perSecond.join(' ')}`);
+    await diagnostics(label);
     if (state.frame - f0 < 10) {
       console.error(`[smoke] FAIL (${label}): the game loop is not advancing`);
       failed = true;

@@ -21,7 +21,7 @@ env:
 jobs:
   build-test:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +37,8 @@ jobs:
       - name: Build
         run: npx vite build
       - name: Bundle-size budget
+        # THROWAWAY BRANCH ONLY (v70/PERF2-ci-preperf1, never merged): skipped so the browser smoke runs on main's code
+        if: false
         run: |
           node -e '
             const fs = require("fs");
