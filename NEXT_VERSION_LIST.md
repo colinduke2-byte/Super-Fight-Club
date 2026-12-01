@@ -12,3 +12,4 @@ the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 - Gated scenes: VersusSplash/Results wait for base sheets only; a missing outfit builds on the main thread (PERF1 review, pre-existing).
 - StoryScene drops back-up rivals whose sheet is missing (only via ?scene=Story).
 - Stamina mode has no music-intensity trigger (A1).
+- CPU skill levels 6-8 are thin steps (~56% each); retune interpolation or strengthen the 9 anchor (C1 finding).
