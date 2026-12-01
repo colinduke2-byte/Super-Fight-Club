@@ -44,3 +44,5 @@
 2026-12-01 05:20 UTC Fable review of #2 (comment 7301641055): 1 BLOCKING (stale lagFrames after cut-short stand-up), HIGH (gate reset on base/setKb <= 32), MEDIUM (reset count restarts per knockdown, 4 resets seen), launch() never clears lagFrames on main. Verdict SENT BACK (attempt 1/2) with fix list -> M2
 2026-12-01 05:20 UTC CLAUDE.md constants rule corrected (docs-only PR #5, merged) -> lead
 2026-12-01 05:21 UTC A1 check ae47169: 16/17 fail on base for intended reasons (no intensity system exists). A1 worker started (Sonnet) -> A1
+2026-12-01 05:27 UTC M1 PR #6 head 731be57: lead gate PASS (tests/accept untouched, guard against repeat footstools, switchable). Lead added brick/halcyon teeter+footstooled rows + regenerated art hashes (ceea647). Fable PR REVIEW started session_01ByytwYsJ356ppGk7iTtujF (Fable jobs 3/12) -> M1
+2026-12-01 05:27 UTC ART1 check f2fa1ef: 24/42 fail on base (skeleton/alpha measured, calibrated on nova/halcyon/vex/agni); 4 audit claims not reproduced in data (overseer bair, obelisk hurtL/U, riptide lose) so not flagged. ART1 worker started session_01ByytwXr5pj5S5HYsj2FsM1, builds on v70/M1 -> ART1
