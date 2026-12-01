@@ -137,11 +137,13 @@ async function assertTopKoStyle(page) {
 async function forceTopKo(page, victim = 1) {
   await page.evaluate((v) => {
     const s = window.__game.scene.getScene('Match');
+    window.__e2eBlasts0 = s.koBlast.blasts.length;
     const f = s.fighters[v];
     f.y = s.world.blast.top - 300;
     f.vy = 0;
   }, victim);
-  await page.waitForFunction((v) => window.__game.scene.getScene('Match').fighters[v].state === 'ko', victim, { timeout: WAIT });
+  // (the 'ko' state is brief and the cloud renders at a few fps, so wait for the persistent evidence instead: the KoBlast)
+  await page.waitForFunction(() => window.__game.scene.getScene('Match').koBlast.blasts.length > window.__e2eBlasts0, null, { timeout: WAIT });
 }
 
 /** Keeps KO'ing everyone but fighter 0 (through the top zone) until the match is over. */
@@ -246,10 +248,11 @@ async function replayCheck() {
       await page.waitForFunction(() => window.__game.scene.isActive('Results'), null, { timeout: WAIT });
       const live = await page.evaluate(() => ({ ticks: window.__session.replay?.ticks, n: window.__hashes.length, end: window.__hashes[window.__hashes.length - 1] }));
       if (!live.ticks) throw new Fail('no replay was recorded (session.replay empty)');
-      if (live.ticks !== live.n) throw new Fail(`replay has ${live.ticks} ticks but the live match stepped ${live.n}`);
+      // (the scene can step a few more ticks in the frame it leaves for Results: only the recorded ticks count)
+      if (live.n < live.ticks) throw new Fail(`replay has ${live.ticks} ticks but the live match stepped only ${live.n}`);
       // play it back through the game's own replay path (Results' WATCH REPLAY item does the same)
       await page.evaluate(() => {
-        window.__liveHashes = window.__hashes;
+        window.__liveHashes = window.__hashes.slice(0, window.__session.replay.ticks);
         window.__hashes = null;
         window.__session.watchReplay = true;
         window.__game.scene.getScene('Results').scene.start('Match');
@@ -276,12 +279,12 @@ async function replayCheck() {
       await page.waitForFunction(() => window.__game.scene.isActive('Results') && window.__hashes.length > 0, null, { timeout: WAIT });
       const cmp = await page.evaluate(() => {
         const a = window.__liveHashes;
-        const b = window.__hashes;
+        const b = window.__hashes.slice(0, a.length);
         let bad = -1;
         for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) { bad = i; break; }
         return { live: a.length, replay: b.length, firstMismatch: bad, liveEnd: a[a.length - 1], replayEnd: b[b.length - 1] };
       });
-      if (cmp.live !== cmp.replay) throw new Fail(`replay stepped ${cmp.replay} ticks, live ${cmp.live}`);
+      if (cmp.replay < cmp.live) throw new Fail(`replay stepped only ${cmp.replay} of ${cmp.live} recorded ticks`);
       if (cmp.firstMismatch >= 0) throw new Fail(`world hash diverged at tick ${cmp.firstMismatch + 1}`);
       if (cmp.liveEnd !== cmp.replayEnd) throw new Fail(`end hash differs: live ${cmp.liveEnd} vs replay ${cmp.replayEnd}`);
       await expectNoErrors(page);
