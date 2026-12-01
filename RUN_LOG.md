@@ -71,3 +71,4 @@
 2026-12-01 06:27 UTC watchdog: C1 PR1 suite green, SD comparison running; B1 tuning; PERF2 started. Next 06:47
 2026-12-01 06:29 UTC C1 PR #13 head 3169afa: lunge SD 6->0 main, 4->0 main+M3 (2500 skill-9 matches); overall SD 1.30% unchanged; ladder test replaced by paired sequential Wilson-bound test (author chose A before lead's B arrived; 70 s split in 2 parallel files: accepted). Test replaced -> mandatory Fable review started (Fable jobs 6/12) -> C1
 2026-12-01 06:33 UTC F12 on main+PR (0b1bab1): 1431 passed, 21 skipped, 0 failed; smoke pass -> PR #12 MERGED. batch 9 - Meridian, 12th fighter. Lead decision logged: ART1 acceptance roster now includes meridian
+2026-12-01 06:34 UTC PERF2 PR #14 head 844d599: bundle 2705 -> 2391 KB (budget 2400): art code shipped once as artcore script (-222 KB), Phaser trimmed (-92 KB); pixel-identical; touches vite.config.ts + make-artifact.mjs (core) -> mandatory Fable review started (Fable jobs 7/12) -> PERF2
