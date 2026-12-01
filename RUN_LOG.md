@@ -61,3 +61,4 @@
 2026-12-01 05:53 UTC M1 suite on 39588ae (includes main 0f4bf7c): 1352 passed, 20 skipped, 0 failed -> PR #6 MERGED. batch 5 - footstool + teeter + replay rev 2
 2026-12-01 05:57 UTC F12 PR #12 head 4622220: Meridian (sword duelist, counter, EDGE). Accept 10/10, suite 1261 green, lead looked at screenshots (select, swing): PASS on look. 1267+ lines + existing test edits (incl. aiLadder exclusion) -> mandatory Fable review started (Fable jobs 5/12). Its 'mirror match container crash' = pre-existing, fixed by PERF1 #10 -> F12
 2026-12-01 05:56 UTC E2E PR #9 round 1 green (ccc150f, both KO variants seen, winner pose robust); allowed 1 line window.__music in src/main.ts; re-merge main + rerun -> E2E
+2026-12-01 05:59 UTC ART1 suite on bab06b3 (includes main 16a0776): 1394 passed, 20 skipped, 0 failed -> PR #11 MERGED. batch 6 - aerial/hurt/Overseer poses
