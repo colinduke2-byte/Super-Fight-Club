@@ -34,6 +34,7 @@ export const HOME_STAGE: Record<string, string> = {
   rime: 'frostfang',
   riptide: 'wreck',
   vex: 'ring',
+  meridian: 'express',
   // the playable Overseer: its own chamber at the top of the arena
   'overseer-versus': 'apex',
 };
@@ -50,6 +51,8 @@ export const RIVAL: Record<string, string> = {
   vex: 'nova',
   halcyon: 'rime',
   rime: 'halcyon',
+  // the duelist hunts the thief who took the Dial's sun-glass (one-way: Vex's own rival stays Nova)
+  meridian: 'vex',
   // the arena AI's rival is the engineer who wired its brain (one-way: Gizmo's own rival stays Obelisk)
   'overseer-versus': 'gizmo',
 };
@@ -159,6 +162,18 @@ export const ROUTES: Record<string, RouteStep[]> = {
     { title: 'SMASH AND GRAB', stage: 'skyhold', kind: 'brawl', foes: ['rime', 'riptide', 'agni'], reason: 'Everybody wants a piece of the loot, Riptide included. Vex takes them all at once.' },
   ],
 };
+
+// Meridian follows the stolen sun-glass down through the arena to the thief's own ring.
+ROUTES.meridian = [
+  { title: 'FIRST LIGHT', stage: 'classic', kind: 'duel', foes: ['brick'], reason: 'Brick holds the arena gate and asks no questions. Meridian has only one, and it will not wait.' },
+  { title: 'BORROWED TIME', stage: 'reactor', kind: 'duel', foes: ['gizmo'], reason: 'Gizmo\'s reactor clocks are running a little too bright. Meridian knows that light. It was stolen.' },
+  { title: 'TWO HANDS', stage: 'temple', kind: 'team', foes: ['agni', 'riptide'], ally: 'halcyon', reason: 'Halcyon has seen the thief\'s ship pass the sky-gate. Fire and tide stand in the way of the trail.' },
+  { title: 'SHADOW MATCH', stage: 'storm', kind: 'mirror', foes: [], reason: 'A copy of Meridian on the stormspire, matching every stroke. Only one of them keeps true time.' },
+  { title: 'IRON HOUR', stage: 'hollow', kind: 'metal', foes: ['obelisk'], reason: 'Obelisk in the arena\'s steel. A blade does not cut stone; Meridian waits for it to swing.' },
+  { title: 'COLD READING', stage: 'frostfang', kind: 'duel', foes: ['rime'], reason: 'Rime knows what it is to lose a sacred thing. It will still not let a stranger pass the shrine.' },
+  { title: 'THE THIEF\'S RING', stage: 'ring', kind: 'rival', foes: ['vex'], reason: 'The sun-glass hums in Vex\'s vault. Vex offers to sell it back. Meridian offers one stroke of the hour.' },
+  { title: 'LAST STOP', stage: 'express', kind: 'brawl', foes: ['havoc', 'nova', 'halcyon'], reason: 'Every rival left boards the express at once. Meridian has the glass, and the train runs on time.' },
+];
 
 // The playable Overseer meets every other fighter once before it faces its own true form at the Apex.
 ROUTES['overseer-versus'] = [
