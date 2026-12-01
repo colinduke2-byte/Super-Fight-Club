@@ -72,7 +72,7 @@ export const halcyon: CharacterData = {
     rival: { taunt: 'Rime. The bell was lost to the storm. You are welcome to search the clouds.', victory: 'Go home, Rime. The mountain misses you, and the bell is not here.' },
   },
   stats: {
-    weight: 95,
+    weight: 92,
     runSpeed: 2.35,
     airSpeed: 2.2,
     groundAccel: 0.3,

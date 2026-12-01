@@ -52,7 +52,7 @@ export const brick: CharacterData = {
     rival: { taunt: 'Havoc. You want through this gate, you go through me.', victory: 'Gate held. Tell your commander to send someone heavier.' },
   },
   stats: {
-    weight: 120,
+    weight: 128,
     runSpeed: 2.0,
     airSpeed: 1.6,
     groundAccel: 0.22,

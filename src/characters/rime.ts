@@ -80,7 +80,7 @@ export const rime: CharacterData = {
     rival: { taunt: 'Halcyon. The bell rang from your gate last. Ring it again, or answer to winter.', victory: 'The bell comes home, Halcyon. The storm can ask me for it.' },
   },
   stats: {
-    weight: 90,
+    weight: 86,
     runSpeed: 3.2,
     sprintMul: 1.12, // already the fastest runner: the sprint is a smaller step up
     airSpeed: 2.3,
@@ -88,9 +88,9 @@ export const rime: CharacterData = {
     groundFriction: 0.42,
     airAccel: 0.22,
     airFriction: 0.065,
-    gravity: 0.52,
-    fallSpeed: 6.6,
-    fastFallSpeed: 10.4,
+    gravity: 0.54,
+    fallSpeed: 6.9,
+    fastFallSpeed: 10.7,
     jumpHeight: 70,
     shortHopHeight: 30,
     doubleJumpHeight: 58,

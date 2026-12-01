@@ -40,7 +40,7 @@ export const overseerVersus: CharacterData = {
     rival: { taunt: 'Gizmo. You wrote my first line of code. I have questions about the rest.', victory: 'Thank you for building me. I will take it from here.' },
   },
   stats: {
-    weight: 115,
+    weight: 118,
     runSpeed: 2.1,
     airSpeed: 1.7,
     groundAccel: 0.2,

@@ -63,7 +63,7 @@ export const agni: CharacterData = {
     rival: { taunt: 'Riptide. Bring all the water you like. I will boil it.', victory: 'Steam rises, shark sinks. Sit by the fire and dry off.' },
   },
   stats: {
-    weight: 92,
+    weight: 95,
     runSpeed: 2.25,
     airSpeed: 1.7,
     groundAccel: 0.25,

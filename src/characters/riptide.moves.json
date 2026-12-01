@@ -106,7 +106,7 @@
      "y": -16,
      "w": 24,
      "h": 14,
-     "damage": 3,
+     "damage": 2.85,
      "angle": 361,
      "base": 8,
      "scaling": 0.15,
@@ -156,7 +156,7 @@
      "y": -16,
      "w": 26,
      "h": 14,
-     "damage": 2.88,
+     "damage": 2.74,
      "angle": 361,
      "base": 8,
      "scaling": 0.15,
@@ -194,7 +194,7 @@
      "y": -15,
      "w": 32,
      "h": 22,
-     "damage": 5.18,
+     "damage": 4.92,
      "angle": 35,
      "base": 48,
      "scaling": 0.55,
@@ -248,7 +248,7 @@
      "y": -14,
      "w": 44,
      "h": 14,
-     "damage": 8,
+     "damage": 7.6,
      "angle": 38,
      "base": 30,
      "scaling": 0.639,
@@ -310,7 +310,7 @@
      "y": -34,
      "w": 40,
      "h": 30,
-     "damage": 6.34,
+     "damage": 6.02,
      "angle": 88,
      "base": 34,
      "scaling": 0.639,
@@ -369,7 +369,7 @@
      "y": -4,
      "w": 38,
      "h": 10,
-     "damage": 4.8,
+     "damage": 4.56,
      "angle": 72,
      "base": 24,
      "scaling": 0.464,
@@ -417,7 +417,7 @@
      "y": -14,
      "w": 30,
      "h": 26,
-     "damage": 7.87,
+     "damage": 7.48,
      "angle": 48,
      "base": 38,
      "scaling": 0.7,
@@ -528,7 +528,8 @@
      "status": {
       "type": "soak",
       "frames": 120
-     }
+     },
+     "weight": 102
     }
    ],
    "pose": {
@@ -584,7 +585,8 @@
      "status": {
       "type": "soak",
       "frames": 120
-     }
+     },
+     "weight": 102
     }
    ],
    "pose": {
@@ -631,7 +633,8 @@
      "status": {
       "type": "soak",
       "frames": 120
-     }
+     },
+     "weight": 102
     },
     {
      "x": -28,
@@ -647,7 +650,8 @@
       "type": "soak",
       "frames": 120
      },
-     "dir": "away"
+     "dir": "away",
+     "weight": 102
     }
    ],
    "pose": {
@@ -760,7 +764,7 @@
      "y": -16,
      "w": 48,
      "h": 34,
-     "damage": 5.5,
+     "damage": 5.22,
      "angle": 50,
      "base": 32,
      "scaling": 0.618,
@@ -774,14 +778,15 @@
      "status": {
       "type": "soak",
       "frames": 120
-     }
+     },
+     "weight": 102
     },
     {
      "x": 0,
      "y": -16,
      "w": 48,
      "h": 34,
-     "damage": 1.73,
+     "damage": 1.64,
      "angle": 361,
      "base": 10,
      "scaling": 0.1,
@@ -893,7 +898,7 @@
      "y": -10,
      "w": 34,
      "h": 30,
-     "damage": 9.5,
+     "damage": 9.03,
      "angle": 48,
      "base": 34,
      "scaling": 0.742,
@@ -901,7 +906,8 @@
      "status": {
       "type": "soak",
       "frames": 120
-     }
+     },
+     "weight": 102
     }
    ],
    "pose": {
@@ -944,11 +950,12 @@
      "y": -14,
      "w": 30,
      "h": 24,
-     "damage": 9.6,
+     "damage": 9.12,
      "angle": 140,
      "base": 38,
      "scaling": 0.886,
-     "fx": "water"
+     "fx": "water",
+     "weight": 102
     }
    ],
    "pose": {
@@ -990,12 +997,13 @@
      "y": -38,
      "w": 30,
      "h": 26,
-     "damage": 7.1,
+     "damage": 6.74,
      "angle": 85,
      "base": 34,
      "scaling": 0.68,
      "fx": "water",
-     "hitlag": 1.15
+     "hitlag": 1.15,
+     "weight": 102
     }
    ],
    "pose": {
@@ -1037,7 +1045,7 @@
      "y": 4,
      "w": 26,
      "h": 24,
-     "damage": 10.75,
+     "damage": 10.21,
      "angle": 280,
      "base": 28,
      "scaling": 0.567,
@@ -1154,12 +1162,13 @@
      "y": -16,
      "w": 40,
      "h": 34,
-     "damage": 7.68,
+     "damage": 7.3,
      "angle": 40,
      "base": 44,
      "scaling": 0.618,
      "throw": true,
-     "fx": "water"
+     "fx": "water",
+     "weight": 102
     }
    ]
   },
@@ -1184,12 +1193,13 @@
      "y": -16,
      "w": 40,
      "h": 34,
-     "damage": 9.22,
+     "damage": 8.76,
      "angle": 135,
      "base": 42,
      "scaling": 0.742,
      "throw": true,
-     "fx": "water"
+     "fx": "water",
+     "weight": 102
     }
    ]
   },
@@ -1214,12 +1224,13 @@
      "y": -16,
      "w": 40,
      "h": 34,
-     "damage": 5.95,
+     "damage": 5.65,
      "angle": 95,
      "base": 36,
      "scaling": 0.433,
      "throw": true,
-     "fx": "water"
+     "fx": "water",
+     "weight": 102
     }
    ]
   },
@@ -1244,7 +1255,7 @@
      "y": -16,
      "w": 40,
      "h": 34,
-     "damage": 6.34,
+     "damage": 6.02,
      "angle": 78,
      "base": 36,
      "scaling": 0.412,
@@ -1253,7 +1264,8 @@
      "status": {
       "type": "soak",
       "frames": 120
-     }
+     },
+     "weight": 102
     }
    ]
   },
@@ -1430,13 +1442,14 @@
      "y": -14,
      "w": 44,
      "h": 34,
-     "damage": 11.52,
+     "damage": 10.94,
      "angle": 48,
      "base": 56,
      "scaling": 0.845,
      "throw": true,
      "hitlag": 1.3,
-     "fx": "water"
+     "fx": "water",
+     "weight": 102
     }
    ],
    "pose": {
@@ -1549,7 +1562,7 @@
      "y": -22,
      "w": 36,
      "h": 46,
-     "damage": 1.54,
+     "damage": 1.46,
      "angle": 361,
      "base": 8,
      "scaling": 0.1,
@@ -1569,7 +1582,7 @@
      "y": -28,
      "w": 40,
      "h": 46,
-     "damage": 5.38,
+     "damage": 5.11,
      "angle": 84,
      "base": 40,
      "scaling": 0.742,
