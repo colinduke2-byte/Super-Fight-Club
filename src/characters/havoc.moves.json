@@ -322,7 +322,7 @@
      "y": -15,
      "w": 24,
      "h": 12,
-     "damage": 2.72,
+     "damage": 2.58,
      "angle": 361,
      "base": 8,
      "scaling": 0.15,
@@ -362,7 +362,7 @@
      "y": -15,
      "w": 24,
      "h": 12,
-     "damage": 2.52,
+     "damage": 2.39,
      "angle": 361,
      "base": 8,
      "scaling": 0.15,
@@ -400,7 +400,7 @@
      "y": -12,
      "w": 26,
      "h": 18,
-     "damage": 5.33,
+     "damage": 5.06,
      "angle": 45,
      "base": 40,
      "scaling": 0.55,
@@ -452,7 +452,7 @@
      "y": -15,
      "w": 30,
      "h": 16,
-     "damage": 8.24,
+     "damage": 7.83,
      "angle": 38,
      "base": 30,
      "scaling": 0.6,
@@ -491,7 +491,7 @@
      "y": -30,
      "w": 26,
      "h": 30,
-     "damage": 7.76,
+     "damage": 7.37,
      "angle": 90,
      "base": 34,
      "scaling": 0.62,
@@ -535,7 +535,7 @@
      "y": -3,
      "w": 30,
      "h": 10,
-     "damage": 5.82,
+     "damage": 5.53,
      "angle": 70,
      "base": 26,
      "scaling": 0.45,
@@ -582,7 +582,7 @@
      "y": -14,
      "w": 28,
      "h": 24,
-     "damage": 8.24,
+     "damage": 7.83,
      "angle": 50,
      "base": 36,
      "scaling": 0.62,
@@ -642,7 +642,8 @@
      "angle": 150,
      "base": 34,
      "scaling": 0.5,
-     "fx": "blast"
+     "fx": "blast",
+     "weight": 95
     }
    ]
   },
@@ -832,7 +833,7 @@
      "y": -14,
      "w": 44,
      "h": 26,
-     "damage": 2.91,
+     "damage": 2.76,
      "angle": 361,
      "base": 14,
      "scaling": 0.15,
@@ -850,7 +851,7 @@
      "y": -14,
      "w": 46,
      "h": 28,
-     "damage": 5.82,
+     "damage": 5.53,
      "angle": 48,
      "base": 34,
      "scaling": 0.6,
@@ -859,7 +860,8 @@
       10
      ],
      "group": 1,
-     "fx": "kick"
+     "fx": "kick",
+     "weight": 95
     }
    ]
   },
@@ -897,7 +899,7 @@
      "y": -10,
      "w": 24,
      "h": 22,
-     "damage": 11.64,
+     "damage": 11.06,
      "angle": 280,
      "base": 28,
      "scaling": 0.55,
@@ -906,14 +908,15 @@
       2
      ],
      "hitlag": 1.3,
-     "fx": "meteor"
+     "fx": "meteor",
+     "weight": 95
     },
     {
      "x": 20,
      "y": -10,
      "w": 24,
      "h": 22,
-     "damage": 8.73,
+     "damage": 8.29,
      "angle": 45,
      "base": 32,
      "scaling": 0.65,
@@ -921,7 +924,8 @@
       3,
       4
      ],
-     "fx": "kick"
+     "fx": "kick",
+     "weight": 95
     }
    ]
   },
@@ -958,12 +962,13 @@
      "y": -12,
      "w": 28,
      "h": 18,
-     "damage": 9.7,
+     "damage": 9.21,
      "angle": 140,
      "base": 34,
      "scaling": 0.82,
      "hitlag": 1.15,
-     "fx": "kick"
+     "fx": "kick",
+     "weight": 95
     }
    ]
   },
@@ -1000,7 +1005,7 @@
      "y": -34,
      "w": 30,
      "h": 26,
-     "damage": 9.21,
+     "damage": 8.75,
      "angle": 88,
      "base": 34,
      "scaling": 0.75,
@@ -1036,7 +1041,7 @@
      "y": 4,
      "w": 24,
      "h": 20,
-     "damage": 1.55,
+     "damage": 1.47,
      "angle": 361,
      "base": 8,
      "scaling": 0.1,
@@ -1056,7 +1061,7 @@
      "y": 4,
      "w": 26,
      "h": 22,
-     "damage": 4.37,
+     "damage": 4.15,
      "angle": 65,
      "base": 26,
      "scaling": 0.45,
@@ -1105,11 +1110,12 @@
      "y": -15,
      "w": 40,
      "h": 34,
-     "damage": 7.76,
+     "damage": 7.37,
      "angle": 40,
      "base": 50,
      "scaling": 0.62,
-     "throw": true
+     "throw": true,
+     "weight": 95
     }
    ]
   },
@@ -1127,11 +1133,12 @@
      "y": -15,
      "w": 40,
      "h": 34,
-     "damage": 9.21,
+     "damage": 8.75,
      "angle": 140,
      "base": 42,
      "scaling": 0.66,
-     "throw": true
+     "throw": true,
+     "weight": 95
     }
    ]
   },
@@ -1149,7 +1156,7 @@
      "y": -15,
      "w": 40,
      "h": 34,
-     "damage": 6.79,
+     "damage": 6.45,
      "angle": 90,
      "base": 46,
      "scaling": 0.55,
@@ -1171,11 +1178,12 @@
      "y": -15,
      "w": 40,
      "h": 34,
-     "damage": 5.82,
+     "damage": 5.53,
      "angle": 80,
      "base": 34,
      "scaling": 0.35,
-     "throw": true
+     "throw": true,
+     "weight": 95
     }
    ]
   },
@@ -1458,7 +1466,7 @@
      "y": -42,
      "w": 30,
      "h": 16,
-     "damage": 1.94,
+     "damage": 1.84,
      "angle": 70,
      "base": 18,
      "scaling": 0.2,

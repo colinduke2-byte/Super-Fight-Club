@@ -18,7 +18,7 @@ export const TRIAL_PLANS: Record<string, TrialPlan> = {
   'halcyon:gale': { gap: 18, segs: [{step: 'jab1', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'neutralB_1', delay: 1, walk: 0, rise: 0, full: false, drift: false}] },
   'halcyon:throw': { gap: 18, segs: [{step: 'uthrow', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'upB', delay: 16, walk: 0, rise: 0, full: false, drift: false}] },
   'havoc:c4': { gap: 18, segs: [{step: 'jab1', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'detonateC4', delay: 8, walk: 0, rise: 0, full: false, drift: false}] },
-  'havoc:combo': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'utilt', delay: 8, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 2, walk: 0, rise: 12, full: false, drift: true}] },
+  'havoc:combo': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'utilt', delay: 8, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 1, walk: 0, rise: 12, full: false, drift: true}] },
   'havoc:throw': { gap: 18, segs: [{step: 'uthrow', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'upB', delay: 3, walk: 14, rise: 0, full: false, drift: false}] },
   'meridian:combo': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'utilt', delay: 6, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 4, walk: 0, rise: 12, full: false, drift: true}] },
   'meridian:edge': { gap: 36, segs: [{step: 'ftilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'sideB_1', delay: 12, walk: 0, rise: 0, full: false, drift: false}] },

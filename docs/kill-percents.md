@@ -16,7 +16,7 @@ Lowest damage percent (steps of 5) at which the move KOs the victim on Skyline C
 
 | fighter | strongest (non-ult) | typical (median of smashes + best aerial) | f-smash | u-smash | ultimate |
 |---|---|---:|---:|---:|---:|
-| brick | f-smash 115B / 115S (125) | 120 | 115B / 115S (125) | 115T | 0S |
+| brick | uair 120T | 125 | 125B / 125S (135) | 125T | 0S |
 | vex | f-smash 125T | 145 | 125T | 135T | 60T |
 | nova | u-smash 130T | 135 | 135B / 135S (145) | 130T | 95B / 120B (145) |
 | gizmo | f-smash 130B / 130S (140) | 140 | 130B / 130S (140) | 135T | 110B / 110S (115) |
@@ -30,17 +30,17 @@ Lowest damage percent (steps of 5) at which the move KOs the victim on Skyline C
 | overseer-versus | u-smash 120T | 130 | 125B / 125S (135) | 120T | 65T |
 
 Median over all fighters vs nova at centre (best rule): smashes 132.5%, f-smash 130%, u-smash 127.5%, d-smash 155%; all non-ultimate moves 150% (CPU-recovery rule: 150%).
-Blast zone of the strict (pure launch) kills over every non-ultimate cell: top 25%, side 75%, bottom 0%.
+Blast zone of the strict (pure launch) kills over every non-ultimate cell: top 26%, side 74%, bottom 0%.
 
 ## Every move
 
 | attacker | move | gizmo centre | gizmo ledge | nova centre | nova ledge | brick centre | brick ledge | measured |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| brick | f-smash | 85S | 65S | 115B / 115S (125) | 80B / 80B (95) | 150B / 150B (175) | 105B / 105B (140) | hitbox 13.64d 38deg b46 s0.88 |
-| brick | u-smash | 90T | 75T | 115T | 115T | 200T | 185T | hitbox 10.61d 82deg b45 s0.807 |
+| brick | f-smash | 95S | 70S | 125B / 125S (135) | 90B / 90B (105) | 165B / 165B (190) | 115B / 115B (150) | hitbox 13.64d 38deg b46 s0.88 |
+| brick | u-smash | 95T | 80T / 85T | 125T | 125T | 210T | 195T | hitbox 10.61d 82deg b45 s0.807 |
 | brick | d-smash | 90S | 70S | 125B / 125S (130) | 85B / 85B (100) | 160B / 160B (185) | 115B / 115B (145) | hitbox 9.1d 40deg b46 s0.89 |
-| brick | bair | 100S | 75S | 130B / 130S (135) | 95B / 95S (110) | 165B / 165B (190) | 120B / 120B (150) | hitbox 8.74d 140deg b40 s0.897 |
-| brick | nair | 120T | 100S | 155T | 135B / 135S (140) | 225B / 225S (245) | 170B / 170B (195) | hitbox 5.52d 50deg b42 s0.797 (+1.4% earlier hits) |
+| brick | bair | 95S | 70S | 125B / 125S (130) | 90B / 90S (100) | 155B / 155B (180) | 115B / 115B (145) | hitbox 8.74d 140deg b40 s0.897 |
+| brick | uair | 95T | 95T | 120T | 120T | 205T | 205T | hitbox 7.82d 85deg b38 s0.747 |
 | brick | bthrow | 125S | 95S | 165B / 165S (175) | 120B / 120B (135) | 210B / 210B (245) | 155B / 155B (195) | hitbox 6.97d 140deg b46 s0.678 |
 | brick | ultimate | 0T | 0S | 0S | 0S | 0S | 0S | cinematic, 30d total |
 | vex | f-smash | 95T | 75S | 125T | 105B / 105S (110) | 185B / 185S (200) | 135B / 135B (160) | hitbox 12.06d 50deg b52.3 s0.994 (+6.5% earlier hits) |
@@ -95,16 +95,16 @@ Blast zone of the strict (pure launch) kills over every non-ultimate cell: top 2
 | rime | f-smash | 100S | 75S | 130B / 130S (140) | 95B / 95B (110) | 165B / 165B (190) | 120B / 120B (155) | hitbox 15.57d 38deg b32 s0.98 (+4% earlier hits) |
 | rime | u-smash | 100T | 100T | 130T | 130T | 215T | 215T | hitbox 17.79d 88deg b34 s0.873 |
 | rime | d-smash | 130S | 100S | 170B / 170S (175) | 125B / 125B (140) | 210B / 210B (240) | 160B / 160B (195) | hitbox 12.6d 361deg b34 s0.86 |
-| rime | bair | 115S | 90S | 150B / 150S (155) | 110B / 110B (125) | 185B / 185B (215) | 140B / 140B (175) | hitbox 13.73d 140deg b34 s0.89 |
-| rime | uair | 165T | 165T | 210T | 210T | - | - | hitbox 5.51d 85deg b34 s0.582 (+2.1% earlier hits) |
-| rime | bthrow | 150S | 115S | 205S | 145B / 145B (160) | 255B / 255B (290) | 190B / 190B (235) | hitbox 12.11d 135deg b48 s0.66 |
+| rime | bair | 115S | 90S | 150B / 150S (155) | 110B / 110B (125) | 185B / 185B (210) | 140B / 140B (175) | hitbox 14.28d 140deg b34 s0.89 |
+| rime | uair | 165T | 165T | 210T | 210T | - | - | hitbox 5.73d 85deg b34 s0.582 (+2.2% earlier hits) |
+| rime | bthrow | 150S | 115S | 205S | 145B / 145B (160) | 255B / 255B (290) | 190B / 190B (230) | hitbox 12.59d 135deg b48 s0.66 |
 | rime | ultimate | 20T | 20T | 55T | 55T | 170T | 160B / 170T | cinematic, 36d total |
 | havoc | f-smash | 100S | 80S | 135B / 135S (140) | 95B / 95B (110) | 170B / 170B (195) | 125B / 125B (155) | projectile rocket 14d 40deg b38 s0.95 |
 | havoc | u-smash | 100T | 100T | 130T | 130T | 220T | 220T | projectile mortar 13d 88deg b40 s0.837 |
 | havoc | d-smash | 125S | 95S | 165S | 120B / 120B (135) | 205B / 205B (230) | 155B / 155B (185) | hitbox 10d 361deg b38 s0.86 |
-| havoc | bair | 130S | 105S | 165B / 165S (175) | 125B / 125B (140) | 210B / 210B (235) | 155B / 155B (195) | hitbox 9.7d 140deg b34 s0.82 |
-| havoc | uair | 125T | 125T | 160T | 160T | 255T | 255T | hitbox 9.21d 88deg b34 s0.75 |
-| havoc | fthrow | 150S | 115S | 200B / 200S (210) | 140B / 140B (165) | 255B / 255B (290) | 185B / 185B (235) | hitbox 7.76d 40deg b50 s0.62 |
+| havoc | bair | 140S | 110S | 180B / 180S (185) | 130B / 130B (150) | 220B / 220B (250) | 170B / 170B (205) | hitbox 9.21d 140deg b34 s0.82 |
+| havoc | uair | 125T | 125T | 160T | 160T | 260T | 260T | hitbox 8.75d 88deg b34 s0.75 |
+| havoc | fthrow | 160S | 125S | 215B / 215S (225) | 155B / 155B (180) | 270B / 270B (-) | 200B / 200B (250) | hitbox 7.37d 40deg b50 s0.62 |
 | havoc | ultimate | 90T | 90T / 95T | 135T | 125T / 130T | 210T | 215T | performed at 40px |
 | meridian | f-smash | 95S | 75S | 125B / 125S (135) | 90B / 90B (105) | 160B / 160B (185) | 115B / 115B (150) | hitbox 18.1d 38deg b38 s0.95 |
 | meridian | u-smash | 95T | 95T | 120T | 120T | 205T | 205T | hitbox 17.2d 88deg b36 s0.9 |

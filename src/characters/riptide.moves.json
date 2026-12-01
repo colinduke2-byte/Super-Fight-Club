@@ -1448,8 +1448,7 @@
      "scaling": 0.845,
      "throw": true,
      "hitlag": 1.3,
-     "fx": "water",
-     "weight": 102
+     "fx": "water"
     }
    ],
    "pose": {
