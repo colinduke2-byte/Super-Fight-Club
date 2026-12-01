@@ -26,6 +26,7 @@ Lowest damage percent (steps of 5) at which the move KOs the victim on Skyline C
 | obelisk | u-smash 115T | 137.5 | 125B / 125S (130) | 115T | 70T |
 | rime | f-smash 125B / 125S (135) | 137.5 | 125B / 125S (135) | 125T | 55T |
 | havoc | u-smash 130T | 150 | 135B / 135S (140) | 130T | 135T |
+| meridian | u-smash 120T | 125 | 125B / 125S (135) | 120T | 80T |
 | overseer-versus | u-smash 125T | 137.5 | 135B / 135S (140) | 125T | 65T |
 
 Median over all fighters vs nova at centre (best rule): smashes 135%, f-smash 130%, u-smash 130%, d-smash 155%; all non-ultimate moves 150% (CPU-recovery rule: 150%).
@@ -105,6 +106,13 @@ Blast zone of the strict (pure launch) kills over every non-ultimate cell: top 2
 | havoc | uair | 140T | 140T | 160T | 160T | 240T | 240T | hitbox 9.5d 88deg b34 s0.75 |
 | havoc | fthrow | 175S | 135S | 200B / 200S (210) | 140B / 140B (165) | 230B / 230B (265) | 170B / 170B (215) | hitbox 8d 40deg b50 s0.62 |
 | havoc | ultimate | 110T | 110T | 135T | 125T / 130T | 195T | 200T | performed at 40px |
+| meridian | f-smash | 110S | 85S | 125B / 125S (135) | 90B / 90B (105) | 145B / 145B (170) | 105B / 105B (135) | hitbox 18.1d 38deg b38 s0.95 |
+| meridian | u-smash | 110T | 110T | 120T | 120T | 185T | 185T | hitbox 17.2d 88deg b36 s0.9 |
+| meridian | d-smash | 115B / 115B (120) | 85B / 85B (90) | 125B / 125B (145) | 85B / 85B (110) | 150B / 150B (185) | 110B / 110B (145) | hitbox 14.1d 150deg b32 s0.82 (+13.4% earlier hits) |
+| meridian | bair | 130S | 105S | 150B / 150S (155) | 110B / 110B (125) | 170B / 170B (195) | 130B / 130B (160) | hitbox 13.4d 140deg b36 s0.88 |
+| meridian | fair | 165S | 135S | 190B / 190S (195) | 140B / 140B (160) | 215B / 215B (245) | 165B / 165B (200) | hitbox 10.1d 40deg b32 s0.74 |
+| meridian | bthrow | 165S | 125S | 190B / 190S (195) | 135B / 135B (155) | 220B / 220B (250) | 160B / 160B (200) | hitbox 9.4d 140deg b48 s0.66 |
+| meridian | ultimate | 70T | 40S | 80T | 60B / 60S (65) | 140B / 145S (160) | 80B / 80B (110) | cinematic, 36d total |
 | overseer-versus | f-smash | 115S | 90S | 135B / 135S (140) | 95B / 95S (110) | 155B / 155B (180) | 110B / 110B (145) | hitbox 15d 40deg b46 s0.9 |
 | overseer-versus | u-smash | 115T | 115T | 125T | 125T | 200T | 200T | hitbox 13d 88deg b42 s0.84 |
 | overseer-versus | d-smash | 125S | 100S | 140B / 140S (150) | 100B / 100B (120) | 165B / 165B (195) | 120B / 120B (155) | hitbox 11d 35deg b40 s0.84 |

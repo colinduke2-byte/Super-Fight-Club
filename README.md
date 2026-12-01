@@ -8,10 +8,10 @@ sound effect and music track is original and generated in code.
 **Play it:** <https://claude.ai/artifact/6jy1SBiWnaLn7jakZNhtSH> (one self-contained page; works in Chrome, Edge, Firefox and
 Safari, on desktop and on phones and tablets).
 
-- 11 fighters, each with its own mechanic, eight looks (two alternate outfits) and a cinematic or screen-wide ultimate.
+- 12 fighters, each with its own mechanic, eight looks (two alternate outfits) and a cinematic or screen-wide ultimate.
 - 13 stages, most with a twist (a hazard, a walk-off, a travelling layout), each playable in NORMAL, BATTLEFIELD or PLAIN form.
 - Versus for 2-4 with teams, items, stamina and timed rules, modifiers and rule presets; Arcade routes with story cards and a
-  scripted boss; Endless, Gauntlet, Boss Battle, Co-op Arcade, 46 Challenges, a Daily Challenge, Target Smash, the Launch
+  scripted boss; Endless, Gauntlet, Boss Battle, Co-op Arcade, 50 Challenges, a Daily Challenge, Target Smash, the Launch
   Contest, Training with frame data and trials, a hands-on Tutorial, replays, records and player profiles.
 
 ## Contents
@@ -120,8 +120,8 @@ camera, `H` HUD.
 - **Co-op Arcade:** two players, one team, the whole route; the rivals come in pairs.
 - **Boss Battle:** straight to the Overseer at a chosen difficulty; a second player can join.
 - **Endless:** one stock, rival after rival, each sharper; half your damage carries over.
-- **Gauntlet:** the ten core fighters in a row on their home stages, three stocks, little healing, against the clock.
-- **Challenges:** 46 set-piece fights (a set fighter, against odds, in teams, on a timer, stamina...) with silver and gold goals.
+- **Gauntlet:** the eleven core fighters in a row on their home stages, three stocks, little healing, against the clock.
+- **Challenges:** 50 set-piece fights (a set fighter, against odds, in teams, on a timer, stamina...) with silver and gold goals.
 - **Daily Challenge:** a new fighter, stage, rule and goals each day.
 - **Target Smash / Target Courses:** break every target as fast as you can, on each fighter's own course or the shared ones.
 - **Launch Contest:** ten seconds to pile damage on a dummy behind a barrier, then four to smash it down the runway. Best of three.
@@ -165,15 +165,17 @@ source of truth) and `<id>.fx.json` (visual effects). Full frame data per fighte
 | **Obelisk** | 100 | crystal golem, terrain builder | raises **crystal pillars** (solid terrain that blocks shots), shatters them into shards or knocks them over at rivals; wall jump | Crystal Spire / Shard Volley / Upheaval / Bedrock Stomp | Mountain's Wrath |
 | **Rime** | 89 | frost ninja | fastest runner, two double jumps, wall cling; **Frostbite**: six chill stacks freeze the rival solid; skates on its own ice | Ice Kunai / Frost Step / Shatter Ascent / Substitution (counter) | Thousand Cuts |
 | **Havoc** | 99 | gadget soldier | every explosion is a **blast** that pushes rivals out from its centre; a steerable missile and remote C4 | Frag Grenade / Remote Missile / Cypher Drone / C4 | Airstrike |
+| **Meridian** | 94 | dawnblade duelist | disjointed sword whose **tip** is the sweet spot on nearly every swing; **Edge**: tip hits hone it a notch, a successful counter hones it fully, and a full edge turns the side special into High Noon | Gathered Light (charged lunge, breaks shields at full charge) / Sundering Step / Ascending Hour / Turning Hour (counter) | Twelve Strokes of Noon |
 | **The Overseer** | 115 | the arena AI, cut down to fighter size | the boss's claws, eye beam and blade spires with a normal moveset and meter, no boss armour or scripts | Orb Volley / Eye Beam / Ascension / Blade Spires | Cataclysm (six spires) |
 
-The Overseer is the eleventh, playable fighter (`overseer-versus`); the Arcade boss is a separate, larger, scripted body
-(`overseer`). The Gauntlet uses the ten core fighters.
+The Overseer is a playable fighter too (`overseer-versus`, listed last); the Arcade boss is a separate, larger, scripted body
+(`overseer`). The Gauntlet uses the eleven core fighters.
 
 **Ultimates** fill from damage dealt and taken. Every ultimate plays a cut-in banner. Cinematic ultimates (Meltdown, Pirate
 King's Raid, Judgement From Above, Maelstrom, Mountain's Wrath, Thousand Cuts) freeze the world, push the camera in and draw
 their own staging (`src/ui/CinematicArt.ts`); the others (Solar Beam, Mega Mech Mode, Elemental Convergence, Airstrike,
-Cataclysm) get a super flash during the wind-up.
+Cataclysm) get a super flash during the wind-up. Twelve Strokes of Noon is cinematic with the
+standard staging (cut-in, camera push, dim, finisher slow-mo) and its own effects from `meridian.fx.json`.
 
 **Looks:** every fighter has eight looks (`src/art/palettes.ts`): the original outfit in four colours and two alternate outfits
 in two colours each. Alternate outfits change gear and shape, not just hue, and everything is re-rendered rather than tinted.

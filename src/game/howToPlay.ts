@@ -254,6 +254,7 @@ const PAGES: HowToPage[] = [
       ['NOVA', 'Zoner. Down special cycles fire, ice and lightning spells.'],
       ['GIZMO', 'Inventor. Hold Jump to hover, catch the Rocket Fist.'],
       ['AGNI', 'Brawler. FLAME levels up specials, tilts cancel into them.'],
+      ['MERIDIAN', 'Duelist. Tip hits and counters hone EDGE for High Noon.'],
     ],
     demo: ['riptide', ['idle', 'mv_taunt', 'mv_fsmash', 'idle']],
   },

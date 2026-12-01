@@ -1,0 +1,106 @@
+{
+ "sound": "blade",
+ "slash": "blade",
+ "trail": "#ffe2a0",
+ "recipes": {
+  "lightThrust": [
+   { "op": "flash", "x": 30, "yh": 0.5, "power": 1.1, "color": 16768154 },
+   { "op": "burst", "x": 34, "yh": 0.5, "count": 10, "speed": 90, "color": 16777215, "life": 0.25, "size": 2 },
+   { "op": "trail", "x": 4, "y": -14, "to": { "x": 46, "y": -14 }, "color": 16768154 }
+  ],
+  "step": [
+   { "op": "dust", "x": -6, "count": 6, "dir": -1 },
+   { "op": "burst", "y": -12, "count": 10, "speed": 70, "color": 16768154, "life": 0.3, "size": 2 }
+  ],
+  "highNoon": [
+   { "op": "flash", "yh": 0.5, "power": 2.0, "color": 16777215 },
+   { "op": "ring", "yh": 0.5, "radius": 34, "color": 16761962, "life": 0.4 },
+   { "op": "burst", "yh": 0.5, "count": 24, "speed": 150, "color": 16768154, "life": 0.45, "size": 3 },
+   { "op": "shake", "amount": 3 }
+  ],
+  "ascend": [
+   { "op": "ring", "y": -4, "radius": 20, "color": 16768154, "life": 0.3 },
+   { "op": "burst", "y": -6, "count": 12, "speed": 80, "color": 16777215, "life": 0.3, "size": 2 }
+  ],
+  "stance": [
+   { "op": "ring", "yh": 0.55, "radius": 20, "color": 16761962, "life": 0.45 },
+   { "op": "converge", "radius": [20, 32], "pull": 2, "life": 0.3, "color": 16768154, "size": 2 }
+  ],
+  "riposte": [
+   { "op": "flash", "yh": 0.5, "power": 2.2, "color": 16777215 },
+   { "op": "ring", "yh": 0.5, "radius": 30, "color": 16761962, "life": 0.35 },
+   { "op": "burst", "yh": 0.5, "count": 18, "speed": 130, "color": 16768154, "life": 0.4, "size": 3 }
+  ],
+  "noonStart": [
+   { "op": "flash", "yh": 0.5, "power": 2.6, "color": 16777215 },
+   { "op": "ring", "y": -14, "radius": 46, "color": 16761962, "life": 0.6 },
+   { "op": "ring", "y": -14, "radius": 26, "color": 16777215, "life": 0.4 },
+   { "op": "burst", "y": -14, "count": 30, "speed": 130, "color": 16768154, "life": 0.55, "size": 3 }
+  ],
+  "tipGlint": [
+   { "op": "flash", "yh": 0.5, "power": 0.9, "color": 16777215 },
+   { "op": "burst", "yh": 0.5, "count": 6, "speed": 70, "color": 16768154, "life": 0.25, "size": 2 }
+  ],
+  "edgeFull": [
+   { "op": "flash", "yh": 0.5, "power": 1.4, "color": 16777215 },
+   { "op": "ring", "yh": 0.5, "radius": 22, "color": 16761962, "life": 0.35 },
+   { "op": "burst", "yh": 0.5, "count": 12, "speed": 100, "color": 16768154, "life": 0.35, "size": 2 }
+  ],
+  "taunt": [
+   { "op": "burst", "y": -34, "count": 12, "speed": 40, "color": 16768154, "life": 0.8, "size": 2 },
+   { "op": "ring", "y": -34, "radius": 12, "color": 16777215, "life": 0.4 }
+  ],
+  "sprintStart": [
+   { "op": "burst", "x": -6, "y": -3, "count": 8, "speed": 60, "color": 16768154, "life": 0.35, "size": 2 },
+   { "op": "ring", "x": -4, "y": -3, "radius": 14, "color": 16777215, "life": 0.3 }
+  ],
+  "sprintStep": [
+   { "op": "burst", "y": -1, "count": 3, "speed": 30, "color": 16768154, "life": 0.3, "size": 2 }
+  ],
+  "sprintSkid": [
+   { "op": "burst", "x": 8, "y": -2, "count": 6, "speed": 50, "color": 16777215, "life": 0.35, "size": 2 }
+  ]
+ },
+ "cinematicHit": [
+  { "op": "trail", "x": -28, "to": { "x": 28 }, "color": 16777215, "random": true },
+  { "op": "trail", "x": -24, "to": { "x": 24 }, "color": 16761962, "random": true },
+  { "op": "burst", "count": 8, "speed": 90, "color": 16768154, "life": 0.3, "size": 2 }
+ ],
+ "rules": [
+  {
+   "when": { "states": ["idle", "crouch", "shield"] },
+   "every": 40,
+   "ops": [{ "op": "emit", "x": 14, "yh": 0.5, "vy": -12, "jvx": 6, "life": 0.7, "color": 16768154, "size": 2, "additive": true, "gravity": -6 }]
+  },
+  {
+   "when": { "res": { "key": "edge", "min": 3 } },
+   "every": 5,
+   "ops": [{ "op": "emit", "x": 12, "yh": 0.55, "jx": 10, "jy": 12, "vy": -16, "life": 0.4, "color": 16761962, "size": 2, "additive": true }]
+  },
+  {
+   "when": { "moves": ["downB"], "phase": "active" },
+   "every": 4,
+   "ops": [{ "op": "emit", "yh": 0.5, "jx": 12, "jy": 14, "vy": -10, "life": 0.3, "color": 16768154, "size": 2, "additive": true }]
+  },
+  {
+   "when": { "charging": true },
+   "every": 3,
+   "ops": [{ "op": "converge", "radius": [18, 28], "pull": 3, "life": 0.22, "color": 16768154 }]
+  },
+  {
+   "when": { "sprinting": true },
+   "every": 2,
+   "ops": [{ "op": "emit", "x": -6, "y": -3, "jx": 8, "vx": -24, "vy": -12, "jvx": 20, "jvy": 12, "life": 0.5, "color": 16768154, "size": 2, "gravity": 12, "additive": true }]
+  }
+ ],
+ "basic": {
+  "weapon": "blade",
+  "weaponMoves": ["jab", "ftilt", "utilt", "dtilt", "dashAttack", "fsmash", "usmash", "dsmash", "nair", "fair", "bair", "uair", "dair", "neutralB", "sideB", "upB", "riposte"],
+  "impact": { "colors": ["#ffffff", "#ffe2a0"], "p": "spark" },
+  "emitters": [
+   { "p": "mote", "at": "head", "every": 2, "count": 1, "dir": "out", "speed": 6, "jitter": 8, "spread": 6, "life": 0.5, "size": 2, "gravity": 6, "color": ["#fff6d8", "#ffd27a"] },
+   { "p": "line", "at": "head", "every": 2, "count": 1, "dir": "swing", "speed": -160, "spread": 10, "color": "#fff2c8" },
+   { "p": "spark", "on": "hit", "count": 5, "dir": "random", "speed": 60, "jitter": 30, "life": 0.5, "size": 3, "gravity": 20, "color": "#ffe2a0" }
+  ]
+ }
+}

@@ -150,6 +150,17 @@ const vex = course(
   'A ship mast and its yards. Blink across the gaps.',
 );
 
+/** Meridian: a sundial terrace: low steps, and targets held just past the edges at the blade's tip. */
+const meridian = course(
+  'targets-meridian',
+  'Dial Terrace',
+  'dawn',
+  [0x141028, 0xc89a5a],
+  [ground(-120, 240), block(-300, -30, 90, 30), block(210, -30, 90, 30), ledge(-60, -100, 120), ledge(-230, -150, 60), ledge(170, -150, 60)],
+  [t(-100, -18), t(100, -18), t(-150, -40), t(150, -40), t(0, -130), t(-255, -60), t(255, -60), t(-200, -175), t(200, -175), t(0, -60)],
+  'A sundial terrace in low steps. Targets wait just past the edges: reach with the tip.',
+);
+
 /** The Overseer: a throne hall of low daises; the eye beam and the spires reach targets across the floor. */
 const overseerCourse = course(
   'targets-overseer-versus',
@@ -197,6 +208,7 @@ export const TARGET_COURSES: TargetCourse[] = [
   { id: brick.id, fighter: 'brick', difficulty: 2, stage: brick },
   { id: halcyon.id, fighter: 'halcyon', difficulty: 2, stage: halcyon },
   { id: vex.id, fighter: 'vex', difficulty: 2, stage: vex },
+  { id: meridian.id, fighter: 'meridian', difficulty: 2, stage: meridian },
   { id: overseerCourse.id, fighter: 'overseer-versus', difficulty: 2, stage: overseerCourse },
   { id: targetsStage.id, fighter: null, difficulty: 1, stage: targetsStage },
   { id: spire.id, fighter: null, difficulty: 2, stage: spire },
