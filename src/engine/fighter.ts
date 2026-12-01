@@ -4,7 +4,7 @@ import { moveBody, type Body } from './collision';
 import { InputBuffer } from './inputBuffer';
 import { computeKnockback, hitstunFrames, launchVelocity, LAUNCH_DRAG, type LaunchVector } from './knockback';
 import { executeMoveEvent, ledgeTakeable, takeLedge } from './actions';
-import { moveTotal, type MoveDef, type StatusApply } from './moves';
+import { moveTotal, type MoveDef, type MoveKind, type StatusApply } from './moves';
 import { movePoseFrame } from './movePoses';
 import type { Ledge, Platform } from './platform';
 import type { CharacterData, CharacterStats } from './types';
@@ -124,6 +124,20 @@ export const DODGE_DECAY = 90;
  */
 export const INITIAL_DASH_FRAMES = 10;
 export const DASH_SPEED_MULT = 1.22;
+/**
+ * Edge cancel: a grounded jab / tilt / dash attack / smash that slides off a platform edge ends on the first frame off the floor;
+ * the fighter is in 'air' (actable, coyote frames as for a walk-off). Specials, grabs and throws play out. false = off.
+ */
+export const EDGE_CANCEL = true;
+const EDGE_CANCEL_KINDS: ReadonlySet<MoveKind> = new Set<MoveKind>(['jab', 'tilt', 'dashAttack', 'smash']);
+/**
+ * Run turnaround: when the skid of a plain run reversal ends with the stick still held fully the new way, an initial dash
+ * burst starts that way (otherwise the turn crawls up from zero at ground accel). Only out of a real run: the skid must start
+ * in 'run' at RUN_TURN_MIN_SPEED x run speed or more, so small steps and landing drift turn as before. Sprint skid turns are
+ * unchanged. false = off.
+ */
+export const RUN_TURN_BURST = true;
+export const RUN_TURN_MIN_SPEED = 0.8;
 const DASH_ACCEL_MULT = 2.5;
 /**
  * Sprint (the Sprint input bits, see buttons.ts: a keyboard double-tap, a pad flick): an initial dash burst to
@@ -467,6 +481,8 @@ export class Fighter implements Body {
   private dashDir: 1 | -1 = 1;
   /** Turning against a run: the feet slide, still facing the old way until the momentum is gone. */
   skidding = false;
+  /** |vx| when the current skid began out of 'run' (0 = it began some other way): RUN_TURN_BURST needs a real run. */
+  skidFrom = 0;
   /** In a sprint (burst or sustained, see SPRINT_SPEED_MULT); it carries through a sprint jump and resumes on landing if still held. */
   sprinting = false;
   /** Direction of the sprint (or of the one a skid turn is heading into). */
@@ -645,6 +661,7 @@ export class Fighter implements Body {
     this.dashCd = 0;
     this.dashTimer = 0;
     this.skidding = false;
+    this.skidFrom = 0;
     this.endSprint();
     this.sprintBuf = 0;
     this.boostFrames = 0;
@@ -1134,9 +1151,8 @@ export class Fighter implements Body {
     this.grabbedBy = -1;
     this.state = 'hitstun';
     this.stateFrame = 0;
-    // a jab-reset stand-up cut short by a launch leaves no landing lag for the next landing (only that case: clearing the lag
-    // on every launch, e.g. an interrupted rebound, is a separate fix that moves existing simulations)
-    if (this.jabResetUp) this.lagFrames = 0;
+    // a launch ends whatever lag was being served (a landing, a rebound, a jab-reset stand-up): the next landing is a fresh one
+    this.lagFrames = 0;
     this.jabResetUp = false;
     this.hitstun = Math.max(1, hitstun);
     this.hitstunTotal = this.hitstun;
@@ -1279,6 +1295,7 @@ export class Fighter implements Body {
     if (this.state !== 'run' && this.state !== 'idle') {
       this.dashTimer = 0;
       this.skidding = false;
+      this.skidFrom = 0;
       this.sprintTurn = 0;
       this.sprintSkid = 0;
       // a sprint jump keeps the sprint (it resumes on landing while still held); anything else ends it
@@ -1517,7 +1534,16 @@ export class Fighter implements Body {
         }
         if (this.dashTimer === 0 && !sprintLive) {
           // turning against a run skids first: the facing flips once the slide has stopped
+          const wasSkidding = this.skidding;
           this.skidding = Math.abs(this.vx) > 1 && target !== 0 && Math.sign(target) !== Math.sign(this.vx);
+          if (this.skidding && !wasSkidding) this.skidFrom = this.state === 'run' ? Math.abs(this.vx) : 0;
+          // run turnaround: the skid of a real run over with the stick held fully back bursts off the new way (RUN_TURN_BURST)
+          const fromRun = this.skidFrom >= RUN_TURN_MIN_SPEED * s.runSpeed * this.speedMul;
+          if (RUN_TURN_BURST && wasSkidding && !this.skidding && fromRun && this.sprintSkid === 0 && !this.sprinting && Math.abs(inp.stickX) >= WALK_TILT && Math.sign(inp.stickX) !== this.facing) {
+            this.skidFrom = 0;
+            this.startDash(inp.stickX > 0 ? 1 : -1, world);
+            accelMul = DASH_ACCEL_MULT;
+          }
           if (this.sprintSkid > 0) {
             // the slide after a sprint: over once the feet stop or the stick drives on the same way
             if (Math.abs(this.vx) < 0.8 || (target !== 0 && Math.sign(target) === Math.sign(this.vx))) this.sprintSkid = 0;
@@ -1686,7 +1712,9 @@ export class Fighter implements Body {
     }
     this.buffer.consume(Button.Attack);
     const dm = this.data.moves;
-    if ((this.state === 'run' || this.state === 'dash') && Math.abs(this.vx) > 1.6 && Math.abs(inp.stickX) > 0.75 && dm.dashAttack) return this.startMove('dashAttack', inp, world);
+    // (out of a run a dash attack needs the stick toward the facing: held back in a skid it falls through to an ftilt the new
+    // way; the dash-special state keeps its dash attack whichever way the stick points)
+    if ((this.state === 'run' || this.state === 'dash') && Math.abs(this.vx) > 1.6 && Math.abs(inp.stickX) > 0.75 && (this.state === 'dash' || Math.sign(inp.stickX) === this.facing) && dm.dashAttack) return this.startMove('dashAttack', inp, world);
     if (up && dm.utilt) return this.startMove('utilt', inp, world);
     if (down && dm.dtilt) return this.startMove('dtilt', inp, world);
     if (side && dm.ftilt) {
@@ -2944,9 +2972,15 @@ export class Fighter implements Body {
         this.onAttackLand(world);
       }
     } else if (wasGrounded && !this.grounded && GROUND_STATES.has(this.state) && this.state !== 'jumpsquat') {
-      // walked off an edge
+      // walked off an edge (a landing that slides off drops its landing lag: the next landing is a plain one)
       this.coyote = COYOTE_FRAMES;
+      this.lagFrames = 0;
       this.setState('air');
+    } else if (EDGE_CANCEL && wasGrounded && !this.grounded && this.state === 'attack' && this.move && EDGE_CANCEL_KINDS.has(this.move.kind)) {
+      // edge cancel: a grounded normal sliding off an edge ends here, the fighter is airborne and actable
+      this.finishMove(world);
+      this.lagFrames = 0;
+      this.coyote = COYOTE_FRAMES;
     }
   }
 

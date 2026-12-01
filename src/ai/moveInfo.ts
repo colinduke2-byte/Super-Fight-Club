@@ -30,7 +30,7 @@ export interface AiMove {
   /** Px of that travel already covered when the last hitbox ends (what extends the reach). */
   travelHit: number;
   /** The launching hit (strongest base + scaling at ~100%): base, scaling, angle, move weight, damage. Used to predict KOs. */
-  kb: { base: number; scaling: number; angle: number; weight?: number; damage: number; away?: boolean } | null;
+  kb: { base: number; scaling: number; angle: number; weight?: number; damage: number; away?: boolean; setKb?: number } | null;
   /** Aerials: landing lag (frames) if it lands mid-move. */
   landingLag: number;
   /** Specials: the input slot (neutralB / sideB / upB / downB) and, for variant moves, the variant id this entry describes. */
@@ -94,6 +94,90 @@ export function travel(m: MoveDef | undefined, decel: number, upTo = Infinity): 
   return Math.max(0, d);
 }
 
+/**
+ * Where a grounded move started now carries the fighter, following the engine's order (Fighter.updateAttack): the entry
+ * speed `v0` (px/frame, + = the way the move faces) keeps sliding, `hold` extra frames are spent on the charge frame of a
+ * held charge (Charge Shoulder, smash charge), each motion step sets / adds speed, friction `decel` bleeds it off every frame,
+ * and `drift` (px/frame, a conveyor) is added on top. Returns the furthest px reached [forward, backward] in a shared array
+ * (overwritten by the next call: read it at once). `travel` is the from-a-standstill special case of this (no momentum, no
+ * hold, plain footing). No move (`m` undefined) = a hold with no end in sight (the charge bank): attack friction all the way.
+ * With `air` (the fighter's gravity, air friction and fall speed), a motion step that lifts off (vy < 0: Meridian's hopping
+ * dash) flies with air friction and gravity (the move's gravityScale) until it is back at floor height; without it every
+ * frame is on the ground. Only `motion` steps are modelled: travel from teleport events or behaviour hooks (Blink Strike,
+ * Rime's upB, Brick's ground spin) is outside it.
+ */
+const slideOut: [number, number] = [0, 0];
+export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hold = 0, drift = 0, air?: { gravity: number; friction: number; fall: number }): readonly [number, number] {
+  let v = v0;
+  let d = 0;
+  // height above the floor (engine y: + is down) and vertical speed while a lift-off step has us airborne
+  let y = 0;
+  let vy = 0;
+  let up = false;
+  const gs = m?.gravityScale ?? 1;
+  let fwd = 0;
+  let back = 0;
+  const total = m ? moveTotal(m) : 0;
+  const c = m?.charge;
+  let held = 0;
+  let f = 0;
+  // frames left: the move, plus the frames held at the charge frame
+  for (let n = total + hold; n > 0; n--) {
+    if (c && f === c.frame && held < hold) held++;
+    else {
+      f++;
+      const mo = m?.motion;
+      if (mo)
+        for (const s of mo) {
+          if (s.frame !== f) continue;
+          if (s.vx !== undefined) v = s.mode === 'add' ? v + s.vx : s.vx;
+          if (air && s.vy !== undefined) {
+            vy = s.mode === 'add' ? vy + s.vy : s.vy;
+            if (s.vy < 0) up = true;
+          }
+        }
+    }
+    if (up && air) {
+      // airborne (Fighter.attackPhysics, stick neutral): gravity, the fall cap, air friction
+      vy = Math.min(air.fall, vy + air.gravity * gs);
+      v = v > 0 ? Math.max(0, v - air.friction) : Math.min(0, v + air.friction);
+      y += vy;
+      d += v;
+      if (y >= 0 && vy > 0) {
+        // back on the floor: the move ends in a landing, which brakes at the idle rate (the tail below)
+        if (d > fwd) fwd = d;
+        if (-d > back) back = -d;
+        break;
+      }
+    } else {
+      v = v > 0 ? Math.max(0, v - decel) : Math.min(0, v + decel);
+      d += v + drift;
+    }
+    if (d > fwd) fwd = d;
+    if (-d > back) back = -d;
+  }
+  // speed left when the move ends: the rest of the slide, braking at the idle rate (attack friction is 0.7 of it, see
+  // attackDecel); with no move, the whole hold is in the attack state, so attack friction
+  if (v !== 0 && decel > 0) {
+    const brake = m ? decel / 0.7 : decel;
+    const rest = (v * v) / (2 * brake) + Math.abs(v) / 2;
+    if (v > 0) fwd = Math.max(fwd, d + rest);
+    else back = Math.max(back, -d + rest);
+  }
+  slideOut[0] = fwd;
+  slideOut[1] = back;
+  return slideOut;
+}
+
+/** Frames a CPU holding the button for `holdFrames` from the press spends on move `m`'s charge frame (0 without a charge). */
+export function chargeHold(m: MoveDef | undefined, holdFrames: number): number {
+  const c = m?.charge;
+  if (!c || holdFrames <= c.frame) return 0;
+  const h = holdFrames - c.frame;
+  // a storable charge keeps holding at full while the button is down; a plain one releases at its max
+  return c.store ? h : Math.min(h, c.max);
+}
+
 /** Ground friction during an attack (see Fighter.attackPhysics), for `travel`. */
 export function attackDecel(data: CharacterData): number {
   return data.stats.groundFriction * 0.7;
@@ -106,7 +190,7 @@ function launcher(hbs: readonly HitboxDef[], best: AiMove['kb']): AiMove['kb'] {
   let out = best;
   for (const h of hbs) {
     if (h.damage <= 0 && !h.base) continue;
-    if (!out || h.base + h.scaling * 100 > out.base + out.scaling * 100) out = { base: h.base, scaling: h.scaling, angle: h.angle, weight: h.weight, damage: h.damage, away: h.dir === 'away' };
+    if (!out || h.base + h.scaling * 100 > out.base + out.scaling * 100) out = { base: h.base, scaling: h.scaling, angle: h.angle, weight: h.weight, damage: h.damage, away: h.dir === 'away', setKb: h.setKb };
   }
   return out;
 }
