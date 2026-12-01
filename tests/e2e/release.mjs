@@ -441,6 +441,8 @@ async function meridianChecks() {
         window.__game.scene.getScene('Title').scene.start('CharacterSelect');
       });
       await page.waitForFunction(() => window.__game.scene.isActive('CharacterSelect'), null, { timeout: WAIT });
+      // (the roster is built a moment after the scene starts)
+      await page.waitForFunction(() => window.__game.scene.getScene('CharacterSelect').roster?.length > 3, null, { timeout: WAIT });
       const names = await page.evaluate(() => window.__game.scene.getScene('CharacterSelect').roster.map((r) => r.name.getData('full') ?? r.name.text));
       if (!names.some((n) => /meridian/i.test(String(n)))) throw new Fail(`Meridian is not in the roster: ${names.join(', ')}`);
       await expectNoErrors(page);
