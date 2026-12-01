@@ -6,3 +6,9 @@ voices and a recorded announcer; hand-drawn sprite sheets; online play with roll
 the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 
 - Shield tilt (cut 2026-12-01: collides with roll / spot dodge on the stick, no keyboard or touch input).
+- Teeter on a platform narrower than 2x half-width teeters permanently and faces right (M1 leftover).
+- Held-item overlay uses sim facing, not teeter facing (M1 leftover).
+- 'footstool' world event has no FX or sound yet (M1 leftover).
+- Gated scenes: VersusSplash/Results wait for base sheets only; a missing outfit builds on the main thread (PERF1 review, pre-existing).
+- StoryScene drops back-up rivals whose sheet is missing (only via ?scene=Story).
+- Stamina mode has no music-intensity trigger (A1).
