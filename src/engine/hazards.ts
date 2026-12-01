@@ -1,4 +1,5 @@
-import { hurtRect } from './combat';
+import { hitsShieldBubble, hurtRect } from './combat';
+import type { Fighter } from './fighter';
 import type { World } from './world';
 import type { HazardDef } from './types';
 import { Platform } from './platform';
@@ -19,6 +20,35 @@ export function hazardCycle(h: HazardDef, tick: number): number {
 }
 
 const r = [0, 0, 0, 0];
+
+/** Switch: a shielding fighter blocks (or perfect-shields) a hazard strike like any attack instead of being launched. */
+export const HAZARDS_RESPECT_SHIELDS = true;
+
+/**
+ * If `f` is shielding and the strike rect touches its shield bubble, resolve it as a parry or a shield hit and return true.
+ * Mirrors the parry / shield branches of combat.deliverHit (hazards have no attacker to freeze).
+ */
+function shieldedFromHazard(world: World, f: Fighter, h: HazardDef, rect: readonly number[], dir: 1 | -1): boolean {
+  if (!HAZARDS_RESPECT_SHIELDS) return false;
+  if (!hitsShieldBubble(f, rect)) return false;
+  const midY = f.y - f.h / 2;
+  if (f.state === 'shield' && f.parryFrames > 0) {
+    f.parryCount++;
+    f.hitlag = 2;
+    f.vx = 0;
+    world.emit('parry', f, f.x, midY, f.shieldRadius, h.damage);
+    f.data.behavior?.onParry?.(f, null, world);
+    return true;
+  }
+  if (f.state === 'shield' || f.state === 'shieldstun') {
+    f.shieldHit(h.damage, false, 1, dir, world);
+    f.hitlag = Math.round(8 * 0.8);
+    world.emit('shieldHit', f, f.x, midY, f.shieldRadius, h.damage);
+    f.data.behavior?.onShieldHit?.(f, null, h.damage, world);
+    return true;
+  }
+  return false;
+}
 
 /** Frames of the active window a stalactite spends falling (the rest is its shatter on the floor). */
 export const STALACTITE_FALL = 0.6;
@@ -72,23 +102,32 @@ export function stepHazards(world: World): void {
       if (world.hazardHit[i][f.id] === cycle) continue;
       hurtRect(f, r);
       let hit: boolean;
+      let strikeY = h.y - h.h;
+      let strikeH = h.h;
       if (h.kind === 'avalanche') {
         // the rolling wall: anyone it overtakes on the floor is swept along; jump it to stay clear
         const cx = avalancheX(h, p)!;
         hit = r[1] < h.y && r[1] + r[3] > h.y - h.h && r[0] < cx + h.w / 2 && r[0] + r[2] > cx - h.w / 2;
         if (hit) {
           world.hazardHit[i][f.id] = cycle;
-          f.receiveHit({ damage: h.damage, base: h.base, scaling: h.scaling, angle: h.angle, direction: (h.travel ?? 1) >= 0 ? 1 : -1, hitlag: 8 }, world);
+          const wd: 1 | -1 = (h.travel ?? 1) >= 0 ? 1 : -1;
+          if (shieldedFromHazard(world, f, h, [cx - h.w / 2, h.y - h.h, h.w, h.h], wd)) continue;
+          f.receiveHit({ damage: h.damage, base: h.base, scaling: h.scaling, angle: h.angle, direction: wd, hitlag: 8 }, world);
         }
         continue;
       } else if (h.kind === 'stalactite') {
         // the spike: its tip has fallen this far; it hurts along its last 30 units
         const tip = h.y + h.h * stalactiteFall(h, p);
         hit = r[1] < tip && r[1] + r[3] > tip - 30;
+        strikeY = tip - 30;
+        strikeH = 30;
       } else hit = h.kind === 'bolt' ? r[1] < h.y + h.h && r[1] + r[3] > h.y : r[1] < h.y && r[1] + r[3] > h.y - h.h;
       if (hit && r[0] < h.x + h.w / 2 && r[0] + r[2] > h.x - h.w / 2) {
         world.hazardHit[i][f.id] = cycle;
-        f.receiveHit({ damage: h.damage, base: h.base, scaling: h.scaling, angle: h.angle, direction: f.x >= h.x ? 1 : -1, hitlag: 8 }, world);
+        if (h.kind === 'bolt') strikeY = h.y;
+        const dir: 1 | -1 = f.x >= h.x ? 1 : -1;
+        if (shieldedFromHazard(world, f, h, [h.x - h.w / 2, strikeY, h.w, strikeH], dir)) continue;
+        f.receiveHit({ damage: h.damage, base: h.base, scaling: h.scaling, angle: h.angle, direction: dir, hitlag: 8 }, world);
         if (h.soak) f.applyStatus({ type: 'soak', frames: h.soak }, world);
       }
     }
