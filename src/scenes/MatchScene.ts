@@ -383,6 +383,7 @@ export class MatchScene extends Phaser.Scene {
     sfx.arm();
     const track = this.slots.some((s) => s.boss) ? 'boss' : (stage.music ?? 'classic');
     music.play(track);
+    music.setIntensity(0); // a rematch on the same stage starts calm again
     ambience.start(stage.background.theme);
     // back from the Controls overlay: the stage music and a clean frame clock
     const onResume = (): void => {
