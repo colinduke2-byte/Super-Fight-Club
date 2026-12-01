@@ -7,7 +7,7 @@ A browser platform fighter (Phaser 3 + TypeScript + Vite). Read README.md for th
 ```bash
 npm ci                    # install
 npx tsc --noEmit -p .     # type check
-npx vitest run            # full suite, ~2 minutes; 20 tests are skipped by design
+npx vitest run            # full suite, ~2-3 minutes; some tests are skipped by design (env-gated measurement tools)
 npx vitest run tests/<file>.test.ts   # one file
 npm run artifact          # build the single page dist/super-fight-club.html
 npm run smoke             # browser smoke test of the built page (Playwright is preinstalled)

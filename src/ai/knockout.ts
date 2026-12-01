@@ -1,5 +1,5 @@
 import type { Fighter } from '../engine/fighter';
-import { DI_MAX_ANGLE, HITSTUN_FALL_GRAVITY, HITSTUN_RISE_GRAVITY, SOAK_KB_PER_LEVEL } from '../engine/fighter';
+import { DI_MAX_ANGLE, HITSTUN_FALL_GRAVITY, HITSTUN_RISE_GRAVITY, JAB_RESET, JAB_RESET_MAX, JAB_RESET_MAX_BASE, JAB_RESET_MAX_DAMAGE, SOAK_KB_PER_LEVEL } from '../engine/fighter';
 import { computeKnockback, hitstunFrames, KB_TO_SPEED, LAUNCH_DRAG, MAX_LAUNCH_SPEED } from '../engine/knockback';
 import type { World } from '../engine/world';
 import type { AiMove } from './moveInfo';
@@ -125,11 +125,24 @@ export function canReturnFrom(f: Fighter, world: World, x: number, y: number): b
 }
 
 /**
+ * Would hit `kb` jab reset `tgt` (the engine's JAB_RESET, mirroring Fighter.jabReset): a weak hit on a fighter lying on the
+ * floor (or in the stand-up a reset forced) makes it stand up, no launch, while it has resets left. Such a hit never kills;
+ * it buys JAB_RESET_FRAMES of a rival that cannot act.
+ */
+export function jabResets(tgt: Fighter, kb: { damage: number; base: number; setKb?: number }): boolean {
+  if (!JAB_RESET || kb.damage > JAB_RESET_MAX_DAMAGE || (kb.setKb ?? kb.base) > JAB_RESET_MAX_BASE || !tgt.grounded) return false;
+  if (tgt.state !== 'downed' && !(tgt.state === 'landing' && tgt.jabResetUp)) return false;
+  return tgt.jabResets < JAB_RESET_MAX;
+}
+
+/**
  * Chance-like score 0..1 that the hit kills: the launch is flown with no DI and with the target's best DI either way
  * (a sharp opponent bends it); 1 = kills through any DI, 0.5 = kills only if they DI badly, 0 = survives.
  */
 export function killScore(atk: Fighter, tgt: Fighter, world: World, m: AiMove, dir: 1 | -1, atX = tgt.x, atY = tgt.y): number {
   if (!m.kb || m.kb.base + m.kb.scaling * 100 <= 0) return 0;
+  // on a fighter lying down a weak hit is a jab reset: it stands it up, it does not launch it
+  if (jabResets(tgt, m.kb)) return 0;
   const l = launchOf(atk, tgt, m.kb, dir);
   const { vx, vy, stun } = l;
   const fl = fly(tgt, world, atX, atY, vx, vy, stun);
