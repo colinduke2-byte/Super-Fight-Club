@@ -111,8 +111,8 @@ try {
     await page.waitForFunction(() => window.__game.scene.isActive('Match'), null, { timeout: 60_000 });
     const label = `${stage} (${chars.join(', ')})`;
     step(`match started: ${label}`);
-    // WARMUP: the 6 s window opens once the match is built (its fighter views exist), its cameras have faded in, and the loop
-    // has advanced 2 frames after that. In CI, Chromium renders WebGL in software (SwiftShader) and its GPU process spends
+    // WARMUP: the 6 s window opens once the match is built (its fighter views exist) and the loop is drawing steadily again
+    // (at least 4 frames within one second). In CI, Chromium renders WebGL in software (SwiftShader) and its GPU process spends
     // about 4-5 s on the first frames that draw a new match's fighters, while the page's own main thread is idle (no long
     // tasks, no context loss: see the diagnostics below). This is not new: the same diagnostic smoke on main BEFORE PERF1
     // (0f4bf7c, runner pinned) shows the same blanks (reactor "3 0 0 0 0 27", apex "3 0 0 0 0 25" frames per second) and
@@ -128,18 +128,21 @@ try {
       null,
       { timeout: WARMUP_TIMEOUT_MS, polling: 100 },
     );
-    // ...and its cameras have faded in: the blank is the first frames that draw the fighters, right after the fade
+    // ...and then the loop is drawing steadily again: at least 4 frames within one second (the blank can come a few frames
+    // after the build or the camera fade, so a fixed frame count is not enough)
+    await page.evaluate(() => (window.__smokeFrames = []));
     await page.waitForFunction(
       () => {
-        const m = window.__game.scene.getScene('Match');
-        return !m?.sys.isActive() || m.cameras.cameras.every((c) => !c.fadeEffect?.isRunning);
+        const now = performance.now();
+        const h = window.__smokeFrames;
+        h.push([now, window.__game.loop.frame]);
+        while (h.length && now - h[0][0] > 1000) h.shift();
+        return h.length > 1 && h[h.length - 1][1] - h[0][1] >= 4;
       },
       null,
       { timeout: WARMUP_TIMEOUT_MS, polling: 100 },
     );
-    const fShown = await page.evaluate(() => window.__game.loop.frame);
-    await page.waitForFunction((f) => window.__game.loop.frame >= f + 2, fShown, { timeout: WARMUP_TIMEOUT_MS, polling: 100 });
-    step(`WARMUP ${Date.now() - w0} ms (match built and faded in, then 2 frames)`);
+    step(`WARMUP ${Date.now() - w0} ms (match built, then drawing >= 4 frames per second)`);
     const f0 = await page.evaluate(() => window.__game.loop.frame);
     // the same wait, in one-second samples so a stall shows when it happened (diagnostics only)
     const perSecond = [];
