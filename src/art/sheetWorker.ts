@@ -1,14 +1,25 @@
 /**
  * Builds generated art off the main thread (see sheetPool.ts): fighter sheets and stage structures. A sheet job may carry
  * a cache key: the worker then answers from the persistent cache (sheetCache.ts) when it can, and stores what it builds.
+ *
+ * `workerMain` installs the message handler on a worker's global scope; nothing runs on import, so this module can also be
+ * part of the art core the page itself uses (artCore.ts). The worker's entry is sheetWorkerEntry.ts (dev server, tests) or
+ * the page's art core script (production, see workerFactory.prod.ts).
  */
 import { packedHeroSheet } from './sheetPixels';
 import { platformArtPixels, stageMassPixels } from './stageMass';
 import { cacheGet, cachePut } from './sheetCache';
 import type { ArtJob } from './sheetPool';
 
-const ctx = self as unknown as { onmessage: ((e: MessageEvent<ArtJob>) => void) | null; postMessage(msg: unknown, transfer?: Transferable[]): void };
-ctx.onmessage = async (e) => {
+type WorkerScope = { onmessage: ((e: MessageEvent<ArtJob>) => void) | null; postMessage(msg: unknown, transfer?: Transferable[]): void };
+
+/** Answer art jobs on this worker. */
+export function workerMain(scope: unknown): void {
+  const ctx = scope as WorkerScope;
+  ctx.onmessage = (e) => void handle(ctx, e);
+}
+
+async function handle(ctx: WorkerScope, e: MessageEvent<ArtJob>): Promise<void> {
   const { job, task: t, cacheKey } = e.data;
   try {
     if (t.kind === 'sheet') {
@@ -34,4 +45,4 @@ ctx.onmessage = async (e) => {
     // one bad job must not take the worker (or the pool) down: report it so the caller can fall back for this job only
     ctx.postMessage({ job, error: err instanceof Error ? `${err.name}: ${err.message}` : String(err) });
   }
-};
+}

@@ -2,13 +2,19 @@
 // Usage: node scripts/make-artifact.mjs [buildDir]   (default: dist)
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const dir = process.argv[2] || 'dist';
-// the page inlines exactly one script: a second chunk (a dynamic import, a split vendor chunk) would be silently missing
-const chunks = readdirSync(`${dir}/assets`).filter((f) => f.endsWith('.js'));
-if (chunks.length !== 1) {
-  console.error(`make-artifact: expected exactly one JS chunk in ${dir}/assets, found ${chunks.length}: ${chunks.join(', ') || '(none)'}`);
+// the page inlines exactly two scripts: the art core (a classic script defining __sfcArt, which the game and its art workers
+// both run, see vite.config.ts artCorePlugin) and the game. Any other chunk (a dynamic import, a split vendor chunk) would be
+// silently missing.
+const files = readdirSync(`${dir}/assets`).filter((f) => f.endsWith('.js'));
+const artFiles = files.filter((f) => f.startsWith('artcore-'));
+const chunks = files.filter((f) => !f.startsWith('artcore-'));
+if (chunks.length !== 1 || artFiles.length !== 1) {
+  console.error(`make-artifact: expected one game chunk and one art core script in ${dir}/assets, found ${files.join(', ') || '(none)'}`);
   process.exit(1);
 }
-const code = readFileSync(`${dir}/assets/${chunks[0]}`, 'utf8').replace(/<\/script/gi, '<\\/script');
+const esc = (js) => js.replace(/<\/script/gi, '<\\/script');
+const code = esc(readFileSync(`${dir}/assets/${chunks[0]}`, 'utf8'));
+const art = esc(readFileSync(`${dir}/assets/${artFiles[0]}`, 'utf8'));
 // the home-screen / fullscreen meta (theme colour, web-app-capable, icon, manifest as data URLs) comes from index.html
 const pwa = (/<!-- pwa[\s\S]*?<!-- \/pwa -->/.exec(readFileSync('index.html', 'utf8')) ?? [''])[0].replace(/\n\s+/g, '\n');
 if (!pwa) console.warn('make-artifact: no <!-- pwa --> block in index.html: the page ships without its manifest');
@@ -33,6 +39,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;o
 <script>(function(){var h=document.getElementById('hint');var touch=matchMedia('(pointer: coarse)').matches;
 h.textContent=touch?(innerHeight>innerWidth?'Tap to start. Turn sideways to fight.':'Tap to start.'):'Click the game, then: WASD move, J attack, K special, I jump. Esc pauses.';
 if(touch)h.className='top';var bye=function(){h.classList.add('gone')};addEventListener('pointerdown',bye,{once:true});addEventListener('keydown',bye,{once:true});setTimeout(bye,touch?4000:8000)})()</script>
+<script id="sfc-art">${art}</script>
 <script type="module">${code}</script>
 `;
 writeFileSync(`${dir}/super-fight-club.html`, html);
