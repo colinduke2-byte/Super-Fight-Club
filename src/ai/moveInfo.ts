@@ -103,10 +103,15 @@ export function travel(m: MoveDef | undefined, decel: number, upTo = Infinity): 
  * hold, plain footing). No move (`m` undefined) = a hold with no end in sight (the charge bank): attack friction all the way.
  * With `air` (the fighter's gravity, air friction and fall speed), a motion step that lifts off (vy < 0: Meridian's hopping
  * dash) flies with air friction and gravity (the move's gravityScale) until it is back at floor height; without it every
- * frame is on the ground. Only `motion` steps are modelled: travel from teleport events or behaviour hooks (Blink Strike,
- * Rime's upB, Brick's ground spin) is outside it.
+ * frame is on the ground. A teleport event moves the fighter by its distance (TELEPORT_REACH: as far forward as it can go,
+ * the worst case for the edge ahead). Travel set by behaviour hooks (Brick's steerable ground spin) is outside the model.
  */
 const slideOut: [number, number] = [0, 0];
+/**
+ * Forward share of a teleport's distance, by its direction: 'forward' and 'stick8' (a CPU aims Blink Strike at the rival,
+ * straight ahead) all of it, 'back' all of it backward, 'up8' its sideways lean (0.6 / hypot(0.6, 1)), 'up' none.
+ */
+const TELEPORT_REACH: Record<string, number> = { forward: 1, stick8: 1, back: -1, up8: 0.6 / Math.hypot(0.6, 1), up: 0 };
 export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hold = 0, drift = 0, air?: { gravity: number; friction: number; fall: number }): readonly [number, number] {
   let v = v0;
   let d = 0;
@@ -135,6 +140,14 @@ export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hol
             vy = s.mode === 'add' ? vy + s.vy : s.vy;
             if (s.vy < 0) up = true;
           }
+        }
+      const evs = m?.events;
+      if (evs)
+        for (const e of evs) {
+          if (e.frame !== f || e.action !== 'teleport') continue;
+          d += e.dist * (TELEPORT_REACH[e.dir ?? 'stick8'] ?? 1);
+          if (d > fwd) fwd = d;
+          if (-d > back) back = -d;
         }
     }
     if (up && air) {

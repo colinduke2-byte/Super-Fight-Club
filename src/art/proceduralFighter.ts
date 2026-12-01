@@ -769,6 +769,20 @@ function registerTiled(scene: Phaser.Scene, key: string, px: PackedSheet, max: n
 }
 
 export function registerPixels(scene: Phaser.Scene, data: CharacterData, px: PackedSheet): void {
+  const t0 = performance.now();
+  try {
+    registerSheetPixels(scene, data, px);
+  } finally {
+    // the main-thread upload of a sheet, for diagnostics (tests/e2e/smoke.mjs prints `art:*` measures)
+    try {
+      performance.measure(`art:register:${data.id}`, { start: t0 });
+    } catch {
+      /* diagnostics only */
+    }
+  }
+}
+
+function registerSheetPixels(scene: Phaser.Scene, data: CharacterData, px: PackedSheet): void {
   const key = fighterTextureKey(data.id);
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const max = maxTextureSize(scene.textures);
@@ -817,7 +831,15 @@ export function fighterAnimKey(id: string, anim: string): string {
 /** Build the sprite sheet + animations for a character from its placeholder look. */
 export function buildPlaceholderSheet(scene: Phaser.Scene, data: CharacterData): void {
   if (hasHeroArt(data.sprite.placeholder)) {
-    registerPixels(scene, data, packedHeroSheet(sheetSpec(data)));
+    const t0 = performance.now();
+    const px = packedHeroSheet(sheetSpec(data));
+    try {
+      // a whole sheet drawn on the main thread (the last resort), for diagnostics (tests/e2e/smoke.mjs)
+      performance.measure(`art:mainthread:${data.id}`, { start: t0 });
+    } catch {
+      /* diagnostics only */
+    }
+    registerPixels(scene, data, px);
     return;
   }
   const { sprite } = data;
