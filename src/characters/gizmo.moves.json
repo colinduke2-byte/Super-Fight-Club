@@ -163,7 +163,7 @@
      "y": -11,
      "w": 26,
      "h": 14,
-     "damage": 2.45,
+     "damage": 2.65,
      "angle": 361,
      "base": 8,
      "scaling": 0.15,
@@ -222,7 +222,7 @@
      "y": -11,
      "w": 26,
      "h": 14,
-     "damage": 2.45,
+     "damage": 2.65,
      "angle": 361,
      "base": 8,
      "scaling": 0.15,
@@ -281,7 +281,7 @@
      "y": -11,
      "w": 30,
      "h": 18,
-     "damage": 4.93,
+     "damage": 5.32,
      "angle": 40,
      "base": 40,
      "scaling": 0.6,
@@ -346,7 +346,7 @@
      "y": -14,
      "w": 38,
      "h": 16,
-     "damage": 5.9,
+     "damage": 6.37,
      "angle": 38,
      "base": 28,
      "scaling": 0.588,
@@ -390,7 +390,7 @@
      "y": -34,
      "w": 30,
      "h": 30,
-     "damage": 4.93,
+     "damage": 5.32,
      "angle": 85,
      "base": 26,
      "scaling": 0.49,
@@ -441,7 +441,7 @@
      "y": -4,
      "w": 28,
      "h": 10,
-     "damage": 3.46,
+     "damage": 3.74,
      "angle": 70,
      "base": 18,
      "scaling": 0.294,
@@ -491,7 +491,7 @@
      "y": -14,
      "w": 30,
      "h": 26,
-     "damage": 6.9,
+     "damage": 7.45,
      "angle": 45,
      "base": 36,
      "scaling": 0.686,
@@ -737,7 +737,7 @@
      "y": -11,
      "w": 42,
      "h": 28,
-     "damage": 3.46,
+     "damage": 3.74,
      "angle": 50,
      "base": 32,
      "scaling": 0.539,
@@ -748,14 +748,14 @@
      "group": 1,
      "dir": "away",
      "fx": "punch",
-     "weight": 106
+     "weight": 112
     },
     {
      "x": 0,
      "y": -11,
      "w": 42,
      "h": 28,
-     "damage": 1.38,
+     "damage": 1.49,
      "angle": 361,
      "base": 8,
      "scaling": 0.1,
@@ -832,7 +832,7 @@
      "y": -10,
      "w": 30,
      "h": 14,
-     "damage": 5.05,
+     "damage": 5.45,
      "angle": 40,
      "base": 38,
      "scaling": 0.608,
@@ -842,14 +842,14 @@
      ],
      "group": 1,
      "fx": "heavy",
-     "weight": 106
+     "weight": 112
     },
     {
      "x": 28,
      "y": -10,
      "w": 30,
      "h": 14,
-     "damage": 1.18,
+     "damage": 1.27,
      "angle": 361,
      "base": 8,
      "scaling": 0.1,
@@ -911,13 +911,13 @@
      "y": -10,
      "w": 26,
      "h": 16,
-     "damage": 8.87,
+     "damage": 9.58,
      "angle": 140,
      "base": 38,
      "scaling": 0.784,
      "hitlag": 1.2,
      "fx": "blast",
-     "weight": 106
+     "weight": 112
     }
    ],
    "pose": {
@@ -955,12 +955,12 @@
      "y": -30,
      "w": 26,
      "h": 22,
-     "damage": 6.9,
+     "damage": 7.45,
      "angle": 88,
      "base": 34,
      "scaling": 0.588,
      "fx": "punch",
-     "weight": 106
+     "weight": 112
     }
    ],
    "pose": {
@@ -995,7 +995,7 @@
      "y": 2,
      "w": 26,
      "h": 20,
-     "damage": 9.86,
+     "damage": 10.65,
      "angle": 280,
      "base": 30,
      "scaling": 0.49,
@@ -1059,12 +1059,12 @@
      "y": -11,
      "w": 40,
      "h": 30,
-     "damage": 5.9,
+     "damage": 6.37,
      "angle": 35,
      "base": 45,
      "scaling": 0.49,
      "throw": true,
-     "weight": 106
+     "weight": 112
     }
    ]
   },
@@ -1082,12 +1082,12 @@
      "y": -11,
      "w": 40,
      "h": 30,
-     "damage": 6.9,
+     "damage": 7.45,
      "angle": 130,
      "base": 55.4,
      "scaling": 0.755,
      "throw": true,
-     "weight": 106
+     "weight": 112
     }
    ]
   },
@@ -1105,12 +1105,12 @@
      "y": -11,
      "w": 40,
      "h": 30,
-     "damage": 4.93,
+     "damage": 5.32,
      "angle": 92,
      "base": 40,
      "scaling": 0.25,
      "throw": true,
-     "weight": 106
+     "weight": 112
     }
    ]
   },
@@ -1128,12 +1128,12 @@
      "y": -11,
      "w": 40,
      "h": 30,
-     "damage": 5.9,
+     "damage": 6.37,
      "angle": 70,
      "base": 36,
      "scaling": 0.392,
      "throw": true,
-     "weight": 106
+     "weight": 112
     }
    ]
   },

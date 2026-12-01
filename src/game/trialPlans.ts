@@ -5,7 +5,7 @@ import type { TrialPlan } from './trialDemo';
  * trial solver (UPDATE_TRIAL_PLANS=1 npx vitest run tests/trials.test.ts); tests/trials.test.ts checks each still clears.
  */
 export const TRIAL_PLANS: Record<string, TrialPlan> = {
-  'agni:combo': { gap: 18, segs: [{step: 'utilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 1, walk: 0, rise: 10, full: false, drift: true}, {step: 'upB', delay: 1, walk: 14, rise: 0, full: false, drift: false}] },
+  'agni:combo': { gap: 18, segs: [{step: 'utilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 2, walk: 0, rise: 8, full: false, drift: true}, {step: 'upB', delay: 1, walk: 14, rise: 0, full: false, drift: false}] },
   'agni:flame': { gap: 18, segs: [{step: 'utilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 1, walk: 0, rise: 10, full: false, drift: true}, {step: 'upB_2', delay: 1, walk: 14, rise: 0, full: false, drift: false}] },
   'agni:throw': { gap: 18, segs: [{step: 'uthrow', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'upB', delay: 16, walk: 0, rise: 0, full: false, drift: false}] },
   'brick:combo': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'ftilt', delay: 1, walk: 4, rise: 0, full: false, drift: false}, {step: 'utilt', delay: 6, walk: 0, rise: 0, full: false, drift: false}] },
@@ -33,7 +33,7 @@ export const TRIAL_PLANS: Record<string, TrialPlan> = {
   'overseer-versus:juggle': { gap: 18, segs: [{step: 'utilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 2, walk: 0, rise: 10, full: false, drift: true}, {step: 'uair', delay: 10, walk: 0, rise: 8, full: false, drift: true}] },
   'overseer-versus:spires': { gap: 26, segs: [{step: 'downB', delay: 0, walk: 0, rise: 0, full: false, drift: false}] },
   'rime:combo': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'ftilt', delay: 8, walk: 0, rise: 0, full: false, drift: false}, {step: 'neutralB', delay: 1, walk: 0, rise: 0, full: false, drift: false}] },
-  'rime:freeze': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'utilt', delay: 8, walk: 0, rise: 0, full: false, drift: false}, {step: 'fsmash', delay: 8, walk: 0, rise: 0, full: false, drift: false}] },
+  'rime:freeze': { gap: 18, segs: [{step: 'dtilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'utilt', delay: 8, walk: 0, rise: 0, full: false, drift: false}, {step: 'fsmash', delay: 10, walk: 0, rise: 0, full: false, drift: false}] },
   'rime:throw': { gap: 18, segs: [{step: 'uthrow', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 8, walk: 0, rise: 10, full: false, drift: true}] },
   'riptide:combo': { gap: 18, segs: [{step: 'utilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'uair', delay: 2, walk: 0, rise: 12, full: true, drift: true}, {step: 'upB', delay: 16, walk: 0, rise: 0, full: false, drift: false}] },
   'riptide:juggle': { gap: 18, segs: [{step: 'utilt', delay: 0, walk: 0, rise: 0, full: false, drift: false}, {step: 'nair', delay: 2, walk: 0, rise: 6, full: false, drift: true}, {step: 'uair', delay: 0, walk: 0, rise: 4, full: false, drift: true}] },

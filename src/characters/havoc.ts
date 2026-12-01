@@ -94,7 +94,7 @@ export const havoc: CharacterData = {
     rival: { taunt: 'Brick. Orders say that gate comes down. Nothing personal. Mostly.', victory: 'Gate\'s open, Brick. No hard feelings. Some craters.' },
   },
   stats: {
-    weight: 97,
+    weight: 95,
     runSpeed: 2.35,
     airSpeed: 1.8,
     groundAccel: 0.3,
