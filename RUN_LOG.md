@@ -1,10 +1,10 @@
 # RUN LOG
 
-## STATE OF PLAY (2026-12-01 06:50 UTC)
-- main 855cae7. MERGED: #1 CLAUDE.md, #2 M2 jab reset + defensive stats, #3 P1 star/screen KO, #4 H1 hazard shields, #5 CLAUDE.md, #6 M1 footstool + teeter, #8 A1 music, #9 E2E release smoke, #10 PERF1 faster start, #11 ART1 poses, #12 F12 Meridian.
-- OPEN: #13 C1 CPU lunges + ladder (round 1 after no-blocker review) -> then #16 C1 CPU footstool/jab reset (stacked) -> then #7 M3 edge cancel + run turn (rebase). #15 B1 balance (round 2: merge main incl. Meridian, then Fable review). #14 PERF2 bundle (attempt 2: <= 2370 KB, apex CI stall).
-- RELEASE BLOCKERS: CI apex-match stall (PERF2 investigating); bundle budget.
-- Counts: worker/helper sessions ~30, Fable jobs 7/12 (plan, #2, #6, #10, #12, #13, #14). Usage: seven_day allowed_warning, resets ~07:00 UTC.
+## STATE OF PLAY (2026-12-01 09:45 UTC)
+- RELEASE CANDIDATE sfc-v70rc2 = main f5b02a9. Gate GREEN: npm run ci 1532 passed / 0 failed; JS 2367 KiB (budget 2400); artifact dist/super-fight-club.html sha256 b229a3fb...; smoke pass; release smoke 15/15; KILL_TARGETS 15/15. Fable RC review: ship, no blockers. Waiting for the OWNER'S GO to publish.
+- MERGED (PRs): 1,5 CLAUDE.md; 2 jab reset + defensive stats; 3 star/screen KO; 4 hazard shields; 6 footstool + teeter; 7 edge cancel + run turn; 8 match music; 9,18 release smoke; 10 faster start; 11 aerial/hurt poses; 12 Meridian; 13,16,19 CPU; 14 bundle; 15,21 balance; 20 teaching/polish; docs-tools.
+- Rollback: release/v69 (2e964e4) + ops rollback/.
+- Counts: ~40 sessions, Fable jobs 12/12.
 
 ## Log
 2026-12-01 05:00 UTC main created from claude/super-fight-club-m1 93b6162 -> lead
@@ -107,3 +107,4 @@
 2026-12-01 09:22 UTC Fable re-review #15 (comment 7306589663): no blockers; all claims verified. Lead suite 1532 green + KILL_TARGETS 15/15 -> PR #15 MERGED. batch 15 - balance identity. ALL STREAMS MERGED. Next: release candidate.
 2026-12-01 09:29 UTC B1 follow-up PR #21 (2283ea2 = main + 1 data commit): caps halcyon utilt, rime dtilt, vex utilt/nair at 7.0 damage so they keep resetting as before #15; no finisher newly resets; suite green, KILL_TARGETS 15/15. Decision: merge after rc1 gate, cut rc2. Pre-existing reset-eligible finishers (nova jab3, rime jab3, meridian jab3 hb0) -> next version
 2026-12-01 09:40 UTC RC1 sfc-v70rc1 = b0e4a31 GATE GREEN: npm run ci 1532 passed / 0 failed, JS 2367 KiB, artifact sha256 c00dee17..., smoke pass, release smoke 15/15, KILL_TARGETS 15/15. Merging #21 and cutting rc2 with the same gate.
+2026-12-01 09:45 UTC #21 merged (main f5b02a9); RC2 sfc-v70rc2 GATE GREEN (same as rc1, artifact sha256 b229a3fb...). Owner pinged for publish go -> owner
