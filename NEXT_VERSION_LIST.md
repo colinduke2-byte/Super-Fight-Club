@@ -13,3 +13,4 @@ the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 - StoryScene drops back-up rivals whose sheet is missing (only via ?scene=Story).
 - Stamina mode has no music-intensity trigger (A1).
 - CPU skill levels 6-8 are thin steps (~56% each); retune interpolation or strengthen the 9 anchor (C1 finding).
+- Older arcade routes never meet Meridian (runs.test exemption from F12); add her as a foe in some routes and remove the exemption.
