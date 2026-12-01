@@ -9,6 +9,8 @@
 //   3  forced match end: the Results scene plays the winner's victory animation
 //   4  1-3 again with REDUCE MOTION + REDUCE FLASHES on (localStorage 'sfc.settings.v1')
 //   5  record a short match, play it back through the replay system, compare the world hash of every tick
+//   8  Meridian: in the character select roster; plays 20 s vs a CPU with no errors and lands a hit
+//   9-12 footstool, teeter, jab reset, edge cancel: scripted scenarios on the real engine objects of the built page
 //   6  ?bench frame-time stats for a 4-CPU match (informational only)
 //
 // The page is driven through the dev hooks main.ts leaves on window in production builds too: __game (Phaser.Game),
@@ -87,8 +89,8 @@ async function attempt(name, fn) {
 }
 
 /** A fresh page with error collection; `reduce` seeds REDUCE MOTION + REDUCE FLASHES before the game loads. */
-async function openPage(search, reduce) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+async function openPage(search, reduce, viewport = { width: 1280, height: 720 }) {
+  const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
   page.__errs = [];
   page.on('pageerror', (e) => page.__errs.push(`pageerror: ${String(e?.message || e).slice(0, 300)}`));
@@ -238,6 +240,233 @@ async function musicIntensityInfo(page) {
   if (v.first !== 0) throw new Fail(`music.intensity was ${v.first} before any fighter was on its last stock (expected 0)`);
   if (v.peak !== 1) throw new Fail(`music.intensity peaked at ${v.peak} with a fighter on its last stock (expected 1)`);
   return 'intensity 0 before, peaked at 1 with a fighter on its last stock';
+}
+
+// ---- checks 8-12: Meridian, footstool, teeter, jab reset, edge cancel -----------------------------------------------------
+// Scenario checks drive the real engine objects of the built page. A harness wraps the running match's world: every tick it
+// can overwrite the fighters' inputs (the CPUs are frozen so nothing else moves), runs a small script before and after the
+// step, and logs every world event. Fighters are put in place with the same public calls the M1/M2/M3 acceptance tests use.
+
+/** Page side: wraps world.step / world.emit once per match scene. `freeze`: every fighter gets neutral input unless a script sets it. */
+function installHarness(freeze) {
+  const s = window.__game.scene.getScene('Match');
+  const w = s.runner.world;
+  if (w.__h) {
+    w.__h.freeze = freeze;
+    return;
+  }
+  const h = (w.__h = { ev: [], freeze, sc: null, res: null });
+  window.__h = h;
+  const emit = w.emit.bind(w);
+  w.emit = (t, f, x, y, m, extra, tag) => {
+    h.ev.push({ t, id: f.id, extra, tick: w.tick });
+    return emit(t, f, x, y, m, extra, tag);
+  };
+  const step = w.step.bind(w);
+  w.step = (ins) => {
+    if (h.freeze || h.sc) {
+      for (const i of ins) {
+        i.stickX = 0;
+        i.stickY = 0;
+        i.held = 0;
+        i.pressed = 0;
+        i.released = 0;
+      }
+    }
+    const sc = h.sc;
+    if (sc && !h.res && sc.pre) sc.pre(ins, w, h);
+    step(ins);
+    if (sc && !h.res && sc.post) {
+      const r = sc.post(w, h);
+      if (r) h.res = r;
+    }
+  };
+}
+
+/** Runs a scenario script (source of an object literal: { setup(s,h), pre(ins,w,h), post(w,h) -> result }) to its result. */
+async function runScenario(page, src, ms = 120_000) {
+  const res = await page.evaluate(
+    async ([src, ms]) => {
+      const h = window.__h;
+      h.ev.length = 0;
+      h.res = null;
+      h.sc = null;
+      const sc = (0, eval)(`(${src})`);
+      if (sc.setup) sc.setup(window.__game.scene.getScene('Match'), h);
+      h.sc = sc;
+      const t0 = Date.now();
+      while (!h.res && Date.now() - t0 < ms) await new Promise((r) => setTimeout(r, 100));
+      h.sc = null;
+      return h.res ?? { timeout: true };
+    },
+    [src, ms],
+  );
+  if (res.timeout) {
+    const e = new Error(`scenario produced no result within ${ms}ms`);
+    e.name = 'TimeoutError';
+    throw e;
+  }
+  return res;
+}
+
+const SC_FOOTSTOOL = `{
+  n: 0,
+  setup(s) { s.fighters[0].spawn(60, -2, 1); s.fighters[1].spawn(-90, -2, 1); },
+  pre(ins, w) {
+    const [a, b] = w.fighters;
+    this.n++;
+    if (this.n === 40) a.invuln = b.invuln = 0;
+    if (this.n === 41) { // the jumper's feet a few units inside the top of the rival's hurtbox
+      a.x = a.prevX = b.x; a.y = a.prevY = b.y - b.hurtH + 3; a.vx = 0; a.vy = 1; a.grounded = false; a.groundPlat = null; a.setState('air');
+    }
+    if (this.n >= 42 && this.n < 46) { ins[0].held = 1; if (this.n === 42) ins[0].pressed = 1; } // Button.Jump
+  },
+  post(w, h) {
+    const [a, b] = w.fighters;
+    const ev = h.ev.find((e) => e.t === 'footstool');
+    if (ev) return { ok: true, jumper: ev.id, rival: ev.extra, rivalState: b.state, hitstun: b.hitstun, stooled: b.stooled, dmgRival: b.damage, dmgJumper: a.damage, jumperVy: a.vy };
+    if (this.n > 70) return { ok: false, why: 'no footstool event', aState: a.state, aY: a.y, bY: b.y, hurtH: b.hurtH, bState: b.state };
+  },
+}`;
+
+const scTeeter = (x) => `{
+  n: 0,
+  setup(s) { s.fighters[0].spawn(${x}, -2, 1); s.fighters[1].spawn(-150, -2, 1); },
+  pre(ins, w) { this.n++; if (this.n === 40) w.fighters[0].invuln = 0; },
+  post(w) { if (this.n >= 80) { const a = w.fighters[0]; return { anim: a.anim, state: a.state, grounded: a.grounded, x: a.x, teeter: a.teeter }; } },
+}`;
+
+const SC_JABRESET = `{
+  n: 0,
+  setup(s) { s.fighters[0].spawn(-20, -2, 1); s.fighters[1].spawn(20, -2, -1); },
+  pre(ins, w) {
+    const [a, b] = w.fighters;
+    this.n++;
+    if (this.n === 40) a.invuln = b.invuln = 0;
+    if (this.n === 41) { b.setState('downed'); b.invuln = 0; }
+    if (this.n === 43) { ins[0].pressed = 2; ins[0].held = 2; } // Button.Attack: jab1
+  },
+  post(w, h) {
+    const [a, b] = w.fighters;
+    const ev = h.ev.find((e) => e.t === 'jabReset');
+    if (ev) return { ok: true, victim: ev.id, bState: b.state, bDamage: b.damage, aMove: a.move ? a.move.id : null };
+    if (this.n > 140) return { ok: false, why: 'no jabReset event', bState: b.state, bDamage: b.damage, events: h.ev.map((e) => e.t).join(',') };
+  },
+}`;
+
+const SC_EDGECANCEL = `{
+  n: 0, started: false, startMove: null, t: 0,
+  setup(s) { s.fighters[0].spawn(60, -2, 1); s.fighters[1].spawn(-150, -2, 1); },
+  pre(ins, w) {
+    const a = w.fighters[0];
+    this.n++;
+    if (this.n === 40) a.invuln = 0;
+    if (this.n < 40) return;
+    if (!this.started) {
+      ins[0].stickX = 1; // run right; at 16 units from the edge, attack (a dash attack, as M3's edgeAttack does)
+      if (a.x >= 170 - 16) { ins[0].pressed = 2; ins[0].held = 2; this.started = true; }
+    }
+  },
+  post(w) {
+    const a = w.fighters[0];
+    if (!this.started) { if (this.n > 400) return { ok: false, why: 'never reached the edge', x: a.x }; return; }
+    if (!this.startMove && a.state === 'attack' && a.move) this.startMove = a.move.id;
+    if (++this.t > 90) return { ok: false, why: 'never left the floor', state: a.state, x: a.x, startMove: this.startMove };
+    if (!a.grounded) return { ok: true, state: a.state, move: a.move ? a.move.id : null, startMove: this.startMove, x: a.x };
+  },
+}`;
+
+async function scenarioChecks() {
+  let page = null;
+  const ready = async () => {
+    if (page) await closePage(page);
+    // a small window renders much faster in software GL; the simulation is the same
+    page = await openPage('?stage=classic&players=2&cpu=3&auto&vs=vex', false, { width: 640, height: 360 });
+    await waitMatchRunning(page, 30);
+    await page.evaluate(installHarness, true);
+  };
+  const fresh = async () => {
+    if (!page) await ready();
+    else await page.evaluate(installHarness, true);
+  };
+  try {
+    await attempt('9 footstool: Jump on a rival\'s head fires a footstool event, rival in hitstun, no damage', async () => {
+      await ready();
+      const r = await runScenario(page, SC_FOOTSTOOL);
+      if (!r.ok) throw new Fail(`${r.why}: ${JSON.stringify(r)}`);
+      if (r.jumper !== 0 || r.rival !== 1) throw new Fail(`event ids wrong: ${JSON.stringify(r)}`);
+      if (!(r.rivalState === 'hitstun' && r.hitstun > 0) && !r.stooled) throw new Fail(`rival is not in hitstun: ${JSON.stringify(r)}`);
+      if (r.dmgRival !== 0 || r.dmgJumper !== 0) throw new Fail(`footstool dealt damage: ${JSON.stringify(r)}`);
+      if (!(r.jumperVy < 0)) throw new Fail(`jumper did not bounce up (vy=${r.jumperVy})`);
+      return `rival ${r.rivalState} (${r.hitstun} frames), damage ${r.dmgRival}/${r.dmgJumper}, jumper vy ${r.jumperVy.toFixed(1)}`;
+    });
+    await attempt('10 teeter: idle fighter at an open edge has anim teeter, mid-stage does not', async () => {
+      await fresh();
+      const edge = await runScenario(page, scTeeter(169));
+      if (edge.anim !== 'teeter' || edge.state !== 'idle' || !edge.grounded) throw new Fail(`edge: ${JSON.stringify(edge)}`);
+      const mid = await runScenario(page, scTeeter(0));
+      if (mid.anim === 'teeter') throw new Fail(`mid-stage fighter teeters: ${JSON.stringify(mid)}`);
+      return `edge x=${Math.round(edge.x)} anim=${edge.anim}; centre anim=${mid.anim}`;
+    });
+    await attempt('11 jab reset: a weak jab on a downed fighter emits jabReset', async () => {
+      await fresh();
+      const r = await runScenario(page, SC_JABRESET);
+      if (!r.ok) throw new Fail(`${r.why}: ${JSON.stringify(r)}`);
+      if (r.victim !== 1) throw new Fail(`jabReset on the wrong fighter: ${JSON.stringify(r)}`);
+      if (r.bState === 'hitstun' || r.bState === 'downed') throw new Fail(`victim was not forced up: ${JSON.stringify(r)}`);
+      return `victim now ${r.bState}, damage ${r.bDamage.toFixed(1)}`;
+    });
+    await attempt('12 edge cancel: a dash attack sliding off an edge ends in air with move null', async () => {
+      await fresh();
+      const r = await runScenario(page, SC_EDGECANCEL);
+      if (!r.ok) throw new Fail(`${r.why}: ${JSON.stringify(r)}`);
+      if (r.startMove !== 'dashAttack') throw new Fail(`the scripted attack was ${r.startMove}, not a dashAttack`);
+      if (r.state !== 'air' || r.move !== null) throw new Fail(`after sliding off: state=${r.state} move=${r.move} (wanted air / null)`);
+      await expectNoErrors(page);
+      return `${r.startMove} slid off at x=${Math.round(r.x)} -> state ${r.state}, move null`;
+    });
+  } finally {
+    if (page) await closePage(page);
+  }
+}
+
+async function meridianChecks() {
+  await attempt('8 Meridian appears in the character select roster', async () => {
+    const page = await openPage('', false, { width: 640, height: 360 });
+    try {
+      await waitTitle(page);
+      await page.evaluate(() => {
+        window.__session.mode = 'versus';
+        window.__session.playerCount = 2;
+        window.__game.scene.getScene('Title').scene.start('CharacterSelect');
+      });
+      await page.waitForFunction(() => window.__game.scene.isActive('CharacterSelect'), null, { timeout: WAIT });
+      // (the roster is built a moment after the scene starts)
+      await page.waitForFunction(() => window.__game.scene.getScene('CharacterSelect').roster?.length > 3, null, { timeout: WAIT });
+      const names = await page.evaluate(() => window.__game.scene.getScene('CharacterSelect').roster.map((r) => r.name.getData('full') ?? r.name.text));
+      if (!names.some((n) => /meridian/i.test(String(n)))) throw new Fail(`Meridian is not in the roster: ${names.join(', ')}`);
+      await expectNoErrors(page);
+      return `${names.length} roster entries, Meridian present`;
+    } finally {
+      await closePage(page);
+    }
+  });
+  await attempt('8b Meridian vs a CPU: 20 s of play, no errors, Meridian lands a hit', async () => {
+    const page = await openPage('?char=meridian&stage=classic&players=2&cpu=3&auto&vs=brick', false, { width: 640, height: 360 });
+    try {
+      await waitMatchRunning(page, 0);
+      await page.evaluate(installHarness, false);
+      const who = await page.evaluate(() => window.__game.scene.getScene('Match').fighters.map((f) => f.data.id));
+      if (who[0] !== 'meridian') throw new Fail(`slot 1 is ${who[0]}, not meridian`);
+      await page.waitForFunction(() => window.__game.scene.getScene('Match').runner.world.tick >= 1200 || window.__game.scene.isActive('Results'), null, { timeout: WAIT * 3 });
+      const hits = await page.evaluate(() => window.__h.ev.filter((e) => e.t === 'hit' && e.id === 1 && e.extra > 0).length);
+      if (hits < 1) throw new Fail('Meridian (slot 1) did not land a hit in 20 s of play');
+      await expectNoErrors(page);
+      return `${who.join(' vs ')}: Meridian landed ${hits} hit(s) in 20 s`;
+    } finally {
+      await closePage(page);
+    }
+  });
 }
 
 // ---- runs ----------------------------------------------------------------------------------------------------------------
@@ -428,14 +657,22 @@ async function benchInfo() {
   }
 }
 
+const only = process.env.RELEASE_ONLY ? new Set(process.env.RELEASE_ONLY.split(',')) : null; // e.g. RELEASE_ONLY=new : just checks 8-12
+const want = (g) => !only || only.has(g);
 try {
-  await bootCheck('', false);
-  await matchChecks('', false);
-  await bootCheck('r', true);
-  await matchChecks('r', true); // 4 = checks 1-3 again with reduce motion + reduce flashes
-  await replayCheck();
-  await musicCheck();
-  await benchInfo();
+  if (want('core')) {
+    await bootCheck('', false);
+    await matchChecks('', false);
+    await bootCheck('r', true);
+    await matchChecks('r', true); // 4 = checks 1-3 again with reduce motion + reduce flashes
+    await replayCheck();
+    await musicCheck();
+  }
+  if (want('new')) {
+    await meridianChecks();
+    await scenarioChecks();
+  }
+  if (want('core')) await benchInfo();
 } finally {
   await browser.close();
 }
