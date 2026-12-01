@@ -152,6 +152,18 @@ export interface CharacterStats {
   doubleJumpHeight: number;
   doubleJumps: number;
   jumpsquatFrames: number;
+  // ---- optional defensive stats (absent = the global defaults in fighter.ts: ROLL_FRAMES, ROLL_SPEED, SPOTDODGE_FRAMES,
+  // AIRDODGE_SPEED and a 1x shield). The roll / spot dodge intangibility windows scale with the duration. ----
+  /** Total roll duration, frames (default ROLL_FRAMES, 32). */
+  rollFrames?: number;
+  /** Roll travel speed, px / frame (default ROLL_SPEED, 3.4). */
+  rollSpeed?: number;
+  /** Total spot dodge duration, frames (default SPOTDODGE_FRAMES, 24). */
+  spotdodgeFrames?: number;
+  /** Directional air dodge launch speed, px / frame (default AIRDODGE_SPEED, 4.6). */
+  airDodgeSpeed?: number;
+  /** Shield bubble radius multiplier (default 1). */
+  shieldSize?: number;
 }
 
 export interface BodyDims {

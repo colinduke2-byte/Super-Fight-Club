@@ -77,7 +77,10 @@ export function drawOverseer(r: Raster, k0: Skel, look: PlaceholderLook): void {
   spires(r, M, neck[0] - 6, neck[1] + 6, ph, p2, power, k.pose.lean, mo);
 
   // ---- the back of the robe: blade-plates hanging from the hips, in shade ----
-  const hem = k.base - 4;
+  // the hem sweeps the floor while a foot is planted; once both feet are off it (jumps, aerials, a launch), the robe rides
+  // up with the legs so the body reads airborne instead of standing on its skirt
+  const lift = Math.max(0, Math.min(k.base - 8 - ankleF[1], k.base - 8 - ankleB[1]));
+  const hem = k.base - 4 - lift * 0.85;
   robe(r, M, k.hipB[0] - 4, k.hipY - 4, hem, sway, true, p2, ph, mo);
 
   // ---- back arm and back leg (in shade) ----
@@ -350,9 +353,10 @@ export function bossPose(p0: HeroPose): HeroPose {
     // the hit reactions, each its own shape (they were one scaled-up flinch): rocked back with the claws thrown up, a
     // short flinch, flung upward with the arms trailing overhead, driven down and folded over
     case 'hurt':
-      key(p, [-7, 2, [16, -30], [-6, -34], [6, 0], [-11, 0]]);
-      p.head = [-1.5, -0.8];
-      p.twist = -1.5;
+      // rocked right back off the front foot, both claws flung up and out, the crown snapped back
+      key(p, [-13, 5, [6, -60], [-26, -46], [12, 0], [-14, 0]]);
+      p.head = [-3, -1.5];
+      p.twist = -2.5;
       p.wing = 0.2;
       break;
     case 'hurtL':

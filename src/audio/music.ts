@@ -1,4 +1,5 @@
 import { settings } from '../settings';
+import { intensityEvents } from './matchMusic';
 import { sfx, unit } from './sfx';
 import { TRACKS, midiToHz, songSteps, stepEvents, type MusicEvent, type Track } from './tracks';
 
@@ -114,6 +115,7 @@ export class Music {
   private current = '';
   /** The loop stays silent until this audio time (a jingle is playing). */
   private holdUntil = 0;
+  private intensityLevel = 0;
 
   /** Start a track by id (no-op if it is already playing). Waits quietly for the first user gesture. */
   play(id: string): void {
@@ -121,6 +123,7 @@ export class Music {
     // notes of the old track are already scheduled up to the lookahead and long ones ring on: fade its bus out and give
     // the new track a fresh one so the two never clash
     this.retire();
+    if (id !== this.current) this.intensityLevel = 0;
     this.current = id;
     this.track = TRACKS[id] ?? null;
     this.step = 0;
@@ -133,6 +136,7 @@ export class Music {
     this.retire();
     this.current = '';
     this.track = null;
+    this.intensityLevel = 0;
     if (this.timer !== null) {
       window.clearInterval(this.timer);
       this.timer = null;
@@ -142,6 +146,16 @@ export class Music {
   /** Seconds into the playing song (the step being scheduled; 0 while waiting for audio to unlock). */
   get songTime(): number {
     return this.track ? (this.step * 60) / this.track.bpm / 4 : 0;
+  }
+
+  /** Match intensity: 1 adds a percussion and arpeggio layer on top of the song (same song, same place in it). */
+  get intensity(): 0 | 1 {
+    return this.intensityLevel ? 1 : 0;
+  }
+
+  /** Shift the playing song to its high-intensity arrangement (1) or back (0). Takes effect on the next scheduled notes. */
+  setIntensity(level: 0 | 1): void {
+    this.intensityLevel = level ? 1 : 0;
   }
 
   /** The track id that is playing (or waiting for audio to unlock); '' when stopped. */
@@ -302,6 +316,7 @@ export class Music {
     if (this.nextTime < ctx.currentTime) this.nextTime = ctx.currentTime + 0.05;
     while (this.nextTime < ctx.currentTime + LOOKAHEAD) {
       for (const e of stepEvents(t, this.step)) this.voice(ctx, bus, t, e, this.nextTime, stepDur);
+      if (this.intensityLevel) for (const e of intensityEvents(t, this.step)) this.voice(ctx, bus, t, e, this.nextTime, stepDur);
       this.step = (this.step + 1) % songSteps(t);
       this.nextTime += stepDur;
     }
