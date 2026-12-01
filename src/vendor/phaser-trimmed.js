@@ -6,8 +6,10 @@
  * sprite sheet (and the image file it builds on). The engine core, the WebGL renderer, scenes, input, cameras, textures,
  * tweens and timers are all still here. The utility namespaces (Math, Geom, Display, Structs, FX) hold only the members the
  * game reads through `Phaser.*` (Phaser's own modules require what they need directly, so they lose nothing), and Actions,
- * Curves, Utils, DOM and Create, which the game never reads, are left out: about 80 KB. (Data stays whole: requiring it
- * registers the scene's `data` plugin, which the game uses.) tests/phaserTrim.test.ts fails
+ * Curves, Utils, DOM, Create and Tweens (no `scene.tweens`: Phaser skips a default scene plugin that is not registered),
+ * which the game never reads, are left out, and Input keeps only the pointer and the scene input plugin. Phaser's core gets a
+ * small math core instead of the whole Math namespace (src/vendor/phaser-math-core.js, wired in vite.config.ts). About 150 KB
+ * in all. (Data stays whole: requiring it registers the scene's `data` plugin, which the game uses.) tests/phaserTrim.test.ts fails
  * if the game starts using a `Phaser.*` member this file does not provide.
  *
  * Feature flags (`typeof WEBGL_RENDERER` ...) are set by the `phaserFlags` plugin in vite.config.ts, as Phaser's own
@@ -79,6 +81,14 @@ var Loader = {
 Extend(false, Loader, require('phaser/src/loader/const'));
 Loader.Events = require('phaser/src/loader/events');
 
+// Input: what the game reads (Pointer, Events) and the scene's input plugin (requiring it registers it). The keyboard and
+// gamepad plugins are left out: the game has its own keyboard and pad input and starts Phaser with both turned off.
+var Input = Extend(false, {
+    Events: require('phaser/src/input/events'),
+    InputPlugin: require('phaser/src/input/InputPlugin'),
+    Pointer: require('phaser/src/input/Pointer')
+}, require('phaser/src/input/const'));
+
 var Phaser = {
     Animations: require('phaser/src/animations'),
     BlendModes: require('phaser/src/renderer/BlendModes'),
@@ -93,7 +103,7 @@ var Phaser = {
     Game: require('phaser/src/core/Game'),
     GameObjects: GameObjects,
     Geom: { Point: require('phaser/src/geom/point/Point'), Rectangle: require('phaser/src/geom/rectangle/Rectangle'), Polygon: { Earcut: require('phaser/src/geom/polygon/Earcut') } },
-    Input: require('phaser/src/input'),
+    Input: Input,
     Loader: Loader,
     Math: { Vector2: require('phaser/src/math/Vector2'), Clamp: require('phaser/src/math/Clamp'), Linear: require('phaser/src/math/Linear'), TAU: require('phaser/src/math/const').TAU },
     Plugins: require('phaser/src/plugins'),
@@ -104,8 +114,7 @@ var Phaser = {
     Scenes: require('phaser/src/scene'),
     Structs: { Size: require('phaser/src/structs/Size'), Map: require('phaser/src/structs/Map') },
     Textures: require('phaser/src/textures'),
-    Time: require('phaser/src/time'),
-    Tweens: require('phaser/src/tweens')
+    Time: require('phaser/src/time')
 };
 
 Phaser = Extend(false, Phaser, CONST);

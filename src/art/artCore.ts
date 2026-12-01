@@ -15,6 +15,7 @@ import * as hero_gizmo from './hero/gizmo';
 import * as hero_halcyon from './hero/halcyon';
 import * as hero_havoc from './hero/havoc';
 import * as hero_index from './hero/index';
+import * as hero_meridian from './hero/meridian';
 import * as hero_nova from './hero/nova';
 import * as hero_obelisk from './hero/obelisk';
 import * as hero_overseer from './hero/overseer';
@@ -43,6 +44,7 @@ export const modules = {
   'hero/halcyon': hero_halcyon,
   'hero/havoc': hero_havoc,
   'hero/index': hero_index,
+  'hero/meridian': hero_meridian,
   'hero/nova': hero_nova,
   'hero/obelisk': hero_obelisk,
   'hero/overseer': hero_overseer,

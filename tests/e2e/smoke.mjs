@@ -49,6 +49,18 @@ page.on('console', (m) => {
  * Diagnostics (output only): the page's art and boot timings (`art:*` / `boot:*` performance entries: worker jobs, inline
  * and main-thread sheet builds, sheet uploads, scene waits) and console notes since the last call.
  */
+// long main-thread tasks and WebGL context loss / restore, to tell a blocked main thread from a stalled GPU process
+await page.addInitScript(() => {
+  const d = (window.__diag = { longtasks: [], gl: [] });
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) d.longtasks.push([Math.round(e.startTime), Math.round(e.duration)]);
+    }).observe({ type: 'longtask', buffered: true });
+  } catch {
+    /* no long task timing in this browser */
+  }
+  for (const ev of ['webglcontextlost', 'webglcontextrestored']) document.addEventListener(ev, () => d.gl.push([ev, Math.round(performance.now())]), true);
+});
 let diagFrom = 0;
 let notesFrom = 0;
 async function diagnostics(label) {
@@ -58,8 +70,11 @@ async function diagnostics(label) {
       .getEntries()
       .filter((e) => (e.name.startsWith('art:') || e.name.startsWith('boot:')) && e.startTime + e.duration >= from)
       .map((e) => `${e.name} @${Math.round(e.startTime)}${e.duration ? ` ${Math.round(e.duration)}ms` : ''}`);
-    return { at, entries };
+    const long = window.__diag.longtasks.filter(([t, ms]) => t + ms >= from && ms >= 150).map(([t, ms]) => `${ms}ms@${t}`);
+    const gl = window.__diag.gl.filter(([, t]) => t >= from).map(([e, t]) => `${e}@${t}`);
+    return { at, entries, long, gl };
   }, diagFrom);
+  console.log(`[smoke:diag] ${label}: main-thread tasks >= 150 ms: ${d.long.join(' ') || 'none'}; WebGL context events: ${d.gl.join(' ') || 'none'}`);
   diagFrom = d.at;
   console.log(`[smoke:diag] ${label}: ${d.entries.length} art/boot timings${d.entries.length ? '\n  ' + d.entries.join('\n  ') : ''}`);
   const notes = consoleNotes.slice(notesFrom);

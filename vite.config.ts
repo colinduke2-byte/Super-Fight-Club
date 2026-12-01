@@ -20,6 +20,22 @@ const PHASER_FLAGS: Record<string, boolean> = {
   WEBGL_DEBUG: false,
 };
 
+/** Phaser modules that require the whole Math namespace for its random generator only (see src/vendor/phaser-math-core.js). */
+const MATH_CORE_USERS = ['/phaser/src/core/Config.js', '/phaser/src/utils/object/GetAdvancedValue.js'];
+
+/** In production builds, those modules get the small math core instead of the whole Math namespace. */
+function phaserMathCore(): Plugin {
+  const core = fileURLToPath(new URL('./src/vendor/phaser-math-core.js', import.meta.url));
+  return {
+    name: 'phaser-math-core',
+    enforce: 'pre',
+    resolveId(source, importer) {
+      if (!importer || !MATH_CORE_USERS.some((u) => importer.endsWith(u))) return null;
+      return /^\.\.\/(\.\.\/)?math\/?$/.test(source) ? core : null;
+    },
+  };
+}
+
 function phaserFlags(): Plugin {
   const re = new RegExp(`typeof (${Object.keys(PHASER_FLAGS).join('|')})\\b`, 'g');
   return {
@@ -48,9 +64,14 @@ function artCorePlugin(): Plugin {
   let names = new Map<string, string[]>();
   let code = '';
   let fileName = '';
+  /** Vite's public base ('/' unless the build sets `base`, e.g. for hosting under a sub-path). */
+  let base = '/';
   return {
     name: 'art-core',
     enforce: 'pre',
+    configResolved(config) {
+      base = config.base;
+    },
     async buildStart() {
       const out = await viteBuild({
         configFile: false,
@@ -90,7 +111,7 @@ function artCorePlugin(): Plugin {
     },
     transformIndexHtml: {
       order: 'post',
-      handler: () => [{ tag: 'script', attrs: { id: 'sfc-art', src: `/${fileName}` }, injectTo: 'head' }],
+      handler: () => [{ tag: 'script', attrs: { id: 'sfc-art', src: `${base.endsWith('/') ? base : `${base}/`}${fileName}` }, injectTo: 'head' }],
     },
   };
 }
@@ -101,7 +122,7 @@ export default defineConfig(({ command }) => ({
   // physics, tilemaps, sound, video, particles ...), ~0.4 MB smaller than the full prebuilt bundle. The dev server and the tests
   // keep the stock package.
   resolve: command === 'build' ? { alias: [{ find: /^phaser$/, replacement: fileURLToPath(new URL('./src/vendor/phaser-trimmed.js', import.meta.url)) }] } : undefined,
-  plugins: command === 'build' ? [phaserFlags(), artCorePlugin()] : [],
+  plugins: command === 'build' ? [phaserFlags(), phaserMathCore(), artCorePlugin()] : [],
   // the game ships as ONE chunk by design, next to the art core script (artCorePlugin); make-artifact.mjs inlines both into a
   // single HTML file. The limit sits just above today's game chunk so real growth still warns (CI enforces a hard budget on
   // the two together: .github/workflows/ci.yml). No modulepreload polyfill: there is nothing to preload in a one-chunk page.
