@@ -17,3 +17,7 @@
 2026-12-01 05:05 UTC acceptance checks M1 M2 P1 A1 being written by lead helper agents on branches v70/M1 v70/M2 v70/P1 v70/A1 -> lead
 2026-12-01 05:03 UTC B1 started (Opus specialist, metric acceptance): session_01ByytwbCtoQnDu8RQ9axCL3, branch v70/B1 -> B1
 2026-12-01 05:03 UTC audits of the v52 list started: AUD-1 session_01ByytwbrMKMxgULp9MMidPt (bugs/crash/speed), AUD-2 session_01ByytwY3VvN3mPEFyiGQx82 (play/cpu/bal), AUD-3 session_01ByytwcEwcfJwYQjJSJVmFe (phone/ux/modes), AUD-4 session_01ByytwXwmPXohxVjMZYPMdp (art/stage/audio/tech) -> lead
+2026-12-01 05:05 UTC Fable PLAN REVIEW reported (10 findings + follow-up): plan not sound; applied: scope cut to footstool, teeter-as-anim, jab reset, per-fighter defensive stats, star/screen KO, last-stock music, balance; shield tilt cut; B1 targets corrected; E2E stream and SPIKE added. Session closed after report -> lead
+2026-12-01 05:04 UTC E2E started session_01Byytwc5JRyayh6yiWSis88; SPIKE started session_01ByytwZBpm1Kg64JobyEB6K -> lead
+2026-12-01 05:05 UTC P1 check 177bed9 verified failing 6/8 for intended reasons; P1 worker started session_01ByytwbvGxfSoAcBEeRCvmf -> P1
+2026-12-01 05:05 UTC M1 check 8b8c1ad failing 5/13 for intended reasons; M1 worker started session_01ByytwbXdRjnhrHBStHoNgX -> M1

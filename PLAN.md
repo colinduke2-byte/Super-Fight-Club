@@ -47,65 +47,39 @@ Lead: session_01ByytwYUFwJfjLqqwtg6oXL (Opus). Started 2026-12-01. Source plan: 
 
 None. Base main passes 1237 tests, 20 skipped by design (measurement tools gated on env vars).
 
-## Plan
+## Plan (rewritten 2026-12-01 05:10 UTC after the Fable plan review; supersedes the S1-S11 table)
 
-## Owner rules
+The source plan's mechanics list was built from a stale v52 audit. Already in the engine, so NOT planned: dash-dance,
+skid turn, pivot grab, waveland, set knockback (`setKb`, 51 hitboxes), shield edge-slip, shield poke, victory poses /
+lines / entrances, announcer fallback, 150 s minimum song length, kill-cam and final-hit freeze, clanks, perfect shield,
+OoS options, dodge staleness, stale moves, rage, combo decay, SDI, crouch cancel, B-reverse, tech / tech roll, get-up
+options, ledge trump, regrab limit, wall jump / cling, autocancels, moving-platform momentum.
 
-- Feel and correctness over speed of delivery.
-- Ultimates are not changed (decision 7).
-- Kill moves start KOing middleweights from centre stage at 110-140%.
-- No change to the sprite filter (crisp nearest-neighbour pixels stay).
-- No online play, no unlocks in this run.
-- No right-stick attacks, no ledge invulnerability and no limb hurtboxes (owner decision).
-- All characters, art, names, sounds and stages stay original. Mechanics may follow the genre; nothing copies another game's characters, stages, art, music or names.
-- `src/engine/` keeps its rules: no `Math.random`, no wall clock, no Phaser imports, no branching on a fighter id.
-- Publish only to the existing artifact, https://claude.ai/artifact/6jy1SBiWnaLn7jakZNhtSH. Only the lead publishes.
-- The owner's personal details never go in commits, PRs or external requests.
+Owner-cut: right-stick attacks, ledge invulnerability, limb hurtboxes. Lead-cut (low value, input collisions): shield tilt.
 
-## Core files (a PR touching any of these gets the mandatory review)
-
-`src/engine/fighter.ts`, `combat.ts`, `knockback.ts`, `world.ts`, `types.ts`, `constants.ts`, `physics.ts`;
-`src/game/replay.ts`, `save.ts`; `scripts/make-artifact.mjs`; `.github/workflows/ci.yml`; `vite.config.ts`; `tsconfig.json`.
-
-## Streams
-
-One owner per file. A stream may read anything; it edits only its own files. Acceptance checks are written by the
-lead before the brief and live in `tests/accept/<stream>.test.ts`, which no worker may edit.
-
-| ID | Stream | Model | Wave | Owns | Depends on | Flags |
+| ID | Stream | Model | Owns | Depends on | Session | Status |
 |---|---|---|---|---|---|---|
-| S1 | Movement: dash dance, run pivot, teeter at edges, footstool jump | Sonnet | 1 | `src/engine/fighter.ts`, `constants.ts`, `genericMoves.ts`, `tests/movement*.ts` | none | core |
-| S3 | KO presentation: star KO, screen KO, final-hit zoom and freeze | Sonnet | 1 | `src/ui/KoBlast.ts`, `src/scenes/WorldEventFx.ts`, `src/scenes/match/camera.ts` | none | GPU |
-| S4 | Victory screens and match entrances | Sonnet | 1 | `src/scenes/ResultsScene.ts`, `src/scenes/match/countdown.ts`, new pose data under `src/art/` | none | GPU |
-| S5 | Audio: announcer fallback when the browser has no voices, longer music loops, last-stock music layer | Sonnet | 1 | `src/audio/*` | none | |
-| S6 | Defence: edge slip, shield tilt and shield poke, jab reset, waveland | Opus specialist | 2 | `src/engine/fighter.ts` (handed over from S1), shield code in `combat.ts` | S1 merged | core |
-| S7 | Fixed-knockback hits: engine support, then convert jabs and multi-hits | Sonnet | 3 | `src/engine/knockback.ts`, `combat.ts` (handed over from S6), `types.ts`, hitbox fields in `src/characters/*.moves.json` | S6 merged | core |
-| S8 | CPU learns the new tools: footstool edge-guards, shield tilt, dash-dance spacing | Opus specialist | 3 | `src/ai/*` | S1, S6 merged | |
-| S9 | Balance: wider weights, kill power that differs by fighter, per-fighter air friction and fall speed, median KO back in range | Opus specialist | 4 | `src/characters/*.ts`, `*.moves.json` (handed over from S7), generated `docs/` | S7, S8 merged | |
-| S11 | Teaching: How to Play pages, tutorial lessons, training scenarios, move list and README for everything new | Sonnet | 4 | `src/game/howToPlay.ts`, `tutorial.ts`, `moveList.ts`, `src/scenes/match/training.ts`, `README.md` | S1, S6, S7 merged | |
+| M1 | Footstool (engine) + teeter (anim only) + their poses | Opus | fighter.ts, WorldEventType in world.ts, art/poses.ts, poseBook.ts, FighterView.ts anim map, artHashes.json | - | session_01ByytwbXdRjnhrHBStHoNgX | building |
+| M2 | Jab reset (cap 2 per knockdown) + optional per-fighter roll/spot-dodge/air-dodge/shield stats | Opus | fighter.ts (rebases on M1), types.ts CharacterStats, combat.ts | M1 for merge order only | - | check being written |
+| P1 | Star KO + screen KO (presentation only) | Sonnet | ui/koStyle.ts, KoBlast.ts, KoStarScreen.ts, match/flow.ts, match/state.ts, KO lines of MatchScene/WorldEventFx, 2 sounds | - | session_01ByytwbvGxfSoAcBEeRCvmf | building |
+| A1 | Last-stock / final-30 s / sudden-death music intensity + stinger | Sonnet | src/audio/* (except P1's 2 sounds), one call in flow.ts | - | - | check being written |
+| B1 | Balance identity: weights 80..125+, kill power by class, air feel; later sets M2's new stats | Opus specialist | src/characters/* numbers, docs tables | - | session_01ByytwbCtoQnDu8RQ9axCL3 | building (targets corrected 05:06) |
+| K1 | setKb audit: jabs and multi-hit links connect at 0/60/120% on lightest and heaviest | Sonnet | moves.json setKb fields | B1 merged | - | later |
+| C1 | CPU: footstool edge-guards, jab-reset tech chase, self-destructs not worse | Opus specialist | src/ai/* | M1, M2 merged | - | later |
+| E2E | Release smoke on the built file (top KO, results pose, reduce motion, replay hash, bench) | Sonnet | tests/e2e/* | - | session_01Byytwc5JRyayh6yiWSis88 | building |
+| T1 | How to Play / tutorial / training / README for new mechanics | Sonnet | howToPlay.ts, tutorial.ts, moveList.ts, match/training.ts, README | M1, M2 | - | later |
+| SPIKE | Measure edge-cancel and run-turn stiffness; propose smallest fix | Opus | none (report only) | - | session_01ByytwZBpm1Kg64JobyEB6K | measuring |
+| AUD-1..4 | Re-verify the v52 list against v69 (feeds a second wave) | Sonnet | none (report only) | - | see RUN_LOG | auditing |
 
-Kickoff staffing (owner: "use as many agents as you want"): S1, S3, S4 and S5 plus QA from the start, since their files do not overlap. The RC integrator starts when the first PR is approved.
+Rules: S-old "constants.ts" rule replaced: every new mechanic ships an exported on/off constant next to its code.
+M1/M2 may add names to WorldEventType in world.ts and nothing else there. Acceptance checks: lead-owned under
+tests/accept/, each confirmed failing on its BASE SHA before briefing.
 
-**Rules that apply to several streams**
+## Acceptance targets (B1, corrected)
 
-- S3 and S4 are presentation only. They may not change the sim: world hash and replay tests must be identical before and after.
-- `fighter.ts` has exactly one owner at a time: S1, then S6. `combat.ts`: S6, then S7. Move files: S7, then S9.
-- Every new mechanic ships with a constant in `constants.ts` that turns it off, so the balance stream and a late revert are cheap.
-- S9 changes numbers only. It may not edit engine code; if a number can't fix something, it reports to the lead.
-
-## Acceptance checks (lead writes these first; each must fail on the base commit)
-
-| ID | Check |
-|---|---|
-| S1 | In a headless world: reversing the stick inside the initial dash window turns the fighter within 2 ticks with no skid state; a run pivot keeps at least 50% of run speed; a fighter stopped within 2 units of an edge enters `teeter`; pressing Jump while overlapping a rival's head from above gives a footstool (jumper rises, rival is put in a short tumble, usable once per airtime). World hash stays deterministic across two runs. |
-| S3 | A KO through the top blast zone emits a `starKo` or `screenKo` presentation event (seeded choice, never both); the last stock's final hit emits `finalHit` and the camera reaches its zoom target within 20 frames; sim tick count, stock timing and world hash are identical to the base commit for a recorded match; all three effects respect REDUCE MOTION and REDUCE FLASHES. |
-| S4 | Every one of the 11 fighters has a distinct `victory` pose set and a victory line, and a distinct `entrance`; the results scene shows the winner's pose within 1 s; entrances finish before the countdown ends and never delay the first actionable frame; pose-diff test shows each victory pose differs from idle by more than a set pixel threshold. |
-| S5 | With `speechSynthesis` absent, every announcer cue still plays a synthesised fallback (audio wiring test counts cues); every stage track renders at least 60 s before looping; a `lastStock` music layer starts within 1 s of any fighter reaching the last stock; the existing audio level tests still pass. |
-| S6 | A shielding fighter pushed past a platform edge slips off instead of stopping; tilting the stick while shielding moves the shield centre and a hit on the uncovered part connects; a hit of 7% or less on a fighter lying after a missed tech forces a stand-up with a set vulnerable window; an air dodge angled into a platform within 3 units slides. `tests/loops.test.ts` still finds no infinite. |
-| S7 | A hitbox with `fixedKb` launches a 88-weight and a 120-weight fighter the same distance at 0% and at 150% (within 1 unit); every jab and every multi-hit move's linking hits use it; for each fighter, all hits of each multi-hit move connect on a standing dummy at 0%, 60% and 120%. |
-| S8 | Match sim, 120 games per fighter at skill 7: self-destruct rate no higher than on the base commit; the CPU uses each new tool at least once per 10 matches (counted by event tags); skill N still beats skill N-1 in the existing ladder test. |
-| S9 | Match sim and kill table: median KO percent 115-140 at CPU level 3 (154% today); every fighter's 1v1 win rate 45-55% over 120 games on all 13 stages; the lightest fighter's weight is at most 80 and the heaviest at least 125; the heaviest fighter's best kill move KOs at least 15 points earlier than the lightest fighter's; ultimates' data unchanged (hash check). |
-| S11 | Every new mechanic and setting name appears in How to Play for keyboard, pad and touch; the tutorial or a training scenario exercises each one; the How to Play and move-list tests pass; the README mechanics section lists them. |
+Kill table (victim nova, centre, best recovery): strongest non-ultimate 110-130%, typical 120-145%, KILL_TARGETS=1 passes,
+heavy-vs-light strongest gap >= 15 points. Match-sim median KO at CPU level 3 reported, not above 154. Win rates 42-58%
+with >= 400 games per fighter, flag outside 45-55. Weights lightest <= 80, heaviest >= 125. Ultimates' data hash unchanged.
 
 ## GPU jobs (Module A)
 
