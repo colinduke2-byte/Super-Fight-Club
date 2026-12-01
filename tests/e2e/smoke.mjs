@@ -1,7 +1,7 @@
 // Browser smoke test: boot to the Title screen, run a few short CPU versus matches on different stages and lineups (a hazard
 // stage, the boss arena with the boss, a 2-player and a 4-player match), fail on any uncaught page error.
 //
-//   node tests/e2e/smoke.mjs <url-or-path>       e.g. http://localhost:5173/  or  dist/super-fight-club.html
+//   node tests/e2e/smoke.mjs [url-or-path]       default dist/super-fight-club.html; or e.g. http://localhost:5173/
 //
 // Playwright is resolved from PLAYWRIGHT_MODULE (a path or package name) if set, else the `playwright` package, else the
 // sandbox's copy at /opt/node-tools/node_modules/playwright/index.mjs.
@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const target = process.argv[2] || 'http://localhost:5173/';
+const target = process.argv[2] || 'dist/super-fight-club.html';
 const url = /^(https?|file):/.test(target) ? target : pathToFileURL(resolve(target)).href;
 const MATCH_MS = Number(process.env.SMOKE_MATCH_MS || 6_000);
 /** The longest a match may take to draw its first two frames (CI's software GPU warm-up, see WARMUP below). */
