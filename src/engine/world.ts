@@ -14,6 +14,7 @@ import type { BlastZones, StageData } from './types';
 export type WorldEventType =
   | 'jump'
   | 'doubleJump'
+  | 'footstool'
   | 'land'
   | 'landBounce'
   | 'hit'
