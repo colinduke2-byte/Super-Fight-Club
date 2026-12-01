@@ -96,3 +96,4 @@
 2026-12-01 07:54 UTC release prep: rollback snapshot rollback/v69-live.html + rebuild-from-release/v69 instructions on ops; E2E asked to extend release.mjs for Meridian, footstool, teeter, jab reset, edge cancel (branch v70/E2E-2) -> lead/E2E
 2026-12-01 08:06 UTC E2E-2 PR #18 (tests/e2e/release.mjs only, based on current main): release smoke 15/15 incl. Meridian, footstool, teeter, jab reset, edge cancel -> MERGED (re-run on the RC in the release gate)
 2026-12-01 08:13 UTC C1 follow-up #19 on main+PR 765dc1d: 1532 passed, 0 failed -> MERGED. batch 14 - CPU teleport lunge model, footstool review fixes. Remaining lunge-offs (Riptide ftilt->sideB at lip, Brick neutralB 7 px room) -> next version
+2026-12-01 08:20 UTC DRY-RUN release gate on main a6e94af: npm run ci (tsc, 1532 passed / 24 skipped / 0 failed, build, artifact 2.42 MB), JS 2363 KiB (budget 2400), smoke pass, release smoke 15/15. Only B1 left before RC.
