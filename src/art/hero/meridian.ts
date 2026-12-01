@@ -6,7 +6,7 @@ import { drape, solveLimb, type Skel } from './skeleton';
 const rad = (d: number): number => (d * Math.PI) / 180;
 
 /**
- * Meridian: a dawnblade duelist. A slim figure in a high-collared long coat whose split tails stream behind, a fitted dark
+ * Meridian: a sun-glass duelist. A slim figure in a high-collared long coat whose split tails stream behind, a fitted dark
  * undersuit and tall boots, a gold sun-dial crest standing behind the head like a half halo, short swept hair, and the
  * Noonglass: a long, slender sword of pale glass with a glowing edge and a dial-shaped guard, held in the front hand along
  * the pose's aim axis. Values step from the pale coat to the mid gold trim and the dark undersuit, so the limbs part from

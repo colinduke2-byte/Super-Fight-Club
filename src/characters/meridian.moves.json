@@ -1,281 +1,2661 @@
 {
+ "projectiles": {
+  "lance0": {
+   "w": 18,
+   "h": 6,
+   "life": 18,
+   "pierce": false,
+   "hit": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "damage": 4.0,
+    "angle": 40,
+    "base": 18,
+    "scaling": 0.3,
+    "fx": "pierce"
+   },
+   "look": {
+    "shape": "beam",
+    "color": "#ffd88a",
+    "size": 1
+   }
+  },
+  "lance1": {
+   "w": 22,
+   "h": 6,
+   "life": 21,
+   "pierce": false,
+   "hit": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "damage": 5.2,
+    "angle": 40,
+    "base": 22,
+    "scaling": 0.35,
+    "fx": "pierce"
+   },
+   "look": {
+    "shape": "beam",
+    "color": "#ffd88a",
+    "size": 1.15
+   }
+  },
+  "lance2": {
+   "w": 26,
+   "h": 6,
+   "life": 24,
+   "pierce": false,
+   "hit": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "damage": 6.4,
+    "angle": 40,
+    "base": 26,
+    "scaling": 0.42,
+    "fx": "pierce"
+   },
+   "look": {
+    "shape": "beam",
+    "color": "#ffd88a",
+    "size": 1.3
+   }
+  },
+  "lance3": {
+   "w": 30,
+   "h": 6,
+   "life": 27,
+   "pierce": true,
+   "hit": {
+    "x": 0,
+    "y": 0,
+    "w": 1,
+    "h": 1,
+    "damage": 7.6,
+    "angle": 40,
+    "base": 30,
+    "scaling": 0.5,
+    "fx": "pierce"
+   },
+   "look": {
+    "shape": "beam",
+    "color": "#ffd88a",
+    "size": 1.5
+   }
+  }
+ },
  "moves": {
   "jab1": {
-   "name": "Glint", "kind": "jab", "anim": "jab", "startup": 4, "active": 2, "recovery": 6,
-   "next": { "id": "jab2", "from": 4, "to": 10, "at": 8 },
+   "name": "Glint",
+   "kind": "jab",
+   "anim": "jab",
+   "startup": 4,
+   "active": 2,
+   "recovery": 6,
+   "next": {
+    "id": "jab2",
+    "from": 4,
+    "to": 10,
+    "at": 8
+   },
    "cancels": [
-    { "button": "attack", "into": "ftilt", "from": 4, "dir": "forward" },
-    { "button": "jump", "into": "@jump", "from": 4 }
+    {
+     "button": "attack",
+     "into": "ftilt",
+     "from": 4,
+     "dir": "forward"
+    },
+    {
+     "button": "jump",
+     "into": "@jump",
+     "from": 4
+    }
    ],
-   "pose": { "t": "slash", "hand": "front", "from": [-4, -18], "to": [20, -8], "lean": 3, "step": 3, "aim": [-50, -6, 10] },
-   "view": { "arc": "curve", "smear": 0.8 },
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -4,
+     -18
+    ],
+    "to": [
+     20,
+     -8
+    ],
+    "lean": 3,
+    "step": 3,
+    "aim": [
+     -50,
+     -6,
+     10
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "smear": 0.8
+   },
    "hitboxes": [
-    { "x": 22, "y": -15, "w": 26, "h": 14, "damage": 2.6, "angle": 361, "base": 6, "scaling": 0.1, "minHitstun": 14, "hitlag": 0.7, "fx": "slash", "setKb": 14 }
+    {
+     "x": 22,
+     "y": -15,
+     "w": 26,
+     "h": 14,
+     "damage": 2.6,
+     "angle": 361,
+     "base": 6,
+     "scaling": 0.1,
+     "minHitstun": 14,
+     "hitlag": 0.7,
+     "fx": "slash",
+     "setKb": 14
+    }
    ]
   },
   "jab2": {
-   "name": "Glint Return", "kind": "jab", "anim": "jab", "startup": 3, "active": 2, "recovery": 7,
-   "next": { "id": "jab3", "from": 4, "to": 11, "at": 8 },
-   "cancels": [{ "button": "jump", "into": "@jump", "from": 4 }],
-   "pose": { "t": "slash", "hand": "front", "from": [18, 4], "to": [16, -20], "lean": 2, "step": 2, "aim": [20, -40, -60] },
-   "view": { "arc": "curve", "smear": 0.8 },
+   "name": "Glint Return",
+   "kind": "jab",
+   "anim": "jab",
+   "startup": 3,
+   "active": 2,
+   "recovery": 7,
+   "next": {
+    "id": "jab3",
+    "from": 4,
+    "to": 11,
+    "at": 8
+   },
+   "cancels": [
+    {
+     "button": "jump",
+     "into": "@jump",
+     "from": 4
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     18,
+     4
+    ],
+    "to": [
+     16,
+     -20
+    ],
+    "lean": 2,
+    "step": 2,
+    "aim": [
+     20,
+     -40,
+     -60
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "smear": 0.8
+   },
    "hitboxes": [
-    { "x": 22, "y": -16, "w": 26, "h": 16, "damage": 2.6, "angle": 361, "base": 6, "scaling": 0.1, "minHitstun": 14, "hitlag": 0.7, "fx": "slash", "setKb": 14 }
+    {
+     "x": 22,
+     "y": -16,
+     "w": 26,
+     "h": 16,
+     "damage": 2.6,
+     "angle": 361,
+     "base": 6,
+     "scaling": 0.1,
+     "minHitstun": 14,
+     "hitlag": 0.7,
+     "fx": "slash",
+     "setKb": 14
+    }
    ]
   },
   "jab3": {
-   "name": "Dawn Thrust", "kind": "jab", "anim": "jab", "startup": 5, "active": 3, "recovery": 15,
-   "motion": [{ "frame": 4, "vx": 1.6 }],
-   "pose": { "t": "thrust", "hand": "front", "reach": 22, "h": -10, "lean": 7, "step": 6, "aim": [10, 0, 0] },
-   "view": { "arc": "line", "stretch": 1.12, "smear": 1.2, "ghosts": true },
+   "name": "Dawn Thrust",
+   "kind": "jab",
+   "anim": "jab",
+   "startup": 5,
+   "active": 3,
+   "recovery": 15,
+   "motion": [
+    {
+     "frame": 4,
+     "vx": 1.6
+    }
+   ],
+   "pose": {
+    "t": "thrust",
+    "hand": "front",
+    "reach": 22,
+    "h": -10,
+    "lean": 7,
+    "step": 6,
+    "aim": [
+     10,
+     0,
+     0
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "stretch": 1.12,
+    "smear": 1.2,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 36, "y": -14, "w": 18, "h": 12, "damage": 6.5, "angle": 40, "base": 34, "scaling": 0.5, "fx": "pierce", "hitlag": 1.2 },
-    { "x": 18, "y": -14, "w": 25, "h": 14, "damage": 4.6, "angle": 45, "base": 30, "scaling": 0.4, "fx": "slash" }
+    {
+     "x": 15.8,
+     "y": -14.0,
+     "w": 20.4,
+     "h": 14.0,
+     "damage": 4.6,
+     "angle": 45,
+     "base": 30,
+     "scaling": 0.4,
+     "fx": "slash"
+    },
+    {
+     "x": 34.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 12.0,
+     "damage": 6.5,
+     "angle": 40,
+     "base": 34,
+     "scaling": 0.5,
+     "fx": "pierce",
+     "hitlag": 1.2
+    }
    ]
   },
   "ftilt": {
-   "name": "Horizon Cut", "kind": "tilt", "anim": "sweep", "startup": 7, "active": 3, "recovery": 15,
-   "cancels": [{ "button": "special", "into": "sideB", "from": 9, "dir": "side" }],
-   "pose": { "t": "slash", "hand": "front", "from": [-10, -22], "to": [22, -4], "lean": 6, "step": 7, "aim": [-110, -8, 25] },
-   "view": { "arc": "curve", "stretch": 1.08, "smear": 1.2 },
+   "name": "Horizon Cut",
+   "kind": "tilt",
+   "anim": "sweep",
+   "startup": 7,
+   "active": 3,
+   "recovery": 15,
+   "cancels": [
+    {
+     "button": "special",
+     "into": "sideB",
+     "from": 9,
+     "dir": "side"
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -10,
+     -22
+    ],
+    "to": [
+     22,
+     -4
+    ],
+    "lean": 6,
+    "step": 7,
+    "aim": [
+     -110,
+     -8,
+     25
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "stretch": 1.08,
+    "smear": 1.2
+   },
    "hitboxes": [
-    { "x": 36, "y": -14, "w": 18, "h": 18, "damage": 11.3, "angle": 36, "base": 30, "scaling": 0.78, "fx": "pierce", "hitlag": 1.25 },
-    { "x": 18, "y": -14, "w": 25, "h": 20, "damage": 7.6, "angle": 45, "base": 26, "scaling": 0.55, "fx": "slash" }
+    {
+     "x": 15.8,
+     "y": -14.0,
+     "w": 20.4,
+     "h": 20.0,
+     "damage": 8.7,
+     "angle": 45,
+     "base": 30,
+     "scaling": 0.605,
+     "fx": "slash"
+    },
+    {
+     "x": 34.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 18.0,
+     "damage": 11.3,
+     "angle": 36,
+     "base": 30,
+     "scaling": 0.78,
+     "fx": "pierce",
+     "hitlag": 1.25
+    }
    ]
   },
   "utilt": {
-   "name": "Rising Hour", "kind": "tilt", "anim": "smashU", "startup": 6, "active": 6, "recovery": 13,
-   "cancels": [{ "button": "jump", "into": "@jump", "from": 12 }],
-   "pose": { "t": "slash", "hand": "front", "from": [20, 0], "to": [-4, -34], "lean": -2, "step": 1, "aim": [10, -95, -160] },
-   "view": { "arc": "curve", "smear": 1.1 },
+   "name": "Rising Hour",
+   "kind": "tilt",
+   "anim": "smashU",
+   "startup": 6,
+   "active": 6,
+   "recovery": 13,
+   "cancels": [
+    {
+     "button": "jump",
+     "into": "@jump",
+     "from": 12
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     20,
+     0
+    ],
+    "to": [
+     -4,
+     -34
+    ],
+    "lean": -2,
+    "step": 1,
+    "aim": [
+     10,
+     -95,
+     -160
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "smear": 1.1
+   },
    "hitboxes": [
-    { "x": 2, "y": -50, "w": 34, "h": 14, "damage": 8.8, "angle": 88, "base": 30, "scaling": 0.64, "fx": "pierce", "hitlag": 1.15 },
-    { "x": 10, "y": -32, "w": 38, "h": 26, "damage": 6.5, "angle": 82, "base": 30, "scaling": 0.5, "fx": "slash" }
+    {
+     "x": 10.0,
+     "y": -28.5,
+     "w": 38.0,
+     "h": 19.0,
+     "damage": 7.5,
+     "angle": 82,
+     "base": 34,
+     "scaling": 0.55,
+     "fx": "slash"
+    },
+    {
+     "x": 2.0,
+     "y": -46.5,
+     "w": 34.0,
+     "h": 21.0,
+     "damage": 8.8,
+     "angle": 88,
+     "base": 30,
+     "scaling": 0.64,
+     "fx": "pierce",
+     "hitlag": 1.15
+    }
    ]
   },
   "dtilt": {
-   "name": "Low Meridian", "kind": "tilt", "anim": "sweep", "startup": 5, "active": 2, "recovery": 12,
-   "cancels": [{ "button": "attack", "into": "jab1", "from": 8, "onHit": true }, { "button": "attack", "into": "utilt", "from": 7, "dir": "up", "onHit": true }],
-   "pose": { "t": "thrust", "hand": "front", "reach": 22, "h": 10, "lean": 6, "crouch": 7, "step": 5, "aim": [20, 12, 12] },
-   "view": { "arc": "line", "smear": 0.9 },
+   "name": "Low Meridian",
+   "kind": "tilt",
+   "anim": "sweep",
+   "startup": 5,
+   "active": 2,
+   "recovery": 12,
+   "cancels": [
+    {
+     "button": "attack",
+     "into": "jab1",
+     "from": 8,
+     "onHit": true
+    },
+    {
+     "button": "attack",
+     "into": "utilt",
+     "from": 7,
+     "dir": "up",
+     "onHit": true
+    }
+   ],
+   "pose": {
+    "t": "thrust",
+    "hand": "front",
+    "reach": 22,
+    "h": 10,
+    "lean": 6,
+    "crouch": 7,
+    "step": 5,
+    "aim": [
+     20,
+     12,
+     12
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "smear": 0.9
+   },
    "hitboxes": [
-    { "x": 36, "y": -3, "w": 18, "h": 9, "damage": 7.1, "angle": 74, "base": 30, "scaling": 0.42, "fx": "pierce", "hitlag": 1.1 },
-    { "x": 18, "y": -4, "w": 25, "h": 10, "damage": 5.0, "angle": 78, "base": 26, "scaling": 0.35, "fx": "slash" }
+    {
+     "x": 15.8,
+     "y": -4.0,
+     "w": 20.4,
+     "h": 10.0,
+     "damage": 5.8,
+     "angle": 78,
+     "base": 30,
+     "scaling": 0.385,
+     "fx": "slash"
+    },
+    {
+     "x": 34.5,
+     "y": -3.0,
+     "w": 21.0,
+     "h": 9.0,
+     "damage": 7.1,
+     "angle": 74,
+     "base": 30,
+     "scaling": 0.42,
+     "fx": "pierce",
+     "hitlag": 1.1
+    }
    ]
   },
   "dashAttack": {
-   "name": "Passing Light", "kind": "dashAttack", "anim": "shoulder", "startup": 7, "active": 5, "recovery": 18,
-   "motion": [{ "frame": 6, "vx": 3.4 }],
-   "cancels": [{ "button": "jump", "into": "@jump", "from": 13, "onHit": true }],
-   "pose": { "t": "slash", "hand": "front", "from": [-12, -10], "to": [24, -12], "lean": 11, "step": 10, "crouch": 2, "aim": [170, 0, 0] },
-   "view": { "arc": "line", "stretch": 1.2, "smear": 1.4, "ghosts": true },
+   "name": "Passing Light",
+   "kind": "dashAttack",
+   "anim": "shoulder",
+   "startup": 7,
+   "active": 5,
+   "recovery": 18,
+   "motion": [
+    {
+     "frame": 6,
+     "vx": 3.4
+    }
+   ],
+   "cancels": [
+    {
+     "button": "jump",
+     "into": "@jump",
+     "from": 13,
+     "onHit": true
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -12,
+     -10
+    ],
+    "to": [
+     24,
+     -12
+    ],
+    "lean": 11,
+    "step": 10,
+    "crouch": 2,
+    "aim": [
+     170,
+     0,
+     0
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "stretch": 1.2,
+    "smear": 1.4,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 34, "y": -12, "w": 18, "h": 16, "damage": 10.7, "angle": 42, "base": 34, "scaling": 0.6, "fx": "pierce", "window": [1, 2], "hitlag": 1.15 },
-    { "x": 18, "y": -12, "w": 27, "h": 18, "damage": 7.6, "angle": 55, "base": 30, "scaling": 0.5, "fx": "slash" }
+    {
+     "x": 14.2,
+     "y": -12.0,
+     "w": 19.6,
+     "h": 18.0,
+     "damage": 8.7,
+     "angle": 55,
+     "base": 34,
+     "scaling": 0.55,
+     "fx": "slash"
+    },
+    {
+     "x": 32.5,
+     "y": -12.0,
+     "w": 21.0,
+     "h": 16.0,
+     "damage": 10.7,
+     "angle": 42,
+     "base": 34,
+     "scaling": 0.6,
+     "fx": "pierce",
+     "window": [
+      1,
+      2
+     ],
+     "hitlag": 1.15
+    }
    ]
   },
   "fsmash": {
-   "name": "Zenith Cleave", "kind": "smash", "anim": "smashF", "startup": 13, "active": 3, "recovery": 31,
-   "charge": { "frame": 6, "max": 60, "damageMult": 1.4, "kbMult": 1.2 },
-   "motion": [{ "frame": 11, "vx": 1.6 }],
-   "pose": { "t": "slash", "hand": "front", "from": [-14, -30], "to": [24, 2], "lean": 10, "step": 10, "crouch": 3, "aim": [-130, -10, 35] },
-   "view": { "arc": "curve", "stretch": 1.2, "squash": 0.9, "smear": 1.6, "ghosts": true },
+   "name": "Zenith Cleave",
+   "kind": "smash",
+   "anim": "smashF",
+   "startup": 13,
+   "active": 3,
+   "recovery": 31,
+   "charge": {
+    "frame": 6,
+    "max": 60,
+    "damageMult": 1.4,
+    "kbMult": 1.2
+   },
+   "motion": [
+    {
+     "frame": 11,
+     "vx": 1.6
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -14,
+     -30
+    ],
+    "to": [
+     24,
+     2
+    ],
+    "lean": 10,
+    "step": 10,
+    "crouch": 3,
+    "aim": [
+     -130,
+     -10,
+     35
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "stretch": 1.2,
+    "squash": 0.9,
+    "smear": 1.6,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 40, "y": -14, "w": 18, "h": 22, "damage": 18.1, "angle": 38, "base": 38, "scaling": 0.95, "fx": "pierce", "hitlag": 1.5 },
-    { "x": 20, "y": -14, "w": 27, "h": 24, "damage": 12.6, "angle": 42, "base": 32, "scaling": 0.78, "fx": "slash" }
+    {
+     "x": 18.2,
+     "y": -14.0,
+     "w": 23.6,
+     "h": 24.0,
+     "damage": 14.5,
+     "angle": 42,
+     "base": 36,
+     "scaling": 0.858,
+     "fx": "slash"
+    },
+    {
+     "x": 38.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 22.0,
+     "damage": 18.1,
+     "angle": 38,
+     "base": 38,
+     "scaling": 0.95,
+     "fx": "pierce",
+     "hitlag": 1.5
+    }
    ]
   },
   "usmash": {
-   "name": "Sunrise", "kind": "smash", "anim": "smashU", "startup": 11, "active": 6, "recovery": 27,
-   "charge": { "frame": 5, "max": 60, "damageMult": 1.4, "kbMult": 1.2 },
-   "pose": { "t": "slash", "hand": "front", "from": [24, 4], "to": [-8, -40], "lean": -2, "crouch": 4, "step": 2, "aim": [25, -90, -170] },
-   "view": { "arc": "curve", "stretch": 1.15, "squash": 0.88, "smear": 1.5, "ghosts": true },
+   "name": "Sunrise",
+   "kind": "smash",
+   "anim": "smashU",
+   "startup": 11,
+   "active": 6,
+   "recovery": 27,
+   "charge": {
+    "frame": 5,
+    "max": 60,
+    "damageMult": 1.4,
+    "kbMult": 1.2
+   },
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     24,
+     4
+    ],
+    "to": [
+     -8,
+     -40
+    ],
+    "lean": -2,
+    "crouch": 4,
+    "step": 2,
+    "aim": [
+     25,
+     -90,
+     -170
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "stretch": 1.15,
+    "squash": 0.88,
+    "smear": 1.5,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 2, "y": -56, "w": 36, "h": 16, "damage": 17.2, "angle": 88, "base": 36, "scaling": 0.9, "fx": "pierce", "hitlag": 1.4 },
-    { "x": 8, "y": -34, "w": 45, "h": 30, "damage": 12.2, "angle": 85, "base": 32, "scaling": 0.75, "fx": "slash" }
+    {
+     "x": 8.0,
+     "y": -32.0,
+     "w": 45.0,
+     "h": 26.0,
+     "damage": 14.0,
+     "angle": 85,
+     "base": 36,
+     "scaling": 0.825,
+     "fx": "slash"
+    },
+    {
+     "x": 2.0,
+     "y": -53.5,
+     "w": 36.0,
+     "h": 21.0,
+     "damage": 17.2,
+     "angle": 88,
+     "base": 36,
+     "scaling": 0.9,
+     "fx": "pierce",
+     "hitlag": 1.4
+    }
    ]
   },
   "dsmash": {
-   "name": "Twin Horizon", "kind": "smash", "anim": "smashD", "startup": 9, "active": 9, "recovery": 28,
-   "charge": { "frame": 4, "max": 60, "damageMult": 1.4, "kbMult": 1.2 },
-   "pose": { "t": "custom", "keys": [[0, 6, [-6, 0], [-8, -2], [6, 0], [-6, 0]], [3, 9, [24, 8], [-6, -2], [10, 0], [-10, 0]], [-3, 8, [-20, 8], [6, -2], [10, 0], [-10, 0]]], "aim": [180, 8, 172] },
-   "view": { "arc": "line", "smear": 1.3, "ghosts": true },
+   "name": "Twin Horizon",
+   "kind": "smash",
+   "anim": "smashD",
+   "startup": 9,
+   "active": 9,
+   "recovery": 28,
+   "charge": {
+    "frame": 4,
+    "max": 60,
+    "damageMult": 1.4,
+    "kbMult": 1.2
+   },
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      0,
+      6,
+      [
+       -6,
+       0
+      ],
+      [
+       -8,
+       -2
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      3,
+      9,
+      [
+       24,
+       8
+      ],
+      [
+       -6,
+       -2
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       -10,
+       0
+      ]
+     ],
+     [
+      -3,
+      8,
+      [
+       -20,
+       8
+      ],
+      [
+       6,
+       -2
+      ],
+      [
+       10,
+       0
+      ],
+      [
+       -10,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     180,
+     8,
+     172
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "smear": 1.3,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 36, "y": -5, "w": 18, "h": 12, "damage": 13.4, "angle": 30, "base": 32, "scaling": 0.8, "fx": "pierce", "window": [1, 2], "group": 0, "hitlag": 1.3 },
-    { "x": 18, "y": -5, "w": 25, "h": 12, "damage": 9.7, "angle": 35, "base": 28, "scaling": 0.66, "fx": "slash", "window": [1, 2], "group": 0 },
-    { "x": -36, "y": -5, "w": 18, "h": 12, "damage": 14.1, "angle": 150, "base": 32, "scaling": 0.82, "fx": "pierce", "window": [7, 9], "group": 1, "hitlag": 1.3 },
-    { "x": -18, "y": -5, "w": 25, "h": 12, "damage": 10.1, "angle": 145, "base": 30, "scaling": 0.68, "fx": "slash", "window": [7, 9], "group": 1 }
+    {
+     "x": 15.8,
+     "y": -5.0,
+     "w": 20.4,
+     "h": 12.0,
+     "damage": 11.2,
+     "angle": 35,
+     "base": 32,
+     "scaling": 0.66,
+     "fx": "slash",
+     "window": [
+      1,
+      2
+     ],
+     "group": 0
+    },
+    {
+     "x": -15.8,
+     "y": -5.0,
+     "w": 20.4,
+     "h": 12.0,
+     "damage": 11.6,
+     "angle": 145,
+     "base": 34,
+     "scaling": 0.66,
+     "fx": "slash",
+     "window": [
+      7,
+      9
+     ],
+     "group": 1
+    },
+    {
+     "x": 34.5,
+     "y": -5.0,
+     "w": 21.0,
+     "h": 12.0,
+     "damage": 13.4,
+     "angle": 30,
+     "base": 32,
+     "scaling": 0.7,
+     "fx": "pierce",
+     "window": [
+      1,
+      2
+     ],
+     "group": 0,
+     "hitlag": 1.3
+    },
+    {
+     "x": -34.5,
+     "y": -5.0,
+     "w": 21.0,
+     "h": 12.0,
+     "damage": 14.1,
+     "angle": 150,
+     "base": 32,
+     "scaling": 0.7,
+     "fx": "pierce",
+     "window": [
+      7,
+      9
+     ],
+     "group": 1,
+     "hitlag": 1.3
+    }
    ]
   },
   "nair": {
-   "name": "Halo", "kind": "aerial", "anim": "aerialN", "startup": 5, "active": 8, "recovery": 12,
-   "landingLag": 8, "autocancel": [[1, 3], [22, 25]],
-   "cancels": [{ "button": "attack", "into": "fair", "from": 10, "dir": "forward", "air": true }],
-   "pose": { "t": "spin", "hand": "front", "aim": [-30, 150, 300] },
-   "view": { "arc": "ring", "smear": 1.2, "ghosts": true },
+   "name": "Halo",
+   "kind": "aerial",
+   "anim": "aerialN",
+   "startup": 5,
+   "active": 8,
+   "recovery": 12,
+   "landingLag": 8,
+   "autocancel": [
+    [
+     1,
+     3
+    ],
+    [
+     22,
+     25
+    ]
+   ],
+   "cancels": [
+    {
+     "button": "attack",
+     "into": "fair",
+     "from": 10,
+     "dir": "forward",
+     "air": true
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      0,
+      0,
+      [
+       8,
+       -14
+      ],
+      [
+       -8,
+       -12
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       -3,
+       12
+      ]
+     ],
+     [
+      0,
+      0,
+      [
+       18,
+       -10
+      ],
+      [
+       -16,
+       -8
+      ],
+      [
+       4,
+       9
+      ],
+      [
+       -4,
+       11
+      ]
+     ],
+     [
+      0,
+      0,
+      [
+       10,
+       -12
+      ],
+      [
+       -8,
+       -10
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       -3,
+       12
+      ]
+     ]
+    ],
+    "aim": [
+     -30,
+     150,
+     300
+    ]
+   },
+   "view": {
+    "arc": "ring",
+    "smear": 1.2,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 26, "y": -14, "w": 18, "h": 26, "damage": 9.0, "angle": 45, "base": 30, "scaling": 0.6, "fx": "pierce", "window": [1, 4], "group": 0 },
-    { "x": -24, "y": -14, "w": 18, "h": 26, "damage": 9.0, "angle": 135, "base": 30, "scaling": 0.6, "fx": "pierce", "window": [3, 8], "group": 0 },
-    { "x": 0, "y": -14, "w": 38, "h": 30, "damage": 6.3, "angle": 50, "base": 26, "scaling": 0.48, "fx": "slash", "window": [1, 8], "group": 0 }
+    {
+     "x": 0.0,
+     "y": -14.0,
+     "w": 28.0,
+     "h": 30.0,
+     "damage": 7.2,
+     "angle": 50,
+     "base": 30,
+     "scaling": 0.528,
+     "fx": "slash",
+     "window": [
+      1,
+      8
+     ],
+     "group": 0
+    },
+    {
+     "x": 24.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 26.0,
+     "damage": 9.0,
+     "angle": 45,
+     "base": 30,
+     "scaling": 0.6,
+     "fx": "pierce",
+     "window": [
+      1,
+      4
+     ],
+     "group": 0
+    },
+    {
+     "x": -22.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 26.0,
+     "damage": 9.0,
+     "angle": 135,
+     "base": 30,
+     "scaling": 0.6,
+     "fx": "pierce",
+     "window": [
+      3,
+      8
+     ],
+     "group": 0
+    }
    ]
   },
   "fair": {
-   "name": "Falling Star", "kind": "aerial", "anim": "aerialF", "startup": 5, "active": 4, "recovery": 13,
-   "landingLag": 7, "autocancel": [[1, 3], [20, 22]],
+   "name": "Falling Star",
+   "kind": "aerial",
+   "anim": "aerialF",
+   "startup": 5,
+   "active": 4,
+   "recovery": 13,
+   "landingLag": 7,
+   "autocancel": [
+    [
+     1,
+     3
+    ],
+    [
+     20,
+     22
+    ]
+   ],
    "cancels": [],
-   "pose": { "t": "slash", "hand": "front", "from": [-6, -28], "to": [22, 4], "lean": 4, "aim": [-110, -10, 60] },
-   "view": { "arc": "curve", "smear": 1.3 },
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -4,
+      0,
+      [
+       -6,
+       -28
+      ],
+      [
+       -2,
+       -10
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       -4,
+       11
+      ]
+     ],
+     [
+      4,
+      0,
+      [
+       22,
+       4
+      ],
+      [
+       -2,
+       -8
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       -4,
+       11
+      ]
+     ],
+     [
+      1,
+      0,
+      [
+       10,
+       -2
+      ],
+      [
+       -2,
+       -8
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       -4,
+       11
+      ]
+     ]
+    ],
+    "aim": [
+     -110,
+     -10,
+     60
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "smear": 1.3
+   },
    "hitboxes": [
-    { "x": 34, "y": -14, "w": 18, "h": 28, "damage": 10.1, "angle": 40, "base": 32, "scaling": 0.74, "fx": "pierce", "hitlag": 1.2 },
-    { "x": 16, "y": -14, "w": 25, "h": 28, "damage": 6.9, "angle": 50, "base": 26, "scaling": 0.5, "fx": "slash" }
+    {
+     "x": 13.8,
+     "y": -14.0,
+     "w": 20.4,
+     "h": 28.0,
+     "damage": 7.9,
+     "angle": 50,
+     "base": 30,
+     "scaling": 0.55,
+     "fx": "slash"
+    },
+    {
+     "x": 32.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 28.0,
+     "damage": 10.1,
+     "angle": 40,
+     "base": 32,
+     "scaling": 0.74,
+     "fx": "pierce",
+     "hitlag": 1.2
+    }
    ]
   },
   "bair": {
-   "name": "Turnabout", "kind": "aerial", "anim": "aerialB", "startup": 7, "active": 3, "recovery": 14,
-   "landingLag": 10, "autocancel": [[1, 3], [22, 24]],
-   "pose": { "t": "custom", "keys": [[2, 0, [6, -12], [2, -10], [4, 4], [-4, 6]], [-6, 0, [-24, -10], [-2, -12], [6, 4], [-10, 2]], [-2, 0, [-14, -4], [0, -8], [4, 2], [-4, 4]]], "aim": [-30, 180, 160] },
-   "view": { "arc": "line", "smear": 1.4, "ghosts": true },
+   "name": "Turnabout",
+   "kind": "aerial",
+   "anim": "aerialB",
+   "startup": 7,
+   "active": 3,
+   "recovery": 14,
+   "landingLag": 10,
+   "autocancel": [
+    [
+     1,
+     3
+    ],
+    [
+     22,
+     24
+    ]
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      2,
+      0,
+      [
+       6,
+       -12
+      ],
+      [
+       2,
+       -10
+      ],
+      [
+       4,
+       10
+      ],
+      [
+       -4,
+       12
+      ]
+     ],
+     [
+      -6,
+      0,
+      [
+       -24,
+       -10
+      ],
+      [
+       -2,
+       -12
+      ],
+      [
+       6,
+       10
+      ],
+      [
+       -10,
+       9
+      ]
+     ],
+     [
+      -2,
+      0,
+      [
+       -14,
+       -4
+      ],
+      [
+       0,
+       -8
+      ],
+      [
+       4,
+       10
+      ],
+      [
+       -4,
+       12
+      ]
+     ]
+    ],
+    "aim": [
+     -30,
+     180,
+     160
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "smear": 1.4,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": -36, "y": -14, "w": 18, "h": 18, "damage": 13.4, "angle": 140, "base": 36, "scaling": 0.88, "fx": "pierce", "hitlag": 1.35 },
-    { "x": -18, "y": -14, "w": 25, "h": 20, "damage": 9.2, "angle": 140, "base": 30, "scaling": 0.66, "fx": "slash" }
+    {
+     "x": -15.8,
+     "y": -14.0,
+     "w": 20.4,
+     "h": 20.0,
+     "damage": 10.6,
+     "angle": 140,
+     "base": 34,
+     "scaling": 0.726,
+     "fx": "slash"
+    },
+    {
+     "x": -34.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 18.0,
+     "damage": 13.4,
+     "angle": 140,
+     "base": 36,
+     "scaling": 0.88,
+     "fx": "pierce",
+     "hitlag": 1.35
+    }
    ]
   },
   "uair": {
-   "name": "Skyward Arc", "kind": "aerial", "anim": "aerialU", "startup": 5, "active": 5, "recovery": 12,
-   "landingLag": 8, "autocancel": [[1, 3], [21, 23]],
-   "pose": { "t": "slash", "hand": "front", "from": [20, -6], "to": [-10, -34], "lean": -3, "aim": [0, -90, -170] },
-   "view": { "arc": "curve", "smear": 1.2 },
+   "name": "Skyward Arc",
+   "kind": "aerial",
+   "anim": "aerialU",
+   "startup": 5,
+   "active": 5,
+   "recovery": 12,
+   "landingLag": 8,
+   "autocancel": [
+    [
+     1,
+     3
+    ],
+    [
+     21,
+     23
+    ]
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      0,
+      0,
+      [
+       20,
+       -6
+      ],
+      [
+       -2,
+       -10
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       -3,
+       12
+      ]
+     ],
+     [
+      -2,
+      0,
+      [
+       2,
+       -36
+      ],
+      [
+       -4,
+       -14
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       -3,
+       12
+      ]
+     ],
+     [
+      -1,
+      0,
+      [
+       -6,
+       -28
+      ],
+      [
+       -2,
+       -10
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       -3,
+       12
+      ]
+     ]
+    ],
+    "aim": [
+     0,
+     -90,
+     -170
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "smear": 1.2
+   },
    "hitboxes": [
-    { "x": 2, "y": -52, "w": 36, "h": 14, "damage": 9.7, "angle": 85, "base": 34, "scaling": 0.66, "fx": "pierce", "hitlag": 1.2 },
-    { "x": 6, "y": -34, "w": 38, "h": 22, "damage": 6.7, "angle": 80, "base": 28, "scaling": 0.5, "fx": "slash" }
+    {
+     "x": 6.0,
+     "y": -31.5,
+     "w": 38.0,
+     "h": 17.0,
+     "damage": 7.7,
+     "angle": 80,
+     "base": 32,
+     "scaling": 0.55,
+     "fx": "slash"
+    },
+    {
+     "x": 2.0,
+     "y": -48.5,
+     "w": 36.0,
+     "h": 21.0,
+     "damage": 9.7,
+     "angle": 85,
+     "base": 34,
+     "scaling": 0.66,
+     "fx": "pierce",
+     "hitlag": 1.2
+    }
    ]
   },
   "dair": {
-   "name": "Plumb Line", "kind": "aerial", "anim": "aerialD", "startup": 11, "active": 4, "recovery": 17,
-   "landingLag": 14, "autocancel": [[1, 4], [28, 32]],
-   "pose": { "t": "custom", "keys": [[-2, 0, [8, -26], [4, -24], [4, 4], [-4, 6]], [2, 0, [6, 10], [2, 8], [4, 2], [-4, 4]], [0, 0, [6, 4], [2, 2], [4, 2], [-4, 4]]], "aim": [-80, 90, 80] },
-   "view": { "arc": "line", "smear": 1.3, "ghosts": true },
+   "name": "Plumb Line",
+   "kind": "aerial",
+   "anim": "aerialD",
+   "startup": 11,
+   "active": 4,
+   "recovery": 17,
+   "landingLag": 14,
+   "autocancel": [
+    [
+     1,
+     4
+    ],
+    [
+     28,
+     32
+    ]
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -2,
+      0,
+      [
+       8,
+       -26
+      ],
+      [
+       4,
+       -24
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       -3,
+       12
+      ]
+     ],
+     [
+      2,
+      0,
+      [
+       4,
+       16
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       3,
+       12
+      ],
+      [
+       -3,
+       13
+      ]
+     ],
+     [
+      0,
+      0,
+      [
+       4,
+       10
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       11
+      ],
+      [
+       -3,
+       12
+      ]
+     ]
+    ],
+    "aim": [
+     -80,
+     90,
+     80
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "smear": 1.3,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 4, "y": 22, "w": 18, "h": 16, "damage": 13.0, "angle": 275, "base": 26, "scaling": 0.72, "fx": "pierce", "window": [1, 3], "hitlag": 1.4 },
-    { "x": 4, "y": 4, "w": 25, "h": 22, "damage": 8.8, "angle": 65, "base": 30, "scaling": 0.55, "fx": "slash" }
+    {
+     "x": 4.0,
+     "y": 2.0,
+     "w": 25.0,
+     "h": 18.0,
+     "damage": 10.1,
+     "angle": 65,
+     "base": 34,
+     "scaling": 0.605,
+     "fx": "slash"
+    },
+    {
+     "x": 4.0,
+     "y": 19.5,
+     "w": 18.0,
+     "h": 21.0,
+     "damage": 13.0,
+     "angle": 275,
+     "base": 26,
+     "scaling": 0.72,
+     "fx": "pierce",
+     "window": [
+      1,
+      3
+     ],
+     "hitlag": 1.4
+    }
    ]
   },
   "grab": {
-   "name": "Hilt Catch", "kind": "grab", "anim": "grab", "startup": 7, "active": 2, "recovery": 22,
+   "name": "Hilt Catch",
+   "kind": "grab",
+   "anim": "grab",
+   "startup": 7,
+   "active": 2,
+   "recovery": 22,
    "hitboxes": [
-    { "x": 18, "y": -14, "w": 20, "h": 18, "damage": 0, "angle": 0, "base": 0, "scaling": 0, "grab": true, "unblockable": true }
+    {
+     "x": 18,
+     "y": -14,
+     "w": 20,
+     "h": 18,
+     "damage": 0,
+     "angle": 0,
+     "base": 0,
+     "scaling": 0,
+     "grab": true,
+     "unblockable": true
+    }
    ]
   },
   "fthrow": {
-   "name": "Pommel Shove", "kind": "throw", "anim": "throwF", "startup": 7, "active": 1, "recovery": 15, "throwDir": "forward",
-   "hitboxes": [{ "x": 18, "y": -14, "w": 40, "h": 34, "damage": 7.6, "angle": 40, "base": 46, "scaling": 0.6, "throw": true }]
+   "name": "Pommel Shove",
+   "kind": "throw",
+   "anim": "throwF",
+   "startup": 7,
+   "active": 1,
+   "recovery": 15,
+   "throwDir": "forward",
+   "hitboxes": [
+    {
+     "x": 18,
+     "y": -14,
+     "w": 40,
+     "h": 34,
+     "damage": 7.6,
+     "angle": 40,
+     "base": 46,
+     "scaling": 0.6,
+     "throw": true
+    }
+   ]
   },
   "bthrow": {
-   "name": "Turning Tide", "kind": "throw", "anim": "throwB", "startup": 9, "active": 1, "recovery": 17, "throwDir": "back",
-   "hitboxes": [{ "x": 18, "y": -14, "w": 40, "h": 34, "damage": 9.4, "angle": 140, "base": 48, "scaling": 0.66, "throw": true }]
+   "name": "Turning Tide",
+   "kind": "throw",
+   "anim": "throwB",
+   "startup": 9,
+   "active": 1,
+   "recovery": 17,
+   "throwDir": "back",
+   "hitboxes": [
+    {
+     "x": 18,
+     "y": -14,
+     "w": 40,
+     "h": 34,
+     "damage": 9.4,
+     "angle": 140,
+     "base": 48,
+     "scaling": 0.66,
+     "throw": true
+    }
+   ]
   },
   "uthrow": {
-   "name": "Lift of Dawn", "kind": "throw", "anim": "throwU", "startup": 7, "active": 1, "recovery": 11, "throwDir": "up",
-   "hitboxes": [{ "x": 18, "y": -14, "w": 40, "h": 34, "damage": 5.6, "angle": 90, "base": 36, "scaling": 0.3, "throw": true }]
+   "name": "Lift of Dawn",
+   "kind": "throw",
+   "anim": "throwU",
+   "startup": 7,
+   "active": 1,
+   "recovery": 11,
+   "throwDir": "up",
+   "hitboxes": [
+    {
+     "x": 18,
+     "y": -14,
+     "w": 40,
+     "h": 34,
+     "damage": 5.6,
+     "angle": 90,
+     "base": 36,
+     "scaling": 0.3,
+     "throw": true
+    }
+   ]
   },
   "dthrow": {
-   "name": "Kneel", "kind": "throw", "anim": "throwD", "startup": 7, "active": 1, "recovery": 15, "throwDir": "down",
-   "hitboxes": [{ "x": 18, "y": -14, "w": 40, "h": 34, "damage": 6.0, "angle": 78, "base": 36, "scaling": 0.32, "throw": true }]
-  },
-  "neutralB": {
-   "name": "Gathered Light", "kind": "special", "anim": "castF", "startup": 16, "active": 4, "recovery": 24,
-   "charge": { "frame": 6, "max": 70, "damageMult": 1.6, "kbMult": 1.3 },
-   "motion": [{ "frame": 15, "vx": 3.2 }],
-   "events": [{ "frame": 16, "action": "fx", "name": "lightThrust" }],
-   "pose": { "t": "thrust", "hand": "front", "reach": 24, "h": -10, "lean": 9, "step": 10, "wind": [-12, -8], "aim": [180, 0, 0] },
-   "view": { "arc": "line", "stretch": 1.25, "smear": 1.5, "ghosts": true },
+   "name": "Kneel",
+   "kind": "throw",
+   "anim": "throwD",
+   "startup": 7,
+   "active": 1,
+   "recovery": 15,
+   "throwDir": "down",
    "hitboxes": [
-    { "x": 42, "y": -14, "w": 20, "h": 14, "damage": 11.6, "angle": 38, "base": 36, "scaling": 0.8, "fx": "pierce", "minCharge": 0.95, "breaksShield": true, "hitlag": 1.4 },
-    { "x": 42, "y": -14, "w": 20, "h": 14, "damage": 9.5, "angle": 38, "base": 34, "scaling": 0.74, "fx": "pierce", "hitlag": 1.25 },
-    { "x": 20, "y": -14, "w": 29, "h": 16, "damage": 6.7, "angle": 45, "base": 30, "scaling": 0.6, "fx": "slash" }
+    {
+     "x": 18,
+     "y": -14,
+     "w": 40,
+     "h": 34,
+     "damage": 6.0,
+     "angle": 78,
+     "base": 36,
+     "scaling": 0.32,
+     "throw": true
+    }
    ]
   },
-  "sideB": {
-   "name": "Sundering Step", "kind": "special", "anim": "dashS", "startup": 9, "active": 4, "recovery": 20,
-   "motion": [{ "frame": 7, "vx": 6.0, "vy": -1.6 }],
-   "gravityScale": 0.4, "airDrift": 0.6,
-   "events": [{ "frame": 8, "action": "fx", "name": "step" }],
-   "pose": { "t": "slash", "hand": "front", "from": [-14, -16], "to": [24, -8], "lean": 12, "step": 12, "aim": [-150, -6, 15] },
-   "view": { "arc": "line", "stretch": 1.28, "smear": 1.5, "ghosts": true },
+  "neutralB_0": {
+   "name": "Sunlance",
+   "kind": "special",
+   "anim": "castF",
+   "startup": 14,
+   "active": 1,
+   "recovery": 22,
+   "events": [
+    {
+     "frame": 14,
+     "action": "projectile",
+     "id": "lance0",
+     "x": 22,
+     "y": -20,
+     "vx": 6.4,
+     "vy": 0
+    },
+    {
+     "frame": 14,
+     "action": "fx",
+     "name": "lance"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -3,
+      2,
+      [
+       -4,
+       -18
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      5,
+      2,
+      [
+       2,
+       -26
+      ],
+      [
+       -2,
+       -8
+      ],
+      [
+       9,
+       0
+      ],
+      [
+       -8,
+       0
+      ]
+     ],
+     [
+      2,
+      1,
+      [
+       2,
+       -22
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     -110,
+     -75,
+     -80
+    ]
+   },
+   "view": {
+    "arc": "none",
+    "smear": 0.5
+   },
+   "hitboxes": []
+  },
+  "neutralB_1": {
+   "name": "Sunlance II",
+   "kind": "special",
+   "anim": "castF",
+   "startup": 14,
+   "active": 1,
+   "recovery": 22,
+   "events": [
+    {
+     "frame": 14,
+     "action": "projectile",
+     "id": "lance1",
+     "x": 22,
+     "y": -20,
+     "vx": 6.9,
+     "vy": 0
+    },
+    {
+     "frame": 14,
+     "action": "fx",
+     "name": "lance"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -3,
+      2,
+      [
+       -4,
+       -18
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      5,
+      2,
+      [
+       2,
+       -26
+      ],
+      [
+       -2,
+       -8
+      ],
+      [
+       9,
+       0
+      ],
+      [
+       -8,
+       0
+      ]
+     ],
+     [
+      2,
+      1,
+      [
+       2,
+       -22
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     -110,
+     -75,
+     -80
+    ]
+   },
+   "view": {
+    "arc": "none",
+    "smear": 0.5
+   },
+   "hitboxes": []
+  },
+  "neutralB_2": {
+   "name": "Sunlance III",
+   "kind": "special",
+   "anim": "castF",
+   "startup": 14,
+   "active": 1,
+   "recovery": 22,
+   "events": [
+    {
+     "frame": 14,
+     "action": "projectile",
+     "id": "lance2",
+     "x": 22,
+     "y": -20,
+     "vx": 7.4,
+     "vy": 0
+    },
+    {
+     "frame": 14,
+     "action": "fx",
+     "name": "lance"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -3,
+      2,
+      [
+       -4,
+       -18
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      5,
+      2,
+      [
+       2,
+       -26
+      ],
+      [
+       -2,
+       -8
+      ],
+      [
+       9,
+       0
+      ],
+      [
+       -8,
+       0
+      ]
+     ],
+     [
+      2,
+      1,
+      [
+       2,
+       -22
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     -110,
+     -75,
+     -80
+    ]
+   },
+   "view": {
+    "arc": "none",
+    "smear": 0.5
+   },
+   "hitboxes": []
+  },
+  "neutralB_3": {
+   "name": "Sunlance at Zenith",
+   "kind": "special",
+   "anim": "castF",
+   "startup": 14,
+   "active": 1,
+   "recovery": 22,
+   "events": [
+    {
+     "frame": 14,
+     "action": "projectile",
+     "id": "lance3",
+     "x": 22,
+     "y": -20,
+     "vx": 7.9,
+     "vy": 0
+    },
+    {
+     "frame": 14,
+     "action": "fx",
+     "name": "lance"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -3,
+      2,
+      [
+       -4,
+       -18
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      5,
+      2,
+      [
+       2,
+       -26
+      ],
+      [
+       -2,
+       -8
+      ],
+      [
+       9,
+       0
+      ],
+      [
+       -8,
+       0
+      ]
+     ],
+     [
+      2,
+      1,
+      [
+       2,
+       -22
+      ],
+      [
+       -2,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     -110,
+     -75,
+     -80
+    ]
+   },
+   "view": {
+    "arc": "none",
+    "smear": 0.5
+   },
+   "hitboxes": []
+  },
+  "sideB_0": {
+   "name": "Sundering Step",
+   "kind": "special",
+   "anim": "dashS",
+   "startup": 9,
+   "active": 4,
+   "recovery": 20,
+   "motion": [
+    {
+     "frame": 7,
+     "vx": 6.0,
+     "vy": -1.6
+    }
+   ],
+   "gravityScale": 0.4,
+   "airDrift": 0.6,
+   "events": [
+    {
+     "frame": 8,
+     "action": "fx",
+     "name": "step"
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -14,
+     -16
+    ],
+    "to": [
+     24,
+     -8
+    ],
+    "lean": 12,
+    "step": 12,
+    "aim": [
+     -150,
+     -6,
+     15
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "stretch": 1.28,
+    "smear": 1.5,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 36, "y": -14, "w": 18, "h": 18, "damage": 11.1, "angle": 40, "base": 34, "scaling": 0.7, "fx": "pierce", "hitlag": 1.2 },
-    { "x": 16, "y": -14, "w": 27, "h": 20, "damage": 7.8, "angle": 45, "base": 30, "scaling": 0.55, "fx": "slash" }
+    {
+     "x": 14.2,
+     "y": -14.0,
+     "w": 23.6,
+     "h": 20.0,
+     "damage": 9.0,
+     "angle": 45,
+     "base": 34,
+     "scaling": 0.605,
+     "fx": "slash"
+    },
+    {
+     "x": 34.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 18.0,
+     "damage": 11.1,
+     "angle": 40,
+     "base": 34,
+     "scaling": 0.7,
+     "fx": "pierce",
+     "hitlag": 1.2
+    }
    ]
   },
-  "sideB_keen": {
-   "name": "High Noon", "kind": "special", "anim": "dashS", "startup": 7, "active": 5, "recovery": 22,
-   "motion": [{ "frame": 5, "vx": 8.2, "vy": -1.8 }],
-   "gravityScale": 0.35, "airDrift": 0.6,
-   "invuln": [4, 8],
-   "events": [{ "frame": 1, "action": "resource", "key": "edge", "add": -3 }, { "frame": 6, "action": "fx", "name": "highNoon" }],
-   "pose": { "t": "slash", "hand": "front", "from": [-16, -26], "to": [26, -6], "lean": 14, "step": 14, "aim": [-160, -8, 20] },
-   "view": { "arc": "line", "stretch": 1.35, "smear": 1.8, "ghosts": true },
+  "sideB_1": {
+   "name": "Zenith Rend",
+   "kind": "special",
+   "anim": "dashS",
+   "startup": 10,
+   "active": 5,
+   "recovery": 22,
+   "motion": [
+    {
+     "frame": 8,
+     "vx": 8.2,
+     "vy": -1.8
+    }
+   ],
+   "gravityScale": 0.35,
+   "airDrift": 0.6,
+   "events": [
+    {
+     "frame": 1,
+     "action": "resource",
+     "key": "edge",
+     "add": -3
+    },
+    {
+     "frame": 9,
+     "action": "fx",
+     "name": "zenith"
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -16,
+     -26
+    ],
+    "to": [
+     26,
+     -6
+    ],
+    "lean": 14,
+    "step": 14,
+    "aim": [
+     -160,
+     -8,
+     20
+    ]
+   },
+   "view": {
+    "arc": "line",
+    "stretch": 1.35,
+    "smear": 1.8,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 38, "y": -14, "w": 22, "h": 22, "damage": 16.4, "angle": 36, "base": 42, "scaling": 0.92, "fx": "pierce", "hitlag": 1.5 },
-    { "x": 16, "y": -14, "w": 29, "h": 24, "damage": 13.2, "angle": 40, "base": 38, "scaling": 0.82, "fx": "slash", "hitlag": 1.3 }
+    {
+     "x": 15.8,
+     "y": -14.0,
+     "w": 28.4,
+     "h": 24.0,
+     "damage": 15.2,
+     "angle": 40,
+     "base": 36,
+     "scaling": 0.836,
+     "fx": "slash",
+     "hitlag": 1.3
+    },
+    {
+     "x": 38.5,
+     "y": -14.0,
+     "w": 21.0,
+     "h": 22.0,
+     "damage": 16.4,
+     "angle": 36,
+     "base": 36,
+     "scaling": 0.86,
+     "fx": "pierce",
+     "hitlag": 1.5
+    }
    ]
   },
   "upB": {
-   "name": "Ascending Hour", "kind": "special", "anim": "smashU", "startup": 6, "active": 10, "recovery": 26,
-   "helpless": true, "landingLag": 24,
-   "motion": [{ "frame": 6, "vy": -8.6, "vx": 1.2, "mode": "set" }],
-   "gravityScale": 0.55, "airDrift": 1.1,
-   "events": [{ "frame": 6, "action": "fx", "name": "ascend" }, { "frame": 10, "action": "ledgeSnap", "range": 96 }],
-   "pose": { "t": "custom", "keys": [[0, 6, [8, 0], [-2, -2], [6, 0], [-6, 0]], [-1, 0, [6, -40], [-2, -30], [3, 6], [-3, 6]], [0, 0, [6, -34], [-2, -26], [3, 3], [-3, 3]]], "aim": [10, -90, -100] },
-   "view": { "arc": "curve", "stretch": 1.2, "smear": 1.4, "ghosts": true },
+   "name": "Solar Arc",
+   "kind": "special",
+   "anim": "smashU",
+   "startup": 5,
+   "active": 16,
+   "recovery": 24,
+   "helpless": true,
+   "gravityScale": 0.35,
+   "airDrift": 0.9,
+   "motion": [
+    {
+     "frame": 5,
+     "vy": -7.4,
+     "vx": 1.2,
+     "mode": "set"
+    },
+    {
+     "frame": 12,
+     "vy": -4.2,
+     "vx": 2.8,
+     "mode": "set"
+    }
+   ],
+   "events": [
+    {
+     "frame": 5,
+     "action": "fx",
+     "name": "solarArc"
+    },
+    {
+     "frame": 11,
+     "action": "ledgeSnap",
+     "range": 96
+    },
+    {
+     "frame": 12,
+     "action": "fx",
+     "name": "solarArc"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      0,
+      6,
+      [
+       6,
+       2
+      ],
+      [
+       -6,
+       2
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      -1,
+      0,
+      [
+       14,
+       -30
+      ],
+      [
+       -12,
+       -28
+      ],
+      [
+       3,
+       9
+      ],
+      [
+       -3,
+       9
+      ]
+     ],
+     [
+      0,
+      0,
+      [
+       12,
+       -26
+      ],
+      [
+       -10,
+       -24
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       -3,
+       6
+      ]
+     ]
+    ],
+    "aim": [
+     60,
+     -60,
+     -70
+    ]
+   },
+   "view": {
+    "arc": "ring",
+    "stretch": 1.1,
+    "smear": 1.2,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 6, "y": -30, "w": 38, "h": 40, "damage": 7.6, "angle": 82, "base": 34, "scaling": 0.6, "fx": "slash", "window": [1, 4], "hitlag": 1.1 },
-    { "x": 4, "y": -46, "w": 34, "h": 18, "damage": 6.3, "angle": 80, "base": 40, "scaling": 0.6, "fx": "pierce", "window": [5, 10] }
+    {
+     "x": 0,
+     "y": -14,
+     "w": 40,
+     "h": 40,
+     "damage": 1.6,
+     "angle": 85,
+     "base": 10,
+     "scaling": 0.1,
+     "window": [
+      1,
+      11
+     ],
+     "group": 0,
+     "rehit": 4,
+     "setKb": 30,
+     "minHitstun": 12,
+     "fx": "burst"
+    },
+    {
+     "x": 2,
+     "y": -16,
+     "w": 44,
+     "h": 44,
+     "damage": 5.4,
+     "angle": 75,
+     "base": 44,
+     "scaling": 0.6,
+     "window": [
+      12,
+      16
+     ],
+     "group": 1,
+     "fx": "burst",
+     "hitlag": 1.2
+    }
    ]
   },
   "downB": {
-   "name": "Turning Hour", "kind": "special", "anim": "castD", "startup": 4, "active": 22, "recovery": 28,
-   "counter": { "from": 5, "to": 25, "into": "riposte" },
-   "events": [{ "frame": 4, "action": "fx", "name": "stance" }],
-   "pose": { "t": "custom", "keys": [[-1, 3, [4, -14], [-2, -14], [6, 0], [-7, 0]], [-3, 5, [2, -20], [0, -18], [7, 0], [-8, 0]], [-2, 4, [3, -16], [-1, -16], [6, 0], [-7, 0]]], "aim": [-95, -92, -90] },
-   "view": { "arc": "none", "smear": 0.3 },
+   "name": "Turning Hour",
+   "kind": "special",
+   "anim": "castD",
+   "startup": 4,
+   "active": 22,
+   "recovery": 28,
+   "counter": {
+    "from": 5,
+    "to": 25,
+    "into": "riposte"
+   },
+   "events": [
+    {
+     "frame": 4,
+     "action": "fx",
+     "name": "stance"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      -1,
+      3,
+      [
+       4,
+       -14
+      ],
+      [
+       -2,
+       -14
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -7,
+       0
+      ]
+     ],
+     [
+      -3,
+      5,
+      [
+       2,
+       -20
+      ],
+      [
+       0,
+       -18
+      ],
+      [
+       7,
+       0
+      ],
+      [
+       -8,
+       0
+      ]
+     ],
+     [
+      -2,
+      4,
+      [
+       3,
+       -16
+      ],
+      [
+       -1,
+       -16
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -7,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     -95,
+     -92,
+     -90
+    ]
+   },
+   "view": {
+    "arc": "none",
+    "smear": 0.3
+   },
    "hitboxes": []
   },
   "riposte": {
-   "name": "Hour's Answer", "kind": "special", "anim": "dashS", "startup": 3, "active": 4, "recovery": 20,
-   "hidden": true, "invuln": [1, 6],
-   "motion": [{ "frame": 2, "vx": 2.6 }],
-   "events": [{ "frame": 1, "action": "fx", "name": "riposte" }],
-   "pose": { "t": "slash", "hand": "front", "from": [-14, -30], "to": [26, -4], "lean": 13, "step": 12, "crouch": 2, "aim": [-140, -6, 30] },
-   "view": { "arc": "curve", "stretch": 1.3, "smear": 1.8, "ghosts": true },
+   "name": "Hour's Answer",
+   "kind": "special",
+   "anim": "dashS",
+   "startup": 3,
+   "active": 4,
+   "recovery": 20,
+   "hidden": true,
+   "invuln": [
+    1,
+    6
+   ],
+   "motion": [
+    {
+     "frame": 2,
+     "vx": 2.6
+    }
+   ],
+   "events": [
+    {
+     "frame": 1,
+     "action": "fx",
+     "name": "riposte"
+    }
+   ],
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -14,
+     -30
+    ],
+    "to": [
+     26,
+     -4
+    ],
+    "lean": 13,
+    "step": 12,
+    "crouch": 2,
+    "aim": [
+     -140,
+     -6,
+     30
+    ]
+   },
+   "view": {
+    "arc": "curve",
+    "stretch": 1.3,
+    "smear": 1.8,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 26, "y": -14, "w": 47, "h": 28, "damage": 14.9, "angle": 38, "base": 64, "scaling": 0.8, "fx": "pierce", "hitlag": 1.6 }
+    {
+     "x": 26,
+     "y": -14,
+     "w": 47,
+     "h": 28,
+     "damage": 14.9,
+     "angle": 38,
+     "base": 46,
+     "scaling": 0.8,
+     "fx": "pierce",
+     "hitlag": 1.6
+    }
    ]
   },
   "ultimate": {
-   "name": "Twelve Strokes of Noon", "kind": "ultimate", "anim": "dashS", "startup": 7, "active": 3, "recovery": 38,
-   "invuln": [1, 10],
-   "events": [{ "frame": 2, "action": "fx", "name": "noonStart" }],
+   "name": "Twelve Strokes of Noon",
+   "kind": "ultimate",
+   "anim": "dashS",
+   "startup": 7,
+   "active": 3,
+   "recovery": 38,
+   "invuln": [
+    1,
+    10
+   ],
+   "events": [
+    {
+     "frame": 2,
+     "action": "fx",
+     "name": "noonStart"
+    }
+   ],
    "cinematic": {
-    "frames": 112, "zoom": 0.85,
+    "frames": 112,
+    "zoom": 0.85,
     "hits": [
-     { "frame": 14, "damage": 2 }, { "frame": 20, "damage": 2 }, { "frame": 26, "damage": 2 }, { "frame": 32, "damage": 2 },
-     { "frame": 38, "damage": 2 }, { "frame": 44, "damage": 2 }, { "frame": 50, "damage": 2 }, { "frame": 56, "damage": 2 },
-     { "frame": 62, "damage": 2 }, { "frame": 68, "damage": 2 }, { "frame": 74, "damage": 2 },
-     { "frame": 112, "damage": 14, "launch": true, "angle": 50, "base": 96, "scaling": 0.78 }
+     {
+      "frame": 14,
+      "damage": 2
+     },
+     {
+      "frame": 20,
+      "damage": 2
+     },
+     {
+      "frame": 26,
+      "damage": 2
+     },
+     {
+      "frame": 32,
+      "damage": 2
+     },
+     {
+      "frame": 38,
+      "damage": 2
+     },
+     {
+      "frame": 44,
+      "damage": 2
+     },
+     {
+      "frame": 50,
+      "damage": 2
+     },
+     {
+      "frame": 56,
+      "damage": 2
+     },
+     {
+      "frame": 62,
+      "damage": 2
+     },
+     {
+      "frame": 68,
+      "damage": 2
+     },
+     {
+      "frame": 74,
+      "damage": 2
+     },
+     {
+      "frame": 112,
+      "damage": 14,
+      "launch": true,
+      "angle": 50,
+      "base": 96,
+      "scaling": 0.78
+     }
     ]
    },
-   "pose": { "t": "slash", "hand": "front", "from": [-18, -30], "to": [28, -2], "lean": 13, "step": 14, "crouch": 3, "aim": [-150, -6, 30] },
-   "view": { "stretch": 1.3, "smear": 1.7, "ghosts": true },
+   "pose": {
+    "t": "slash",
+    "hand": "front",
+    "from": [
+     -18,
+     -30
+    ],
+    "to": [
+     28,
+     -2
+    ],
+    "lean": 13,
+    "step": 14,
+    "crouch": 3,
+    "aim": [
+     -150,
+     -6,
+     30
+    ]
+   },
+   "view": {
+    "stretch": 1.3,
+    "smear": 1.7,
+    "ghosts": true
+   },
    "hitboxes": [
-    { "x": 30, "y": -14, "w": 48, "h": 32, "damage": 0, "angle": 0, "base": 0, "scaling": 0, "grab": true, "unblockable": true, "cinematic": true }
+    {
+     "x": 30,
+     "y": -14,
+     "w": 48,
+     "h": 32,
+     "damage": 0,
+     "angle": 0,
+     "base": 0,
+     "scaling": 0,
+     "grab": true,
+     "unblockable": true,
+     "cinematic": true
+    }
    ]
   },
   "taunt": {
-   "name": "Taunt", "kind": "jab", "anim": "idle", "startup": 6, "active": 1, "recovery": 44, "hidden": true,
-   "events": [{ "frame": 7, "action": "fx", "name": "taunt" }],
-   "pose": { "t": "custom", "keys": [[0, 1, [6, -8], [-4, -6], [6, 0], [-6, 0]], [-1, 0, [4, -30], [-4, -8], [5, 0], [-6, 0]], [0, 1, [6, -24], [-4, -8], [6, 0], [-6, 0]]], "aim": [-40, -90, -88] },
-   "view": { "arc": "none", "smear": 0.4 },
+   "name": "Taunt",
+   "kind": "jab",
+   "anim": "idle",
+   "startup": 6,
+   "active": 1,
+   "recovery": 44,
+   "hidden": true,
+   "events": [
+    {
+     "frame": 7,
+     "action": "fx",
+     "name": "taunt"
+    }
+   ],
+   "pose": {
+    "t": "custom",
+    "keys": [
+     [
+      0,
+      1,
+      [
+       6,
+       -8
+      ],
+      [
+       -4,
+       -6
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      -1,
+      0,
+      [
+       4,
+       -30
+      ],
+      [
+       -4,
+       -8
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ],
+     [
+      0,
+      1,
+      [
+       6,
+       -24
+      ],
+      [
+       -4,
+       -8
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       -6,
+       0
+      ]
+     ]
+    ],
+    "aim": [
+     -40,
+     -90,
+     -88
+    ]
+   },
+   "view": {
+    "arc": "none",
+    "smear": 0.4
+   },
    "hitboxes": []
   }
  }

@@ -329,14 +329,14 @@ CHARACTER_AI.rime = {
 };
 
 // Meridian: a spacing swordfighter. Walks in and pokes at tip range (Sundering Step whiffs too much as a long-range closer),
-// cashes a full edge in on High Noon up close, Turning Hour counters close attacks, Ascending Hour recovers (Sundering Step
-// covers distance first).
+// throws Sunlance at range, cashes a full edge in on Zenith Rend up close, Turning Hour counters close attacks, Solar Arc
+// recovers (Sundering Step covers distance first).
 CHARACTER_AI.meridian = {
   ...GENERIC,
   finishers: ['fsmash', 'usmash', 'dsmash', 'bair', 'fair'],
   defensive: 'downB',
   spender: { slot: 'sideB', key: 'keen', min: 1 },
-  holds: { neutralB: 40 },
+  ranged: ['neutralB'],
   recovery: { slot: 'upB', up: 100, out: 50, aim: 'fixed' },
   ultimateRange: 70,
   spacing: 36,

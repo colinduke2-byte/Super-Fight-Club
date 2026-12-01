@@ -172,7 +172,7 @@ ROUTES.meridian = [
   { title: 'IRON HOUR', stage: 'hollow', kind: 'metal', foes: ['obelisk'], reason: 'Obelisk in the arena\'s steel. A blade does not cut stone; Meridian waits for it to swing.' },
   { title: 'COLD READING', stage: 'frostfang', kind: 'duel', foes: ['rime'], reason: 'Rime knows what it is to lose a sacred thing. It will still not let a stranger pass the shrine.' },
   { title: 'THE THIEF\'S RING', stage: 'ring', kind: 'rival', foes: ['vex'], reason: 'The sun-glass hums in Vex\'s vault. Vex offers to sell it back. Meridian offers one stroke of the hour.' },
-  { title: 'HIGH NOON', stage: 'express', kind: 'brawl', foes: ['havoc', 'nova', 'halcyon'], reason: 'Every rival left boards the express at once. Meridian has the glass, and the train runs on time.' },
+  { title: 'LAST STOP', stage: 'express', kind: 'brawl', foes: ['havoc', 'nova', 'halcyon'], reason: 'Every rival left boards the express at once. Meridian has the glass, and the train runs on time.' },
 ];
 
 // The playable Overseer meets every other fighter once before it faces its own true form at the Apex.

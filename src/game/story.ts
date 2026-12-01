@@ -90,7 +90,7 @@ export const MECHANICS: Record<string, string> = {
   nova: 'Down special cycles FIRE, ICE and LIGHTNING. Hold it to plant a reflecting barrier. Controls space from afar, weak up close.',
   obelisk: 'Crystal Spire raises amethyst pillars as walls, platforms and shields. Shard Volley and Bedrock Stomp shatter them into flying shards.',
   rime: 'FROSTBITE: nearly every hit adds a chill stack, and six freeze the rival solid. The fastest fighter and one of the lightest, with two double jumps and a wall cling.',
-  meridian: 'EDGE: a blow from the blade\'s tip hones it a notch, and a Turning Hour counter hones it fully. At full edge the side special becomes High Noon.',
+  meridian: 'EDGE: a blow from the blade\'s tip hones it a notch, a landed counter hones it fully. Each notch grows the Sunlance, and at full edge the side special is Zenith Rend.',
   riptide: 'Tidal moves SOAK rivals, and throws wring the soak out for extra damage and launch. An anchor on a chain for reach, jaws for a command grab.',
   vex: 'BLINK TRAIL: every teleport leaves a marker for three seconds, and special again recalls Vex to it. Snare Mines go off by remote.',
   overseer: 'The final boss: two phases, a rage that changes every attack, and the Cataclysm at the top of the Ladder.',

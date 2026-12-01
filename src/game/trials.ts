@@ -109,7 +109,7 @@ export const MECHANIC_TRIALS: Record<string, Trial> = {
   riptide: { id: 'soak', name: 'SOAKED THROUGH', teaches: 'SOAK', steps: ['utilt', 'uair'], cond: [null, 'soaked'], percent: 30, tip: 'UP TILT SOAKS THEM (SOAKED RIVALS FLY FURTHER), THEN AN UP AERIAL WHILE THEY DRIP' },
   brick: { id: 'heat', name: 'BLOW OFF STEAM', teaches: 'HEAT', steps: ['jab1', 'jab2', 'downB'], percent: 20, res: { heat: 60 }, tip: 'HEAT AT 60: TWO JABS, THEN VENT SPENDS IT ALL FOR A BIG HIT' },
   halcyon: { id: 'gale', name: 'PIERCING GALE', teaches: 'GALE', steps: ['jab1', 'neutralB_1'], percent: 30, res: { gale: 45 }, tip: 'GALE AT LEVEL 1 UPGRADES THE JAVELIN: JAB, THEN THE PIERCING JAVELIN' },
-  meridian: { id: 'edge', name: 'HIGH NOON', teaches: 'EDGE', steps: ['ftilt', 'sideB_keen'], percent: 30, res: { edge: 2 }, tip: 'EDGE AT 2: A FORWARD TILT WITH THE TIP FILLS IT, THEN SIDE SPECIAL IS HIGH NOON' },
+  meridian: { id: 'edge', name: 'ZENITH REND', teaches: 'EDGE', steps: ['ftilt', 'sideB_1'], percent: 30, res: { edge: 2 }, tip: 'EDGE AT 2: A FORWARD TILT WITH THE TIP FILLS IT, THEN SIDE SPECIAL IS ZENITH REND' },
   vex: { id: 'blink', name: 'BLINK TRAIL', teaches: 'BLINK TRAIL', steps: ['ftilt', 'neutralB'], percent: 40, tip: 'FORWARD TILT, THEN BLINK STRIKE THROUGH THEM; IT LEAVES A MARKER: SPECIAL AGAIN RECALLS YOU' },
 };
 

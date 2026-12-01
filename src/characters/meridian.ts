@@ -16,29 +16,31 @@ validateReferences(moves, json.projectiles, json.deployables, 'meridian');
 
 /**
  * EDGE: Meridian's blade sharpens with precision. A blow landed with the blade's tip (a hitbox tagged `fx: 'pierce'`) adds a
- * notch, a successful Turning Hour counter fills it outright, and at EDGE_MAX the side special becomes High Noon, which spends
- * it all. Set EDGE_ENABLED to false to switch the mechanic off (the side special then stays Sundering Step).
+ * notch, a counter whose answer lands fills it outright. Each notch strengthens Sunlance (the neutral special: a longer,
+ * harder lance per notch, piercing at a full edge), and at EDGE_MAX the side special becomes Zenith Rend, which spends it all.
+ * Set EDGE_ENABLED to false to switch the mechanic off (Sunlance stays at its first form, the side special Sundering Step).
  */
 export const EDGE_ENABLED = true;
 export const EDGE_MAX = 3;
 /** Hit element that marks the blade's tip (the sweet spot): a stab ('pierce'); the rest of the blade cuts ('slash'). */
 export const TIPPER_FX = 'pierce';
 
-/** At a full edge the side special is High Noon. */
-const variants = { sideB: { key: 'keen', ids: ['sideB', 'sideB_keen'] } };
+/** Sunlance grows with every notch of EDGE; at a full edge the side special is Zenith Rend. */
+const variants = {
+  neutralB: { key: 'edge', ids: ['neutralB_0', 'neutralB_1', 'neutralB_2', 'neutralB_3'] },
+  sideB: { key: 'keen', ids: ['sideB_0', 'sideB_1'] },
+};
 validateVariants(variants, moves, 'meridian');
 
 const behavior: CharacterBehavior = {
   onTick(f) {
     f.res.keen = EDGE_ENABLED && (f.res.edge ?? 0) >= EDGE_MAX ? 1 : 0;
   },
-  onMoveStart(f, move) {
-    // the counter caught a blow: the answer comes with a fully honed edge
-    if (EDGE_ENABLED && move.id === 'riposte') f.res.edge = EDGE_MAX;
-  },
   onHitDealt(f, victim, hb, _damage, world) {
-    if (!EDGE_ENABLED || hb.fx !== TIPPER_FX || f.move?.id === 'sideB_keen') return;
-    f.res.edge = Math.min(EDGE_MAX, (f.res.edge ?? 0) + 1);
+    // only the blade's own tip counts (a Sunlance landing meanwhile does not), and Zenith Rend never refills what it spent
+    if (!EDGE_ENABLED || hb.fx !== TIPPER_FX || !f.move?.hitboxes.includes(hb) || f.move.id === 'sideB_1') return;
+    // a counter whose answer lands hones the edge fully (a counter that only caught a distant shot earns nothing)
+    f.res.edge = f.move.id === 'riposte' ? EDGE_MAX : Math.min(EDGE_MAX, (f.res.edge ?? 0) + 1);
     world.emit('fx', f, victim.x, victim.y, f.facing, 0, f.res.edge >= EDGE_MAX ? 'edgeFull' : 'tipGlint');
   },
   onSpawn(f) {
@@ -53,17 +55,17 @@ function meridianAnimations(): CharacterData['sprite']['animations'] {
 }
 
 /**
- * Meridian: a dawnblade duelist. A long glass-bright sword whose tip is the sweet spot on nearly every swing, quick precise
- * aerials, Gathered Light (neutral: a charged lunge that breaks shields at full charge), Sundering Step (side: a gliding cut
- * that also recovers sideways), Ascending Hour (up: a rising slash, then helpless) and Turning Hour (down: a counter).
- * EDGE: tip hits and counters hone the blade; at full edge the side special becomes High Noon.
+ * Meridian: a sun-glass duelist. A long glass-bright sword whose tip is the sweet spot on nearly every swing, quick precise
+ * aerials, Sunlance (neutral: a lance of light thrown from the free hand, stronger per EDGE notch), Sundering Step (side: a
+ * gliding cut that also recovers sideways), Solar Arc (up: she rides a burst of sunlight up and over, then is helpless) and
+ * Turning Hour (down: a counter). EDGE: tip hits and landed counters hone the blade; a full edge makes Zenith Rend.
  */
 export const meridian: CharacterData = {
   id: 'meridian',
   fx,
   variants,
   name: 'Meridian',
-  tagline: 'Dawnblade duelist. Strike with the tip, answer every blow.',
+  tagline: 'Sun-glass duelist. Strike with the tip, answer every blow.',
   difficulty: 4,
   persona: {
     intro: 'Meridian keeps true noon at the Dial. Someone stole its sun-glass, and the trail leads into the arena.',
@@ -123,6 +125,7 @@ export const meridian: CharacterData = {
     },
   },
   moves,
+  projectiles: json.projectiles,
   resources: { edge: 0, keen: 0 },
   ultimate: { cost: 100, gainDealt: 0.32, gainTaken: 0.42 },
   hud: { resource: 'edge', max: EDGE_MAX, color: 0xffc86a, hotAt: EDGE_MAX, marks: [1, 2] },
