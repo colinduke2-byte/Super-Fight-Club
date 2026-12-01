@@ -55,6 +55,8 @@ const log = (status, name, detail = '') => {
 };
 
 class Fail extends Error {}
+/** Thrown by a check that cannot run here: reported as INFO, never PASS, never FAIL. */
+class Skip extends Error {}
 const isTimeout = (e) => e?.name === 'TimeoutError' || /Timeout \d+ms exceeded/.test(String(e?.message));
 
 /** Runs `fn`; a timeout is retried once and reported as TIMEOUT (not FAIL); anything else thrown is a FAIL. */
@@ -65,6 +67,10 @@ async function attempt(name, fn) {
       log('PASS', name, detail || '');
       return true;
     } catch (e) {
+      if (e instanceof Skip) {
+        log('INFO', name, e.message);
+        return true;
+      }
       if (isTimeout(e)) {
         if (n === 1) {
           console.log(`TIMEOUT ${name} - attempt 1 timed out, retrying once: ${String(e.message).split('\n')[0]}`);
@@ -227,14 +233,10 @@ async function checkResultsVictory(page, expectIndex) {
  * this is an INFO skip until a handle exists. It looks for window.__music?.intensity, so adding one needs no change here.
  */
 async function musicIntensityInfo(page) {
-  const name = 'music.intensity reached 1 with a fighter on its last stock';
   const v = await page.evaluate(() => (typeof window.__music?.intensity === 'number' ? { intensity: window.__music.intensity, peak: window.__musicPeak } : null));
-  if (!v) {
-    log('INFO', name, 'skipped: music.intensity is not reachable (no window.__music handle; A1 adds none)');
-    return;
-  }
+  if (!v) throw new Skip('skipped: music.intensity is not reachable (no window.__music handle in the build; A1 adds none)');
   if ((v.peak ?? v.intensity) < 1) throw new Fail(`music.intensity peaked at ${v.peak ?? v.intensity}`);
-  log('PASS', name, `peak ${v.peak ?? v.intensity}`);
+  return `peak ${v.peak ?? v.intensity}`;
 }
 
 // ---- runs ----------------------------------------------------------------------------------------------------------------
@@ -312,8 +314,7 @@ async function musicCheck() {
       await forceTopKo(page, 1);
       await forceTopKo(page, 1); // 3 stocks -> 1 left
       await forceMatchEnd(page, 0);
-      await musicIntensityInfo(page);
-      return 'done';
+      return await musicIntensityInfo(page);
     } finally {
       await closePage(page);
     }
