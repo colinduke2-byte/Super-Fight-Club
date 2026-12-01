@@ -77,7 +77,7 @@ export function poolSize(nav: { hardwareConcurrency?: number; deviceMemory?: num
   const cores = nav?.hardwareConcurrency || 4;
   const mem = nav?.deviceMemory;
   const memCap = mem === undefined ? 6 : mem <= 2 ? 1 : mem <= 4 ? 2 : 6;
-  return Math.max(1, Math.min(6, cores - 1, memCap, coarse ? 3 : 6));
+  return Math.max(1, Math.min(6, cores - 2, memCap, coarse ? 3 : 6)); // EXPERIMENT (throwaway): leave two cores free
 }
 
 function coarsePointer(): boolean {
