@@ -30,6 +30,8 @@ export const SOUND_NAMES = [
   'koStar', 'koScreen',
   // a fighter drops to their last stock: a short, tense two-note warning
   'finalStock',
+  // a footstool's boing and a jab reset's dust-and-thud
+  'footstool', 'jabReset',
   // the announcer's own voice where the browser has no speech voice: formant-synth words
   'callReady', 'callGo', 'callGame', 'callTime', 'callKo',
 ] as const;
@@ -206,6 +208,12 @@ export function soundFor(type: WorldEventType, mag: number, extra: number, tag?:
       return { name: 'parry', intensity: 0.9 };
     case 'burst':
       return { name: 'boom', intensity: 0.8 };
+    case 'footstool':
+      // a bounce off a head: a springy boing (no damage, so a light sound)
+      return { name: 'footstool', intensity: 0.8 };
+    case 'jabReset':
+      // a body forced up off the floor: a dull thud and a puff of dust
+      return { name: 'jabReset', intensity: 0.7 };
     case 'trump':
       return { name: 'ledge', intensity: 0.8 };
     case 'itemSpawn':

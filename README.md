@@ -18,7 +18,7 @@ Safari, on desktop and on phones and tablets).
 
 - [How to play](#how-to-play) · [Controls](#controls) · [Modes](#modes) · [Match rules and items](#match-rules-and-items)
 - [Fighters](#fighters) · [Stages](#stages) · [Settings and accessibility](#settings-and-accessibility)
-- [Mechanics reference](#mechanics-reference) · [CPU opponents](#cpu-opponents)
+- [New in v70](#new-in-v70) · [Mechanics reference](#mechanics-reference) · [CPU opponents](#cpu-opponents)
 - [Development](#development) · [Measurement tools](#measurement-tools) · [Project layout](#project-layout) · [Docs](#docs)
 
 ## How to play
@@ -223,6 +223,21 @@ JUMPS for keyboards, TAP-JUMP for pads and touch, and the touch layout editor.
 
 Everything is saved in the browser (`localStorage`); private windows simply play with the defaults.
 
+## New in v70
+
+- **Footstool:** jump in the air onto a rival's head to bounce off it (once per airtime). It does no damage; a grounded rival
+  crumples and an airborne one is driven down, so it doubles as an edge-guard.
+- **Teeter:** a fighter standing at the edge of a platform wobbles (presentation only).
+- **Jab reset:** a weak hit on a rival lying after a missed tech forces them up (a couple of times per knockdown).
+- **Per-fighter defence:** each fighter has its own defence stats, so shields, rolls and dodges differ between bodies.
+- **Edge cancel:** a grounded attack that slides off an edge ends, so you can act in the air.
+- **Run turnaround:** reversing out of a real run bursts the other way instead of a slow skid.
+- **Star and screen KOs:** a fighter launched out of the top becomes a star; one slammed into the glass squeaks down it.
+- **Last-stock music:** the music and a two-note warning change when a fighter drops to their last stock.
+- **Meridian:** the eleventh core fighter, a duelist whose tip hits hone EDGE (bigger Sunlance, Zenith Rend).
+- **Faster start:** a shorter boot to the title and a quicker route into a match.
+- Shields block stage hazards. Footstool and jab reset have their own sounds and puffs; How to Play has a new TRICKS page.
+
 ## Mechanics reference
 
 - **Knockback** = `(base + damage% x scaling) x moveWeight / targetWeight` (`src/engine/knockback.ts`); hit-stop grows with
@@ -232,6 +247,11 @@ Everything is saved in the browser (`localStorage`); private windows simply play
   combos in check; a hit counter shows from three hits.
 - **Defence:** perfect shield (raise it just before a hit to deflect it for free), out-of-shield options, dodge staleness, ledge
   trump, techs on floors, walls and ceilings, get-up options and a **burst** that spends meter to break out of a long combo.
+- **Footstool, teeter, jab reset** (`FOOTSTOOL_ENABLED`, `TEETER_ENABLED`, `JAB_RESET` in `src/engine/fighter.ts`): see New in v70.
+  A footstool never lands on a shield, armour, a heavy body or an ultimate; a jab reset is limited by `JAB_RESET_MAX_DAMAGE`,
+  `JAB_RESET_MAX_BASE` and `JAB_RESET_MAX`.
+- **Edge cancel and run turnaround** (`EDGE_CANCEL`, `RUN_TURN_BURST`, `RUN_TURN_MIN_SPEED`): a jab, tilt, dash attack or smash that
+  leaves the ground ends; a turn out of a run at 0.8x run speed or more bursts the other way.
 - **Hitstun canceling:** after a big launch you can act again before the hitstun runs out, so strong hits do not lock you out.
 - **Clank:** grounded attacks whose hitboxes meet cancel out unless one is much stronger. Aerials trade.
 - **Combat physics** (`src/engine/physics.ts`): a fighter launched fast enough crashes into others in their path; untech'd slams

@@ -473,6 +473,20 @@ export class WorldEventFx {
       case 'sdi':
         e.burst(x, y, 3, 30, 0xffffff, 0.15, 2);
         break;
+      case 'footstool': {
+        // a stomp: a puff under the stomper's feet and a springy ring (REDUCE MOTION: the puff alone, fewer bits)
+        const calm = settings.reduceMotion;
+        e.dust(x, y, calm ? 3 : 6, 0);
+        if (!calm) {
+          e.ring(x, y, 22, 0xfff0c0, 0.25);
+          e.burst(x, y, 6, 60, 0xffe08a, 0.25, 2);
+        }
+        break;
+      }
+      case 'jabReset':
+        // a body shoved up off the floor: a short thud of dust where it lay
+        e.dust(x, y + (f.h / 2), settings.reduceMotion ? 2 : 4, 0);
+        break;
       case 'trump':
         e.burst(x, y, 10, 70, 0xffd46a, 0.3, 3);
         e.ring(x, y, 16, 0xffffff, 0.25);

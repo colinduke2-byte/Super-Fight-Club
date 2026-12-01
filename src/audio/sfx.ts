@@ -238,6 +238,8 @@ export const LOUDNESS_TARGET: Record<SoundName, number> = {
   koStar: -22,
   koScreen: -20,
   finalStock: -21,
+  footstool: -26,
+  jabReset: -27,
 };
 
 /** Longest a sound may ring (seconds, audible span 40 dB under its peak); everything else stays under a second. */
@@ -269,7 +271,7 @@ export const LEVEL_DB: Record<SoundName, number> = {
   stepMetal: 1.5, stepStone: 1.7, stepWood: -2.8, stepSnow: 5.5, stepGrass: -5.1, stepCrystal: 1.8, crowd: 7.9,
   glint: 4.1, sprint: 6.0, skid: -0.5, swordSwing: 6.1, swordHit: 3.6, rayShot: 3.4, crateBreak: 4.9, crateBoom: 4.6, coreGet: 2.3,
   voxAttack: -6.4, voxHurt: -5.1, voxKo: -8.8, voxTaunt: -7.1, callReady: -4.5, callGo: -2.9, callGame: -2.4, callTime: -1.5, callKo: -2.9,
-  radio: 1.8, whistle: -2.4, bunker: -3.1, mechUp: 2.7, shockwave: 0.6, quake: -1.4, sizzle: 2.4, shard: 0.9, stab: 0.4, cutIn: 0.9, koStar: 5.0, koScreen: 2.1, finalStock: 0,
+  radio: 1.8, whistle: -2.4, bunker: -3.1, mechUp: 2.7, shockwave: 0.6, quake: -1.4, sizzle: 2.4, shard: 0.9, stab: 0.4, cutIn: 0.9, koStar: 5.0, koScreen: 2.1, finalStock: 0, footstool: -0.8, jabReset: -3.2,
 };
 
 /** Extra trim (dB) for a style's swing / hits so every fighter lands at the same loudness (on top of LEVEL_DB). */
@@ -1608,6 +1610,18 @@ export class Sfx {
         this.tone(d, 'square', 659, 659, 0.18, 0.09 * k, 0.5, { attack: 0.004 });
         this.tone(d, 'square', 523, 523, 0.45, 0.09 * k, 0.7, { attack: 0.004, vib: [6, 0.01] });
         this.ring(d, 1047, 0.6, 0.05 * k, 0.7, GLASS);
+        break;
+      case 'footstool':
+        // stepped on and bounced off: a soft stomp, then a springy boing (a sine that wobbles upward and settles)
+        this.tone(d, 'sine', 160, 70, 0.14, 0.5 * k, 0, { glide: 0.5, attack: 0.003 });
+        this.tone(d, 'triangle', 280, 760, 0.3, 0.22 * k, 0.03, { glide: 0.45, attack: 0.006, vib: [14, 0.06] });
+        this.tone(d, 'sine', 560, 1520, 0.22, 0.05 * k, 0.05, { glide: 0.45, attack: 0.006 });
+        break;
+      case 'jabReset':
+        // a body shoved up off the floor: a dull thud and a short puff of dust
+        this.tone(d, 'sine', 130, 52, 0.2, 0.6 * k, 0, { glide: 0.5, attack: 0.004 });
+        this.noiseBurst(d, 'lowpass', 1100, 250, 0.16, 0.3 * k, 0, { attack: 0.004 });
+        this.noiseBurst(d, 'bandpass', 2200, 900, 0.1, 0.06 * k, 0.02, { q: 1, attack: 0.01 });
         break;
       case 'koScreen':
         // slammed on the glass: a dull thud, a tap of the pane, then a rubbery squeak as it slides down
