@@ -31,3 +31,4 @@
 2026-12-01 05:10 UTC F12 check 4c2e3b2 fails 10/10 on base (validated by a temp run treating rime as new: 10/10 pass). F12 worker started session_01ByytwbuFC4rS36tpDvRG5A (Opus, ~4 h budget) -> F12
 2026-12-01 05:11 UTC H1 check 75ea6a5: all hazard KOs already >= 125% (geyser 125, bolts 185-205, spouts 145, avalanche >= 225, stalactites none); audit's ~93% was wrong. Only shield interaction fails (11 tests). H1 worker started session_01ByytwaKMxNPSuUTWFM1jTu, scope = shields block hazards -> H1
 2026-12-01 05:11 UTC F12 asked to add one literal to the helmet union in engine/types.ts (type-only) -> approved
+2026-12-01 05:12 UTC M2 PR #2 head 9c13c53: lead gate PASS (scope ok, tests/accept untouched, defaults preserve hash; concern: jab reset keyed on damage not knockback). Fable PR REVIEW started session_01ByytwbfoKNAZTm5LQzwnkb (Fable jobs 2/12); lead suite rerun in progress -> M2
