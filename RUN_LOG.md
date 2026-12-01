@@ -40,3 +40,4 @@
 2026-12-01 05:15 UTC ART-AUDIT reported: systemic aerial pose gap (dair no downward strike for 9/11, bair forward for 4, grounded leg stance in aerials for 7), overseer-versus reuses one pose x8 + hurt/taunt = idle, obelisk/riptide hurt/lose ~ idle. ART1 stream: check being written on v70/ART1; worker after M1 merges (poses.ts) -> lead
 2026-12-01 05:17 UTC P1 suite on head 9c1b566: 1245 passed, 20 skipped, 0 failed -> PR #3 MERGED, main b4b875b. batch 1 - star/screen KO
 2026-12-01 05:17 UTC H1 PR #4 branch updated onto main (head 571809c); lead suite run in progress -> merge if green
+2026-12-01 05:20 UTC H1 suite on main+H1 (571809c): 1280 passed, 20 skipped, 0 failed -> PR #4 MERGED. batch 2 - shields block hazards
