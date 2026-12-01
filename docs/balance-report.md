@@ -10,103 +10,116 @@ Columns: **KO dir** is the blast zone of the KOs the fighter scored (bottom = a 
 
 ### 1v1
 
-2640 matches, mean length 134 s, 2 draws / time-outs.
+3168 matches, mean length 134 s, 2 draws / time-outs.
 
-**All KOs** (excluding self-destructs): 12208, median KO percent **152%**, top / side / bottom **51% / 31% / 18%**, by ultimate 15%. Self-destructs: 1% of all falls.
+**All KOs** (excluding self-destructs): 14599, median KO percent **153%**, top / side / bottom **52% / 30% / 18%**, by ultimate 15%. Self-destructs: 1% of all falls.
 
 | fighter | win rate (50% = even) | KOs scored / match | median KO % (scored) | KO dir top / side / bottom (scored) | ult KO share | died at (median) | SD rate (of own falls) | ults used / match |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| brick | 49% | 2.30 | 111% | 53% / 34% / 14% | 33% | 213% | 2% | 1.22 |
-| vex | 47% | 2.27 | 150% | 45% / 34% / 21% | 20% | 147% | 2% | 1.54 |
-| nova | 51% | 2.34 | 172% | 60% / 30% / 10% | 5% | 147% | 5% | 1.88 |
-| gizmo | 46% | 2.24 | 166% | 39% / 39% / 22% | 1% | 126% | 2% | 1.75 |
-| agni | 52% | 2.34 | 152% | 41% / 41% / 18% | 5% | 151% | 0% | 1.66 |
-| halcyon | 48% | 2.31 | 161% | 43% / 34% / 23% | 24% | 138% | 0% | 1.64 |
-| riptide | 54% | 2.39 | 136% | 59% / 30% / 11% | 24% | 172% | 0% | 1.51 |
-| obelisk | 53% | 2.35 | 153% | 53% / 29% / 18% | 21% | 154% | 0% | 1.48 |
-| rime | 48% | 2.28 | 168% | 61% / 27% / 12% | 22% | 136% | 1% | 1.76 |
-| havoc | 54% | 2.37 | 157% | 61% / 22% / 18% | 0% | 151% | 1% | 1.82 |
-| overseer-versus | 47% | 2.26 | 139% | 47% / 24% / 29% | 7% | 190% | 1% | 1.43 |
+| brick | 48% | 2.28 | 111% | 54% / 33% / 13% | 33% | 213% | 2% | 1.23 |
+| vex | 48% | 2.26 | 150% | 47% / 33% / 19% | 19% | 150% | 2% | 1.53 |
+| nova | 51% | 2.35 | 171% | 61% / 27% / 12% | 6% | 150% | 6% | 1.84 |
+| gizmo | 43% | 2.20 | 165% | 42% / 38% / 20% | 1% | 125% | 2% | 1.75 |
+| agni | 57% | 2.39 | 153% | 43% / 40% / 17% | 3% | 150% | 0% | 1.67 |
+| halcyon | 45% | 2.26 | 162% | 42% / 33% / 25% | 22% | 138% | 0% | 1.66 |
+| riptide | 55% | 2.37 | 137% | 59% / 30% / 12% | 24% | 172% | 1% | 1.49 |
+| obelisk | 59% | 2.42 | 151% | 53% / 28% / 19% | 21% | 155% | 0% | 1.54 |
+| rime | 45% | 2.21 | 168% | 62% / 27% / 10% | 23% | 138% | 0% | 1.76 |
+| havoc | 58% | 2.44 | 157% | 64% / 18% / 18% | 0% | 154% | 1% | 1.81 |
+| meridian | 45% | 2.23 | 162% | 47% / 28% / 25% | 26% | 150% | 1% | 1.70 |
+| overseer-versus | 48% | 2.23 | 138% | 46% / 24% / 31% | 5% | 190% | 0% | 1.42 |
 
 ### 4-player free-for-all
 
-60 matches, mean length 132 s, 0 draws / time-outs.
+60 matches, mean length 136 s, 0 draws / time-outs.
 
-**All KOs** (excluding self-destructs): 648, median KO percent **158%**, top / side / bottom **55% / 28% / 17%**, by ultimate 13%. Self-destructs: 1% of all falls.
+**All KOs** (excluding self-destructs): 647, median KO percent **160%**, top / side / bottom **58% / 25% / 16%**, by ultimate 12%. Self-destructs: 2% of all falls.
 
 | fighter | win rate (25% = even) | KOs scored / match | median KO % (scored) | KO dir top / side / bottom (scored) | ult KO share | died at (median) | SD rate (of own falls) | ults used / match |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| brick | 82% | 4.95 | 133% | 66% / 27% / 7% | 16% | 228% | 0% | 1.23 |
-| vex | 14% | 2.27 | 164% | 48% / 30% / 22% | 20% | 154% | 0% | 1.50 |
-| nova | 14% | 2.68 | 185% | 61% / 25% / 14% | 8% | 149% | 2% | 1.86 |
-| gizmo | 5% | 1.67 | 167% | 37% / 31% / 31% | 0% | 120% | 2% | 1.95 |
-| agni | 45% | 3.00 | 166% | 52% / 35% / 14% | 20% | 154% | 0% | 2.00 |
-| halcyon | 9% | 1.78 | 170% | 46% / 27% / 27% | 29% | 144% | 0% | 1.48 |
-| riptide | 10% | 2.67 | 141% | 59% / 29% / 13% | 9% | 169% | 0% | 1.33 |
-| obelisk | 38% | 2.90 | 157% | 49% / 30% / 21% | 16% | 165% | 0% | 1.38 |
-| rime | 13% | 2.09 | 159% | 50% / 27% / 23% | 10% | 142% | 3% | 1.48 |
-| havoc | 18% | 2.45 | 171% | 65% / 19% / 17% | 0% | 150% | 0% | 1.82 |
-| overseer-versus | 29% | 3.29 | 145% | 57% / 29% / 14% | 6% | 220% | 0% | 1.29 |
+| brick | 70% | 5.00 | 131% | 52% / 36% / 12% | 13% | 228% | 2% | 1.20 |
+| vex | 25% | 2.55 | 169% | 73% / 20% / 8% | 10% | 159% | 4% | 1.25 |
+| nova | 25% | 2.75 | 180% | 64% / 20% / 16% | 9% | 160% | 0% | 2.10 |
+| gizmo | 0% | 1.70 | 188% | 32% / 32% / 35% | 6% | 125% | 0% | 1.75 |
+| agni | 35% | 3.20 | 156% | 61% / 33% / 6% | 0% | 158% | 0% | 1.75 |
+| halcyon | 20% | 2.50 | 175% | 48% / 24% / 28% | 12% | 159% | 0% | 1.50 |
+| riptide | 5% | 1.75 | 164% | 37% / 34% / 29% | 26% | 161% | 2% | 1.40 |
+| obelisk | 25% | 2.75 | 155% | 75% / 9% / 16% | 18% | 159% | 0% | 1.50 |
+| rime | 20% | 2.15 | 160% | 60% / 26% / 14% | 28% | 158% | 4% | 1.55 |
+| havoc | 25% | 2.40 | 165% | 56% / 17% / 27% | 0% | 142% | 0% | 2.15 |
+| meridian | 15% | 2.20 | 167% | 70% / 18% / 11% | 11% | 161% | 5% | 1.65 |
+| overseer-versus | 35% | 3.40 | 154% | 62% / 28% / 10% | 13% | 212% | 2% | 1.45 |
 
 <details><summary>1v1 pairings (wins - wins)</summary>
 
 | pairing | wins |
 |---|---|
-| brick vs vex | 28 - 20 |
-| brick vs nova | 16 - 32 |
-| brick vs gizmo | 22 - 26 |
-| brick vs agni | 22 - 26 |
-| brick vs halcyon | 26 - 22 |
+| brick vs vex | 26 - 22 |
+| brick vs nova | 17 - 31 |
+| brick vs gizmo | 19 - 29 |
+| brick vs agni | 19 - 29 |
+| brick vs halcyon | 25 - 23 |
 | brick vs riptide | 30 - 18 |
-| brick vs obelisk | 18 - 30 |
+| brick vs obelisk | 17 - 31 |
 | brick vs rime | 36 - 12 |
-| brick vs havoc | 16 - 32 |
-| brick vs overseer-versus | 23 - 24 |
-| vex vs nova | 14 - 34 |
-| vex vs gizmo | 28 - 20 |
-| vex vs agni | 20 - 28 |
-| vex vs halcyon | 27 - 21 |
-| vex vs riptide | 19 - 29 |
-| vex vs obelisk | 16 - 32 |
-| vex vs rime | 18 - 30 |
+| brick vs havoc | 17 - 31 |
+| brick vs meridian | 26 - 20 |
+| brick vs overseer-versus | 20 - 28 |
+| vex vs nova | 15 - 33 |
+| vex vs gizmo | 32 - 16 |
+| vex vs agni | 22 - 26 |
+| vex vs halcyon | 23 - 25 |
+| vex vs riptide | 15 - 33 |
+| vex vs obelisk | 15 - 33 |
+| vex vs rime | 23 - 25 |
 | vex vs havoc | 33 - 15 |
-| vex vs overseer-versus | 29 - 19 |
-| nova vs gizmo | 19 - 29 |
-| nova vs agni | 24 - 24 |
-| nova vs halcyon | 29 - 19 |
-| nova vs riptide | 23 - 25 |
+| vex vs meridian | 21 - 27 |
+| vex vs overseer-versus | 31 - 17 |
+| nova vs gizmo | 20 - 28 |
+| nova vs agni | 27 - 21 |
+| nova vs halcyon | 26 - 22 |
+| nova vs riptide | 19 - 29 |
 | nova vs obelisk | 21 - 27 |
-| nova vs rime | 28 - 20 |
-| nova vs havoc | 17 - 31 |
-| nova vs overseer-versus | 20 - 28 |
-| gizmo vs agni | 19 - 29 |
-| gizmo vs halcyon | 15 - 33 |
-| gizmo vs riptide | 22 - 26 |
-| gizmo vs obelisk | 14 - 34 |
-| gizmo vs rime | 20 - 28 |
-| gizmo vs havoc | 26 - 22 |
-| gizmo vs overseer-versus | 29 - 19 |
-| agni vs halcyon | 23 - 25 |
-| agni vs riptide | 24 - 24 |
-| agni vs obelisk | 33 - 15 |
-| agni vs rime | 19 - 29 |
-| agni vs havoc | 22 - 26 |
-| agni vs overseer-versus | 20 - 28 |
-| halcyon vs riptide | 16 - 32 |
-| halcyon vs obelisk | 24 - 24 |
-| halcyon vs rime | 21 - 27 |
-| halcyon vs havoc | 25 - 23 |
-| halcyon vs overseer-versus | 26 - 22 |
-| riptide vs obelisk | 25 - 23 |
-| riptide vs rime | 35 - 13 |
-| riptide vs havoc | 24 - 24 |
-| riptide vs overseer-versus | 23 - 25 |
-| obelisk vs rime | 23 - 25 |
-| obelisk vs havoc | 21 - 27 |
-| obelisk vs overseer-versus | 27 - 20 |
-| rime vs havoc | 22 - 26 |
-| rime vs overseer-versus | 25 - 23 |
-| havoc vs overseer-versus | 31 - 17 |
+| nova vs rime | 24 - 24 |
+| nova vs havoc | 20 - 28 |
+| nova vs meridian | 27 - 21 |
+| nova vs overseer-versus | 23 - 25 |
+| gizmo vs agni | 20 - 28 |
+| gizmo vs halcyon | 16 - 32 |
+| gizmo vs riptide | 20 - 28 |
+| gizmo vs obelisk | 15 - 33 |
+| gizmo vs rime | 23 - 25 |
+| gizmo vs havoc | 20 - 28 |
+| gizmo vs meridian | 22 - 26 |
+| gizmo vs overseer-versus | 16 - 32 |
+| agni vs halcyon | 32 - 16 |
+| agni vs riptide | 26 - 22 |
+| agni vs obelisk | 26 - 22 |
+| agni vs rime | 29 - 19 |
+| agni vs havoc | 26 - 22 |
+| agni vs meridian | 28 - 20 |
+| agni vs overseer-versus | 28 - 20 |
+| halcyon vs riptide | 21 - 27 |
+| halcyon vs obelisk | 16 - 32 |
+| halcyon vs rime | 16 - 32 |
+| halcyon vs havoc | 21 - 27 |
+| halcyon vs meridian | 23 - 25 |
+| halcyon vs overseer-versus | 23 - 25 |
+| riptide vs obelisk | 27 - 21 |
+| riptide vs rime | 27 - 21 |
+| riptide vs havoc | 23 - 25 |
+| riptide vs meridian | 31 - 17 |
+| riptide vs overseer-versus | 25 - 23 |
+| obelisk vs rime | 28 - 20 |
+| obelisk vs havoc | 22 - 26 |
+| obelisk vs meridian | 31 - 17 |
+| obelisk vs overseer-versus | 29 - 19 |
+| rime vs havoc | 16 - 32 |
+| rime vs meridian | 21 - 27 |
+| rime vs overseer-versus | 20 - 28 |
+| havoc vs meridian | 33 - 15 |
+| havoc vs overseer-versus | 37 - 11 |
+| meridian vs overseer-versus | 22 - 26 |
 
 </details>
 
