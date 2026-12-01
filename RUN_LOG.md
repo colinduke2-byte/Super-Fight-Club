@@ -1,8 +1,10 @@
 # RUN LOG
 
-## STATE OF PLAY (2026-12-01)
-- Phase 0 in progress. main=93b6162, rollback release/v69=2e964e4.
-- Streams: none started. Counts: worker sessions 0, Fable jobs 0.
+## STATE OF PLAY (2026-12-01 06:50 UTC)
+- main 855cae7. MERGED: #1 CLAUDE.md, #2 M2 jab reset + defensive stats, #3 P1 star/screen KO, #4 H1 hazard shields, #5 CLAUDE.md, #6 M1 footstool + teeter, #8 A1 music, #9 E2E release smoke, #10 PERF1 faster start, #11 ART1 poses, #12 F12 Meridian.
+- OPEN: #13 C1 CPU lunges + ladder (round 1 after no-blocker review) -> then #16 C1 CPU footstool/jab reset (stacked) -> then #7 M3 edge cancel + run turn (rebase). #15 B1 balance (round 2: merge main incl. Meridian, then Fable review). #14 PERF2 bundle (attempt 2: <= 2370 KB, apex CI stall).
+- RELEASE BLOCKERS: CI apex-match stall (PERF2 investigating); bundle budget.
+- Counts: worker/helper sessions ~30, Fable jobs 7/12 (plan, #2, #6, #10, #12, #13, #14). Usage: seven_day allowed_warning, resets ~07:00 UTC.
 
 ## Log
 2026-12-01 05:00 UTC main created from claude/super-fight-club-m1 93b6162 -> lead
