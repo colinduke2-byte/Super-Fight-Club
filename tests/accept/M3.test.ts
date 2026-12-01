@@ -7,7 +7,7 @@
  * - A2: gizmo nair at vx 3.5 lands on the pass platform, slides off it in 'landing', lands on the main stage: that
  *   second landing lasts 8 frames (gizmo nair landingLag), brick 10, instead of LANDING_FRAMES (2).
  * - B: after a 45-frame plain run, holding the stick fully back flips the facing in 4-6 frames and reaches 50% runSpeed
- *   the other way in 10-12 frames (all 11 fighters); a sprint skid turn takes 5 / 5. Attack on skid frame 2 with the
+ *   the other way in 10-12 frames (every fighter); a sprint skid turn takes 5 / 5. Attack on skid frame 2 with the
  *   stick held back (nova) gives a dashAttack still facing +1.
  */
 import { describe, expect, it } from 'vitest';
@@ -166,8 +166,8 @@ describe('M3 B: run turnaround', () => {
     expect(await exported('RUN_TURN_BURST')).toBeTruthy();
   });
 
-  it('covers all 11 playable fighters', () => {
-    expect(CHARACTER_LIST.length).toBe(11);
+  it('covers every playable fighter (12 with Meridian)', () => {
+    expect(CHARACTER_LIST.length).toBe(12);
   });
 
   for (const c of CHARACTER_LIST) {
