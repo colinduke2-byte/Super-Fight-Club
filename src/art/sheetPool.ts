@@ -13,8 +13,8 @@
 import { packedHeroSheet, sheetCost, type PackedSheet, type SheetSpec } from './sheetPixels';
 import { platformArtPixels, stageMassPixels, type ArtPixels } from './stageMass';
 import { ART_CACHE_SALT, cacheClear, cachePrune, hashText } from './sheetCache';
-// a static import: the worker source is embedded in the bundle (the single-file build has no separate chunks)
-import SheetWorker from './sheetWorker?worker&inline';
+// the worker's code: embedded on the dev server, the page's own art core script in a production build (see workerFactory.ts)
+import { createArtWorker } from './workerFactory';
 
 /** A unit of generated art: a fighter sheet, a solid stage structure or a pass-through platform. */
 export type ArtTask =
@@ -129,7 +129,7 @@ function spawn(): Slot | null {
         return orig.call(U, obj);
       };
     }
-    w = new SheetWorker();
+    w = createArtWorker();
   } catch {
     failed = true;
     return null;

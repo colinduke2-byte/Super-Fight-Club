@@ -263,8 +263,9 @@ npm run smoke       # browser smoke test (Playwright): node tests/e2e/smoke.mjs 
 npm run ci          # typecheck, tests, build and artifact
 ```
 
-The game is a single page: `scripts/make-artifact.mjs` inlines the one production script chunk and the page's metadata into
-`dist/super-fight-club.html`, which is what gets published.
+The game is a single page: `scripts/make-artifact.mjs` inlines the production build's two scripts (the art core, which the
+page and its art workers both run, and the game chunk) and the page's metadata into `dist/super-fight-club.html`, which is
+what gets published. CI holds the two scripts together to a 2,400 KB budget.
 
 **Dev URL parameters** (dev server or the built page):
 

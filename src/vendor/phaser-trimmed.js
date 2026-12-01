@@ -3,8 +3,12 @@
  * types use the stock package). It is Phaser's own src/phaser.js minus what the game never touches: physics (Arcade and
  * Matter), tilemaps, sound (all audio is our own Web Audio graph and the game runs with `audio.noAudio`), the DOM element,
  * video, particles, meshes / shaders / lights and the other unused game objects, and every loader file type except the
- * sprite sheet (and the image file it builds on). The engine core, renderers, scenes, input, cameras, textures, math, geometry,
- * tweens and timers are all still here, so the `Phaser.*` namespaces the game uses keep their full contents.
+ * sprite sheet (and the image file it builds on). The engine core, the WebGL renderer, scenes, input, cameras, textures,
+ * tweens and timers are all still here. The utility namespaces (Math, Geom, Display, Structs, FX) hold only the members the
+ * game reads through `Phaser.*` (Phaser's own modules require what they need directly, so they lose nothing), and Actions,
+ * Curves, Utils, DOM and Create, which the game never reads, are left out: about 80 KB. (Data stays whole: requiring it
+ * registers the scene's `data` plugin, which the game uses.) tests/phaserTrim.test.ts fails
+ * if the game starts using a `Phaser.*` member this file does not provide.
  *
  * Feature flags (`typeof WEBGL_RENDERER` ...) are set by the `phaserFlags` plugin in vite.config.ts, as Phaser's own
  * webpack build does.
@@ -76,37 +80,32 @@ Extend(false, Loader, require('phaser/src/loader/const'));
 Loader.Events = require('phaser/src/loader/events');
 
 var Phaser = {
-    Actions: require('phaser/src/actions'),
     Animations: require('phaser/src/animations'),
     BlendModes: require('phaser/src/renderer/BlendModes'),
     Cache: require('phaser/src/cache'),
     Cameras: require('phaser/src/cameras'),
     Core: require('phaser/src/core'),
     Class: require('phaser/src/utils/Class'),
-    Create: require('phaser/src/create'),
-    Curves: require('phaser/src/curves'),
+    Display: { Color: require('phaser/src/display/color') },
     Data: require('phaser/src/data'),
-    Display: require('phaser/src/display'),
-    DOM: require('phaser/src/dom'),
     Events: require('phaser/src/events'),
-    FX: require('phaser/src/fx'),
+    FX: { ColorMatrix: require('phaser/src/fx/ColorMatrix') },
     Game: require('phaser/src/core/Game'),
     GameObjects: GameObjects,
-    Geom: require('phaser/src/geom'),
+    Geom: { Point: require('phaser/src/geom/point/Point'), Rectangle: require('phaser/src/geom/rectangle/Rectangle'), Polygon: { Earcut: require('phaser/src/geom/polygon/Earcut') } },
     Input: require('phaser/src/input'),
     Loader: Loader,
-    Math: require('phaser/src/math'),
+    Math: { Vector2: require('phaser/src/math/Vector2'), Clamp: require('phaser/src/math/Clamp'), Linear: require('phaser/src/math/Linear'), TAU: require('phaser/src/math/const').TAU },
     Plugins: require('phaser/src/plugins'),
     Renderer: require('phaser/src/renderer'),
     Scale: require('phaser/src/scale'),
     ScaleModes: require('phaser/src/renderer/ScaleModes'),
     Scene: require('phaser/src/scene/Scene'),
     Scenes: require('phaser/src/scene'),
-    Structs: require('phaser/src/structs'),
+    Structs: { Size: require('phaser/src/structs/Size'), Map: require('phaser/src/structs/Map') },
     Textures: require('phaser/src/textures'),
     Time: require('phaser/src/time'),
-    Tweens: require('phaser/src/tweens'),
-    Utils: require('phaser/src/utils')
+    Tweens: require('phaser/src/tweens')
 };
 
 Phaser = Extend(false, Phaser, CONST);
