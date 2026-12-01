@@ -87,6 +87,8 @@ export const halcyon: CharacterData = {
     doubleJumpHeight: 38,
     doubleJumps: 2,
     jumpsquatFrames: 4,
+    airDodgeSpeed: 4.9,
+    rollFrames: 30,
   },
   body: { width: 16, height: 29, footHalfWidth: 5 },
   glide: { fall: 1.05, speed: 1.15, max: 80, attack: 'glideAttack' },

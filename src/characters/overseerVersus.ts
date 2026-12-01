@@ -55,6 +55,9 @@ export const overseerVersus: CharacterData = {
     doubleJumpHeight: 54,
     doubleJumps: 1,
     jumpsquatFrames: 5,
+    shieldSize: 1.15,
+    rollSpeed: 3.0,
+    rollFrames: 36,
   },
   // the boss's body (36 x 54) at a fighter's scale
   body: { width: 22, height: 34, footHalfWidth: 9 },

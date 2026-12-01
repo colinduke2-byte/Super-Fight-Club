@@ -98,6 +98,8 @@ export const vex: CharacterData = {
     doubleJumpHeight: 60,
     doubleJumps: 2,
     jumpsquatFrames: 3,
+    airDodgeSpeed: 4.9,
+    rollFrames: 30,
   },
   body: { width: 16, height: 26, footHalfWidth: 5 },
   wallJump: true,
