@@ -21,7 +21,7 @@ Measurement tools in `tests/tools/` are slow and skipped unless their environmen
 
 - `src/engine/` has no `Math.random`, no wall clock, no Phaser imports. Same inputs give the same world hash.
 - Shared code never branches on a fighter id. Per-fighter behaviour lives in `src/characters/`.
-- Every new gameplay mechanic gets a constant in `src/engine/constants.ts` that switches it off.
+- Every new gameplay mechanic gets an exported on/off constant next to its code (most live in `src/engine/fighter.ts`).
 - Presentation code (`src/ui/`, `src/scenes/`, `src/audio/`) never changes the simulation.
 
 ## Owner rules
