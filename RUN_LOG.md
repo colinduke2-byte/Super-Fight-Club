@@ -50,3 +50,5 @@
 2026-12-01 05:28 UTC M2 round 1 head 481300c: fixes 1,2,3,5,6 done; item 4 (launch clears lagFrames generally) held back (shifts fixed-seed aiLadder). Lead suite rerun in progress; no Fable re-review (fixes are the reviewer's own patch + tests) -> merge if green
 2026-12-01 05:28 UTC C1 CPU specialist started session_01ByytwYy9WPyGSn798YMGLU: lungesOff fix for lunging specials, robust aiLadder (test change -> mandatory review), verify vs M1/M2/M3, then footstool + jab reset in AI -> C1
 2026-12-01 05:30 UTC M2 suite on 481300c (based on main 340da3a): 1306 passed, 20 skipped, 0 failed -> PR #2 MERGED. batch 3 - jab reset + per-fighter defensive stats. Deferred: launch() general lagFrames clear (to C1)
+2026-12-01 05:35 UTC A1 PR #8 lead gate PASS; updated onto main (1ebb3fd), A1.test.ts unchanged since ae47169; suite 1323 passed, 20 skipped, 0 failed -> MERGED. batch 4 - match-state music intensity + final-stock stinger
+2026-12-01 05:33 UTC E2E PR #9 (0a2c1a0): green on pre-P1 main; SENT BACK attempt 1: merge main, real star/screen assertion, robust winner-pose check, music intensity check -> E2E
