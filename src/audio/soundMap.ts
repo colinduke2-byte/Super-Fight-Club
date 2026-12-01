@@ -26,6 +26,10 @@ export const SOUND_NAMES = [
   'radio', 'whistle', 'bunker', 'mechUp', 'shockwave', 'quake', 'sizzle', 'shard', 'stab',
   // an ultimate's cut-in banner
   'cutIn',
+  // top-blast-zone KO variants: a rising chime (star), a thud and a squeak (screen)
+  'koStar', 'koScreen',
+  // a fighter drops to their last stock: a short, tense two-note warning
+  'finalStock',
   // the announcer's own voice where the browser has no speech voice: formant-synth words
   'callReady', 'callGo', 'callGame', 'callTime', 'callKo',
 ] as const;
