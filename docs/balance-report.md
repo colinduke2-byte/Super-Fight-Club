@@ -12,49 +12,49 @@ Columns: **KO dir** is the blast zone of the KOs the fighter scored (bottom = a 
 
 3168 matches, mean length 134 s, 2 draws / time-outs.
 
-**All KOs** (excluding self-destructs): 14626, median KO percent **152%**, top / side / bottom **52% / 30% / 17%**, by ultimate 16%. Self-destructs: 1% of all falls.
+**All KOs** (excluding self-destructs): 14615, median KO percent **152%**, top / side / bottom **52% / 30% / 18%**, by ultimate 16%. Self-destructs: 1% of all falls.
 
 | fighter | win rate (50% = even) | KOs scored / match | median KO % (scored) | KO dir top / side / bottom (scored) | ult KO share | died at (median) | SD rate (of own falls) | ults used / match |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| brick | 54% | 2.34 | 113% | 54% / 34% / 12% | 33% | 215% | 1% | 1.28 |
-| vex | 51% | 2.33 | 149% | 49% / 33% / 18% | 21% | 149% | 2% | 1.52 |
-| nova | 51% | 2.32 | 169% | 60% / 30% / 9% | 4% | 147% | 6% | 1.80 |
-| gizmo | 47% | 2.27 | 164% | 45% / 35% / 20% | 1% | 126% | 3% | 1.74 |
-| agni | 49% | 2.30 | 151% | 45% / 40% / 16% | 5% | 150% | 0% | 1.68 |
-| halcyon | 48% | 2.27 | 160% | 44% / 35% / 22% | 25% | 139% | 0% | 1.62 |
-| riptide | 52% | 2.34 | 136% | 60% / 29% / 11% | 24% | 174% | 0% | 1.49 |
-| obelisk | 53% | 2.35 | 156% | 53% / 28% / 19% | 22% | 155% | 0% | 1.54 |
-| rime | 46% | 2.25 | 168% | 61% / 26% / 13% | 21% | 139% | 1% | 1.72 |
-| havoc | 51% | 2.34 | 158% | 64% / 21% / 16% | 0% | 149% | 1% | 1.80 |
-| meridian | 48% | 2.28 | 163% | 47% / 28% / 26% | 26% | 152% | 1% | 1.76 |
-| overseer-versus | 50% | 2.31 | 139% | 44% / 27% / 29% | 7% | 190% | 0% | 1.45 |
+| brick | 55% | 2.36 | 113% | 54% / 34% / 12% | 33% | 214% | 1% | 1.28 |
+| vex | 50% | 2.33 | 147% | 47% / 32% / 21% | 19% | 148% | 2% | 1.54 |
+| nova | 50% | 2.29 | 170% | 61% / 30% / 9% | 4% | 147% | 6% | 1.80 |
+| gizmo | 48% | 2.28 | 164% | 45% / 35% / 20% | 1% | 125% | 3% | 1.74 |
+| agni | 50% | 2.29 | 151% | 45% / 40% / 16% | 5% | 149% | 0% | 1.67 |
+| halcyon | 48% | 2.26 | 160% | 43% / 34% / 22% | 26% | 139% | 0% | 1.62 |
+| riptide | 53% | 2.35 | 135% | 61% / 28% / 10% | 23% | 174% | 0% | 1.48 |
+| obelisk | 52% | 2.35 | 156% | 53% / 29% / 19% | 22% | 154% | 0% | 1.54 |
+| rime | 45% | 2.26 | 168% | 61% / 27% / 12% | 21% | 139% | 0% | 1.72 |
+| havoc | 51% | 2.33 | 158% | 64% / 21% / 16% | 1% | 148% | 1% | 1.80 |
+| meridian | 47% | 2.26 | 164% | 47% / 28% / 26% | 26% | 152% | 1% | 1.77 |
+| overseer-versus | 50% | 2.32 | 138% | 44% / 27% / 29% | 7% | 190% | 0% | 1.44 |
 
 ### 4-player free-for-all
 
-60 matches, mean length 132 s, 0 draws / time-outs.
+60 matches, mean length 131 s, 0 draws / time-outs.
 
-**All KOs** (excluding self-destructs): 648, median KO percent **161%**, top / side / bottom **58% / 25% / 17%**, by ultimate 13%. Self-destructs: 2% of all falls.
+**All KOs** (excluding self-destructs): 647, median KO percent **159%**, top / side / bottom **59% / 25% / 16%**, by ultimate 13%. Self-destructs: 2% of all falls.
 
 | fighter | win rate (25% = even) | KOs scored / match | median KO % (scored) | KO dir top / side / bottom (scored) | ult KO share | died at (median) | SD rate (of own falls) | ults used / match |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
 | brick | 30% | 4.15 | 129% | 57% / 24% / 19% | 10% | 218% | 2% | 0.90 |
-| vex | 10% | 2.50 | 155% | 58% / 30% / 12% | 20% | 157% | 0% | 1.30 |
+| vex | 25% | 3.05 | 157% | 66% / 30% / 5% | 15% | 156% | 0% | 1.40 |
 | nova | 15% | 2.70 | 164% | 65% / 20% / 15% | 6% | 164% | 5% | 2.00 |
 | gizmo | 5% | 1.60 | 178% | 34% / 31% / 34% | 0% | 120% | 5% | 1.75 |
-| agni | 40% | 3.45 | 159% | 61% / 36% / 3% | 7% | 161% | 0% | 1.95 |
+| agni | 30% | 3.10 | 161% | 71% / 24% / 5% | 8% | 160% | 0% | 1.95 |
 | halcyon | 30% | 2.85 | 167% | 51% / 26% / 23% | 26% | 150% | 0% | 1.55 |
 | riptide | 30% | 2.10 | 162% | 55% / 29% / 17% | 17% | 172% | 0% | 1.25 |
-| obelisk | 25% | 2.90 | 163% | 69% / 12% / 19% | 14% | 155% | 0% | 1.35 |
+| obelisk | 20% | 2.75 | 155% | 65% / 20% / 15% | 27% | 156% | 4% | 1.45 |
 | rime | 10% | 2.00 | 171% | 43% / 43% / 15% | 20% | 153% | 0% | 1.50 |
 | havoc | 35% | 2.80 | 180% | 48% / 18% / 34% | 0% | 136% | 6% | 2.10 |
-| meridian | 25% | 2.10 | 164% | 67% / 21% / 12% | 31% | 165% | 0% | 1.50 |
+| meridian | 25% | 2.00 | 161% | 60% / 30% / 10% | 18% | 158% | 0% | 1.40 |
 | overseer-versus | 45% | 3.25 | 150% | 75% / 17% / 8% | 9% | 206% | 0% | 1.40 |
 
 <details><summary>1v1 pairings (wins - wins)</summary>
 
 | pairing | wins |
 |---|---|
-| brick vs vex | 26 - 22 |
+| brick vs vex | 32 - 16 |
 | brick vs nova | 27 - 21 |
 | brick vs gizmo | 14 - 34 |
 | brick vs agni | 25 - 23 |
@@ -65,17 +65,17 @@ Columns: **KO dir** is the blast zone of the KOs the fighter scored (bottom = a 
 | brick vs havoc | 26 - 22 |
 | brick vs meridian | 23 - 24 |
 | brick vs overseer-versus | 23 - 24 |
-| vex vs nova | 15 - 33 |
-| vex vs gizmo | 30 - 18 |
-| vex vs agni | 28 - 20 |
-| vex vs halcyon | 24 - 24 |
-| vex vs riptide | 22 - 26 |
-| vex vs obelisk | 19 - 29 |
+| vex vs nova | 19 - 29 |
+| vex vs gizmo | 27 - 21 |
+| vex vs agni | 26 - 22 |
+| vex vs halcyon | 26 - 22 |
+| vex vs riptide | 16 - 32 |
+| vex vs obelisk | 21 - 27 |
 | vex vs rime | 25 - 23 |
-| vex vs havoc | 39 - 9 |
-| vex vs meridian | 21 - 27 |
+| vex vs havoc | 37 - 11 |
+| vex vs meridian | 25 - 23 |
 | vex vs overseer-versus | 26 - 22 |
-| nova vs gizmo | 25 - 23 |
+| nova vs gizmo | 24 - 24 |
 | nova vs agni | 20 - 28 |
 | nova vs halcyon | 31 - 17 |
 | nova vs riptide | 16 - 32 |
@@ -88,14 +88,14 @@ Columns: **KO dir** is the blast zone of the KOs the fighter scored (bottom = a 
 | gizmo vs halcyon | 16 - 32 |
 | gizmo vs riptide | 18 - 30 |
 | gizmo vs obelisk | 23 - 25 |
-| gizmo vs rime | 20 - 28 |
+| gizmo vs rime | 21 - 27 |
 | gizmo vs havoc | 19 - 29 |
 | gizmo vs meridian | 26 - 22 |
 | gizmo vs overseer-versus | 26 - 22 |
 | agni vs halcyon | 26 - 22 |
 | agni vs riptide | 20 - 28 |
 | agni vs obelisk | 28 - 20 |
-| agni vs rime | 19 - 29 |
+| agni vs rime | 20 - 28 |
 | agni vs havoc | 25 - 23 |
 | agni vs meridian | 20 - 28 |
 | agni vs overseer-versus | 27 - 21 |
@@ -116,7 +116,7 @@ Columns: **KO dir** is the blast zone of the KOs the fighter scored (bottom = a 
 | obelisk vs overseer-versus | 23 - 25 |
 | rime vs havoc | 18 - 30 |
 | rime vs meridian | 23 - 25 |
-| rime vs overseer-versus | 23 - 25 |
+| rime vs overseer-versus | 24 - 24 |
 | havoc vs meridian | 30 - 18 |
 | havoc vs overseer-versus | 27 - 21 |
 | meridian vs overseer-versus | 28 - 20 |
