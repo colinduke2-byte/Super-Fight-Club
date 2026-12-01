@@ -7,11 +7,11 @@ import { World } from '../../src/engine/world';
 import { classicStage } from '../../src/stages/classic';
 
 // M1 "Movement" acceptance: teeter at open ledges, footstool jumps off a rival's head.
-// Fields that do not exist yet are read through a loose cast so the file type-checks on the base.
+// Teeter is presentation-only: Fighter.anim returns 'teeter' while the state stays 'idle' (no new FighterState).
+// Footstool emits a world event named 'footstool' on the tick it happens.
 
 const inp = (o: Partial<FighterInput> = {}): FighterInput => ({ ...makeInput(), ...o });
-const loose = (f: Fighter): Record<string, unknown> => f as unknown as Record<string, unknown>;
-const isTeeter = (f: Fighter): boolean => f.anim === 'teeter' || loose(f).teetering === true;
+const isTeeter = (f: Fighter): boolean => f.anim === 'teeter';
 /** The rival was footstooled: a brief non-damaging tumble ('hitstun' with frames left, or a dedicated 'footstooled' state). */
 const isStooled = (f: Fighter): boolean => (f.state === 'hitstun' && f.hitstun > 0) || (f.state as string) === 'footstooled';
 const JUMP = inp({ pressed: Button.Jump, held: Button.Jump });
@@ -80,11 +80,13 @@ describe('M1 teeter', () => {
     expect(idleTeeters(world, f)).toBe(true);
     expect(f.grounded).toBe(true);
     expect(isTeeter(f)).toBe(true); // keeps teetering while idle there
+    expect(f.state).toBe('idle'); // presentation only: no new state
   });
 
   it('an idle fighter at the left edge teeters too (regardless of facing)', () => {
     const { world, f } = standAt(classicStage, MAIN.x + 1);
     expect(idleTeeters(world, f)).toBe(true);
+    expect(f.state).toBe('idle');
   });
 
   it('no teeter in the middle of the platform', () => {
@@ -127,7 +129,7 @@ interface Trio {
 }
 
 /** a = jumper, b and c = rivals standing on the main platform at x -90 and 90. */
-function trio(): Trio {
+function trio(): Trio & { events: { step: number; type: string; id: number }[]; stepNo: { n: number } } {
   const world = new World(classicStage);
   const a = new Fighter(0, agni);
   const b = new Fighter(1, agni);
@@ -140,7 +142,11 @@ function trio(): Trio {
   c.spawn(90, -2, -1);
   stepAll(world, [inp(), inp(), inp()], 40);
   a.invuln = b.invuln = c.invuln = 0;
-  return { world, a, b, c };
+  // world events are exposed through World.listener; tag each with the test's own step counter
+  const events: { step: number; type: string; id: number }[] = [];
+  const stepNo = { n: 0 };
+  world.listener = (type, f) => events.push({ step: stepNo.n, type: type as string, id: f.id });
+  return { world, a, b, c, events, stepNo };
 }
 
 function putAirborne(f: Fighter, x: number, y: number, vy = 1): void {
@@ -159,17 +165,26 @@ function onHead(a: Fighter, r: Fighter): void {
 }
 
 /** a presses Jump (others idle); watches a few frames. Returns whether `rival` got footstooled and a's vy on that frame. */
-function pressJump(t: Trio, rival: Fighter, frames = 4): { stooled: boolean; jumperVy: number } {
+function pressJump(
+  t: ReturnType<typeof trio>,
+  rival: Fighter,
+  frames = 4,
+): { stooled: boolean; jumperVy: number; eventOnTick: boolean; anyEvent: boolean } {
   let stooled = false;
   let jumperVy = Number.NaN;
+  let eventOnTick = false;
+  const before = t.events.length;
   for (let i = 0; i < frames; i++) {
+    t.stepNo.n++;
     t.world.step([i === 0 ? JUMP : HOLD_JUMP, inp(), inp()]);
     if (!stooled && isStooled(rival)) {
       stooled = true;
       jumperVy = t.a.vy;
+      eventOnTick = t.events.some((e) => e.step === t.stepNo.n && e.type === 'footstool');
     }
   }
-  return { stooled, jumperVy };
+  const anyEvent = t.events.slice(before).some((e) => e.type === 'footstool');
+  return { stooled, jumperVy, eventOnTick, anyEvent };
 }
 
 describe('M1 footstool', () => {
@@ -189,6 +204,7 @@ describe('M1 footstool', () => {
     const jumps = t.a.jumpsLeft;
     const r = pressJump(t, t.b);
     expect(r.stooled).toBe(true);
+    expect(r.eventOnTick).toBe(true); // a 'footstool' world event on the tick it happened
     expect(r.jumperVy).toBeLessThan(0); // up is negative y
     expect(t.a.jumpsLeft).toBe(jumps);
     expect(t.b.damage).toBe(0);
@@ -233,7 +249,9 @@ describe('M1 footstool', () => {
     // still airborne: a second rival's head does not work
     onHead(t.a, t.c);
     expect(t.a.isAirborne).toBe(true);
-    expect(pressJump(t, t.c).stooled).toBe(false);
+    const second = pressJump(t, t.c);
+    expect(second.stooled).toBe(false);
+    expect(second.anyEvent).toBe(false);
     expect(t.c.damage).toBe(0);
     // land, then it works again
     putAirborne(t.a, 0, -20, 2);
@@ -249,6 +267,7 @@ describe('M1 footstool', () => {
     putAirborne(t.a, t.b.x + t.b.hw + t.a.hw + 6, t.b.y - t.b.hurtH + 3);
     const r = pressJump(t, t.b);
     expect(r.stooled).toBe(false);
+    expect(r.anyEvent).toBe(false);
     expect(t.b.state).not.toBe('footstooled');
   });
 
@@ -259,6 +278,7 @@ describe('M1 footstool', () => {
     putAirborne(t.a, -90, t.b.y + t.a.hurtH - 3, 0);
     const r = pressJump(t, t.b);
     expect(r.stooled).toBe(false);
+    expect(r.anyEvent).toBe(false);
   });
 
   it('a footstool scenario is deterministic (same world hash on two runs)', () => {
