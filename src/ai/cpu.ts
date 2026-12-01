@@ -9,7 +9,7 @@ import type { World } from '../engine/world';
 import { applyHeld, clearInput, type Controller } from '../game/controllers';
 import { killScore, launchOf, fly, survivalDi } from './knockout';
 import { chooseLedgeOption, dropSafe, hangRunningOut, trapLedge, type LedgeOption } from './ledge';
-import { attackDecel, moveTable, NORMAL_INPUTS, specialTable, travel, type AiMove } from './moveInfo';
+import { attackDecel, chargeHold, moveTable, NORMAL_INPUTS, slidePath, specialTable, travel, type AiMove } from './moveInfo';
 import { aiFor, skillForLevel, skillParams, type CharacterAi, type CpuLevel, type LevelParams } from './profiles';
 import { newEpisode, offstage, overStage, recoveryStep, type RecoveryEpisode, type RecoveryOut } from './recovery';
 import { canGetBack, drift, type Sim } from './recoveryPlan';
@@ -22,6 +22,11 @@ import { mulberry32 } from '../art/rng';
 const CLOSER_RANGE: [number, number] = [120, 320];
 /** Frames between two shots of the same projectile normal. */
 const SHOT_GAP = 120;
+/**
+ * Lunge-off guard for specials, cancels and the ultimate (see slidesOff): counts the speed carried into the move, the frames a
+ * charge is held and the footing (ice). false = the old from-a-standstill `travel` test (closers and cancels only).
+ */
+export const SLIDE_AWARE_LUNGES = true;
 const CAN_ACT = new Set(['idle', 'run', 'crouch', 'dash', 'air']);
 const SPECIAL_DIR: Record<string, [number, number]> = { neutralB: [0, 0], sideB: [1, 0], upB: [0, -1], downB: [0, 1] };
 
@@ -528,7 +533,7 @@ export class CpuController implements Controller {
       if (c.into === '@jump' && !(tgt.y < self.y - 20)) continue;
       if (Math.abs(tgt.x - self.x) > 140) continue;
       // never cancel into a lunge (Charge Shoulder, Shark Lunge, Agni's Spin Kick variants) that would carry us off the stage
-      if (self.grounded && this.lungesOff(self, travel(this.slotMove(self, self.resolveVariant(c.into)), attackDecel(self.data)), c.dir === 'side' ? (tgt.x >= self.x ? 1 : -1) : c.dir === 'back' ? -self.facing : self.facing)) continue;
+      if (self.grounded && this.slidesOff(self, this.slotMove(self, self.resolveVariant(c.into)), c.dir === 'side' ? (tgt.x >= self.x ? 1 : -1) : c.dir === 'back' ? -self.facing : self.facing)) continue;
       // value: the follow-up's damage, more for one whose launch kills (a sharp CPU computes it), a little noise for variety
       const mv = self.data.moves[self.resolveVariant(c.into)];
       let v = this.rnd() * 3;
@@ -732,6 +737,24 @@ export class CpuController implements Controller {
   /** True when a move's lunge (its motion steps) would carry us past the end of the platform toward `dir`. */
   private lungesOff(self: Fighter, dist: number, dir: number): boolean {
     return dist > 0 && dist > this.roomAhead(self, dir) - 8;
+  }
+
+  /**
+   * Grounded: true when move `m` started now facing `dir` would slide us off the platform, either way. Unlike a bare `travel`
+   * it counts what the fighter brings into the move: its speed (a run or sprint slides on through the wind-up and a held
+   * charge), `holdFrames` of the button held from the press (frames spent on the charge frame), and the footing (an ice
+   * patch or ice floor cuts friction to 15%, a sticky one raises it, a conveyor drifts). Off the ground: false.
+   */
+  private slidesOff(self: Fighter, m: MoveDef | undefined, dir: number, holdFrames = 0): boolean {
+    if (!SLIDE_AWARE_LUNGES) return this.lungesOff(self, travel(m, attackDecel(self.data)), dir);
+    const pl = self.groundPlat;
+    if (!self.grounded || !pl) return false;
+    const surf = pl.def.surface;
+    const footing = self.onIce || surf === 'ice' ? 0.15 : surf === 'sticky' ? 1.8 : 1;
+    const drift = surf === 'conveyor' ? (pl.def.conveyor ?? 0) * dir : 0;
+    const s = self.stats;
+    const [fwd, back] = slidePath(m, attackDecel(self.data) * footing, self.vx * dir, chargeHold(m, holdFrames), drift, { gravity: s.gravity, friction: s.airFriction, fall: s.fallSpeed });
+    return (fwd > 0 && fwd > this.roomAhead(self, dir) - 8) || (back > 0 && back > this.roomAhead(self, -dir) - 8);
   }
 
   /**
@@ -1708,7 +1731,9 @@ export class CpuController implements Controller {
       const open = tgt.state !== 'ko' && (q < 0.3 || tgt.invuln === 0);
       // timing: a sharp CPU waits for an opening (a whiff, a landing, a lying rival) or a kill percent
       const timed = q < 0.5 || tgtVulnerable || tgt.damage >= 70 || (!shielding && this.rnd() < 0.25);
-      if (open && timed && ((cin && dist < range && Math.abs(dy) < 40 && grounded) || (!cin && dist < range))) {
+      // (started on the ground with a run toward the edge, the whole ultimate slides on: not where it ends off the stage)
+      const slides = SLIDE_AWARE_LUNGES && grounded && this.slidesOff(self, self.data.moves.ultimate, dir);
+      if (open && timed && !slides && ((cin && dist < range && Math.abs(dy) < 40 && grounded) || (!cin && dist < range))) {
         this.facingFix(self, tgt);
         this.startPlan(world, 'ultimate', Button.Ultimate, 0, 0);
         this.runPlan(self, world);
@@ -1759,6 +1784,8 @@ export class CpuController implements Controller {
       // any ground move started while still sliding toward an edge (a landing, a run) carries that slide with it
       const sl = Math.sign(self.vx);
       if (grounded && Math.abs(self.vx) > 0.8 && this.lungesOff(self, Math.abs(self.vx) * 12 + (m.charge ? 30 : 0) + (sl === fwdDir ? m.travel : 0), sl)) return;
+      // a special plays out to its end (no edge cancel): the full slide, with its charge hold and the footing (see slidesOff)
+      if (SLIDE_AWARE_LUNGES && grounded && m.kind === 'special' && this.slidesOff(self, self.data.moves[m.id], fwdDir, ai.holds[m.slot ?? m.id] ?? 0)) return;
       if (!grounded && m.kind === 'special' && m.travel > 0 && this.airLungesOff(self, world, m.travel, fwdDir)) return;
       // the target cannot be hurt for the whole of this move's hit (respawn / roll / get-up invincibility)
       if (tgt.invuln >= m.startup + m.active) return;
@@ -1992,6 +2019,9 @@ export class CpuController implements Controller {
       const m = this.slotMove(self, slot);
       if (!m || ai.avoid.includes(slot)) return false;
       if (m.requires && (self.res[m.requires.key] ?? 0) < m.requires.min) return false;
+      // started on the ground, it must not carry us off the stage: a lunge, or the run / sprint we bring into it (more so with
+      // a held charge, or on ice); `fire` turns us toward the rival first, so the move faces `dir`
+      if (SLIDE_AWARE_LUNGES && self.grounded && this.slidesOff(self, m, dir, ai.holds[slot] ?? 0)) return false;
       return true;
     };
     const fire = (slot: string, label: string, aim: boolean): void => {
@@ -2039,7 +2069,8 @@ export class CpuController implements Controller {
       }
     }
     // bank a full charge while the rival is far away (Giant Punch style), to fire it at once later
-    if (ai.bank && p.smart && self.grounded && dist > 200 && (self.res[ai.bank.key] ?? 0) < ai.bank.frames && !this.cooldownBusy('bank', 120) && this.rnd() < 0.5) {
+    // (standing still enough: a run carried into the wind-up slides on for the whole hold, off the stage on ice)
+    if (ai.bank && p.smart && self.grounded && dist > 200 && (self.res[ai.bank.key] ?? 0) < ai.bank.frames && !(SLIDE_AWARE_LUNGES && this.slidesOff(self, undefined, dir)) && !this.cooldownBusy('bank', 120) && this.rnd() < 0.5) {
       const hold = ai.bank.frames + 12;
       this.startPlan(world, 'bank', Button.Special, 0, 0, { holdFrames: hold + 4, tail: Button.Shield, tailAt: hold });
       this.runPlan(self, world);
@@ -2077,7 +2108,7 @@ export class CpuController implements Controller {
         const lunge = travel(this.slotMove(self, slot), attackDecel(self.data));
         // a lunge starts the way we face: turned away from the rival it would carry us the wrong way (off the stage, too)
         if (lunge > 0 && self.grounded && self.facing !== dir) continue;
-        if (self.grounded ? this.lungesOff(self, lunge, dir) : this.airLungesOff(self, world, lunge, dir)) continue;
+        if (self.grounded ? this.slidesOff(self, this.slotMove(self, slot), dir, ai.holds[slot] ?? 0) : this.airLungesOff(self, world, lunge, dir)) continue;
         const [near, far] = ai.closerRange ?? CLOSER_RANGE;
         if (dist > near && dist < far && usable(slot) && this.rnd() < (p.smart ? 0.4 : 0.12) && !this.cooldownBusy(`c${slot}`, 90)) {
           fire(slot, slot, !!ai.aimed?.includes(slot));
@@ -2384,6 +2415,8 @@ export class CpuController implements Controller {
     // ranged specials on a recovering opponent
     if (Math.abs(tgt.y - self.y) < 140 && Math.abs(dx) < 300) {
       for (const slot of ai.ranged) {
+        // (we stand at the edge here: a shot started while still sliding out over it carries us off)
+        if (SLIDE_AWARE_LUNGES && this.slidesOff(self, this.slotMove(self, slot), dx >= 0 ? 1 : -1, ai.holds[slot] ?? 0)) continue;
         if (Math.abs(dx) > 60 && !this.cooldownBusy(`e${slot}`, 50)) {
           this.facingFix(self, tgt);
           this.startPlan(world, slot, Button.Special, SPECIAL_DIR[slot]?.[0] === 0 ? 0 : Math.sign(dx), 0);
