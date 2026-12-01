@@ -300,6 +300,8 @@ These are vitest files that are skipped unless their environment variable is set
 |---|---|---|
 | Stage audit | `STAGEAUDIT=1 STAGEAUDIT_N=48 STAGEAUDIT_SKILLS=3,7 [STAGEAUDIT_STAGES=a,b] npx vitest run tests/tools/stageAudit.test.ts` | per stage: match length, KO percents and directions, self-destructs, hazard KOs, P1 win rate, time-outs |
 | Match sim | `MATCHSIM=sd\|ladder\|win [MATCHSIM_SKILLS=1,5,9] npx vitest run tests/tools/matchSimReport.test.ts` | self-destruct rates, skill N vs N-1 ladder, per-fighter win rates |
+| Lunge sweep | `LUNGESWEEP=1 [LUNGESWEEP_LEVEL=9] [LUNGESWEEP_STAGES=a,b] npx vitest run tests/tools/lungeSweep.test.ts` | CPU self-destructs from specials or smashes that carry it off a ledge, per fighter and move |
+| Full skill ladder | `LADDERFULL=1 [LADDERFULL_STEPS=...] npx vitest run tests/tools/ladderFull.test.ts` | per-step proof that each CPU level beats the one below (one-sided Wilson bound, paired games); slow |
 | Balance report | `BALANCE=1 [BALANCE_WRITE=1] npx vitest run tests/balanceReport.test.ts` | CPU round robin; `BALANCE_WRITE=1` regenerates `docs/balance-report.md` |
 | Kill table | `KILLTABLE=1 KILLTABLE_OUT=docs/kill-percents.md npx vitest run tests/killpercent.test.ts` | regenerates `docs/kill-percents.md` |
 | Kill targets | `KILL_TARGETS=1 npx vitest run tests/killpercent.test.ts` | checks every fighter against the 110-140% design bands |
