@@ -9,6 +9,7 @@ import { recordMatch, recordMatchStats } from '../../game/records';
 import { buildResult } from '../../game/results';
 import { session, teamName } from '../../game/session';
 import { menuInput } from '../../input/menuInput';
+import { koStyle } from '../../ui/koStyle';
 import { COLORS } from '../../ui/menuKit';
 import type { MatchScene } from '../MatchScene';
 
@@ -104,7 +105,17 @@ export class MatchFlow {
       e.burst(f.koX, f.koY, 30, 160, 0xffffff, 0.6, 3);
       return;
     }
-    s.koBlast.add(((f.koX - v.x) / Math.max(1, v.width)) * sw, ((f.koY - f.h / 2 - v.y) / Math.max(1, v.height)) * sh, sw, sh, col);
+    const sx = ((f.koX - v.x) / Math.max(1, v.width)) * sw;
+    const sy = ((f.koY - f.h / 2 - v.y) / Math.max(1, v.height)) * sh;
+    // top-zone KOs: a star or a screen KO (presentation only; the seed is world tick and fighter id, never random)
+    const style = koStyle({ koX: f.koX, koY: f.koY, blast: s.world.blast, seed: s.world.tick * 4 + f.id });
+    const spr = s.views[f.id]?.sprite;
+    if (style !== 'blast' && spr) {
+      s.koStarScreen.add(style, sx, sw, sh, col, { key: spr.texture.key, frame: spr.frame.name, flipX: spr.flipX }, s.world.tick * 4 + f.id);
+      sfx.play(style === 'star' ? 'koStar' : 'koScreen', 1, 0);
+      return;
+    }
+    s.koBlast.add(sx, sy, sw, sh, col);
   }
 
   /** Time ran out on a tie: the tied fighters are back at 300%. */
