@@ -111,15 +111,14 @@ try {
     await page.waitForFunction(() => window.__game.scene.isActive('Match'), null, { timeout: 60_000 });
     const label = `${stage} (${chars.join(', ')})`;
     step(`match started: ${label}`);
-    // WARMUP: the 6 s window opens once the match is built and the loop has advanced 2 frames after that. In CI, Chromium renders
-    // WebGL in software (SwiftShader) and its GPU process spends about 4-5 s at the start of each match before it produces
-    // frames, while the page's own main thread is idle (no long tasks, no context loss: see the diagnostics below). This is
-    // not new: the same diagnostic smoke on main BEFORE PERF1 (0f4bf7c, runner pinned) shows the same blanks (reactor
-    // "3 0 0 0 0 27", apex "3 0 0 0 0 25" frames per second) and passed only because the burst after the blank still fell
-    // inside the window; later runs failed when the blank reached 5 s. Locally (and on real GPUs) there is no such blank.
-    // The check itself is unchanged: at least 10 frames in the 6 s that follow. The warm-up is reported so it stays visible.
-    // The blank comes right after the match builds its fighters (the long task at match start), so the warm-up is counted from
-    // there: the match is built (its fighter views exist) and the loop has then advanced 2 frames.
+    // WARMUP: the 6 s window opens once the match is built (its fighter views exist), its cameras have faded in, and the loop
+    // has advanced 2 frames after that. In CI, Chromium renders WebGL in software (SwiftShader) and its GPU process spends
+    // about 4-5 s on the first frames that draw a new match's fighters, while the page's own main thread is idle (no long
+    // tasks, no context loss: see the diagnostics below). This is not new: the same diagnostic smoke on main BEFORE PERF1
+    // (0f4bf7c, runner pinned) shows the same blanks (reactor "3 0 0 0 0 27", apex "3 0 0 0 0 25" frames per second) and
+    // passed only while the burst after the blank still fell inside the window; later runs failed when the blank reached
+    // 5 s. Locally (and on real GPUs) there is no such blank. The check itself is unchanged: at least 10 frames in the 6 s
+    // that follow. The warm-up is reported so it stays visible.
     const w0 = Date.now();
     await page.waitForFunction(
       () => {
@@ -129,9 +128,18 @@ try {
       null,
       { timeout: WARMUP_TIMEOUT_MS, polling: 100 },
     );
-    const fBuilt = await page.evaluate(() => window.__game.loop.frame);
-    await page.waitForFunction((f) => window.__game.loop.frame >= f + 2, fBuilt, { timeout: WARMUP_TIMEOUT_MS, polling: 100 });
-    step(`WARMUP ${Date.now() - w0} ms (match built, then its first 2 frames)`);
+    // ...and its cameras have faded in: the blank is the first frames that draw the fighters, right after the fade
+    await page.waitForFunction(
+      () => {
+        const m = window.__game.scene.getScene('Match');
+        return !m?.sys.isActive() || m.cameras.cameras.every((c) => !c.fadeEffect?.isRunning);
+      },
+      null,
+      { timeout: WARMUP_TIMEOUT_MS, polling: 100 },
+    );
+    const fShown = await page.evaluate(() => window.__game.loop.frame);
+    await page.waitForFunction((f) => window.__game.loop.frame >= f + 2, fShown, { timeout: WARMUP_TIMEOUT_MS, polling: 100 });
+    step(`WARMUP ${Date.now() - w0} ms (match built and faded in, then 2 frames)`);
     const f0 = await page.evaluate(() => window.__game.loop.frame);
     // the same wait, in one-second samples so a stall shows when it happened (diagnostics only)
     const perSecond = [];
