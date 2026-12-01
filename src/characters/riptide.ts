@@ -79,6 +79,9 @@ export const riptide: CharacterData = {
     doubleJumpHeight: 50,
     doubleJumps: 1,
     jumpsquatFrames: 4,
+    shieldSize: 1.08,
+    rollSpeed: 3.2,
+    rollFrames: 34,
   },
   body: { width: 19, height: 28, footHalfWidth: 6 },
   sprite: {

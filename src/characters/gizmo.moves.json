@@ -747,7 +747,8 @@
      ],
      "group": 1,
      "dir": "away",
-     "fx": "punch"
+     "fx": "punch",
+     "weight": 106
     },
     {
      "x": 0,
@@ -840,7 +841,8 @@
       12
      ],
      "group": 1,
-     "fx": "heavy"
+     "fx": "heavy",
+     "weight": 106
     },
     {
      "x": 28,
@@ -914,7 +916,8 @@
      "base": 38,
      "scaling": 0.784,
      "hitlag": 1.2,
-     "fx": "blast"
+     "fx": "blast",
+     "weight": 106
     }
    ],
    "pose": {
@@ -956,7 +959,8 @@
      "angle": 88,
      "base": 34,
      "scaling": 0.588,
-     "fx": "punch"
+     "fx": "punch",
+     "weight": 106
     }
    ],
    "pose": {
@@ -1059,7 +1063,8 @@
      "angle": 35,
      "base": 45,
      "scaling": 0.49,
-     "throw": true
+     "throw": true,
+     "weight": 106
     }
    ]
   },
@@ -1081,7 +1086,8 @@
      "angle": 130,
      "base": 55.4,
      "scaling": 0.755,
-     "throw": true
+     "throw": true,
+     "weight": 106
     }
    ]
   },
@@ -1103,7 +1109,8 @@
      "angle": 92,
      "base": 40,
      "scaling": 0.25,
-     "throw": true
+     "throw": true,
+     "weight": 106
     }
    ]
   },
@@ -1125,7 +1132,8 @@
      "angle": 70,
      "base": 36,
      "scaling": 0.392,
-     "throw": true
+     "throw": true,
+     "weight": 106
     }
    ]
   },
