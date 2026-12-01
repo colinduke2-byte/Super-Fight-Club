@@ -215,8 +215,12 @@ const scaleWindow = (w: readonly [number, number], frames: number, base: number)
 export const JAB_RESET = true;
 /** Max damage (the hit's own %, before the match damage ratio) of a hit that jab resets instead of launching. */
 export const JAB_RESET_MAX_DAMAGE = 7;
-/** Jab resets per knockdown; the next weak hit launches as usual. */
+/** Max base (or set) knockback of a hit that jab resets: jab finishers, shoves (burst) and bumps launch as usual. */
+export const JAB_RESET_MAX_BASE = 32;
+/** Jab resets before the fighter next gets to act (see JAB_KEEP); the next weak hit launches as usual. */
 export const JAB_RESET_MAX = 2;
+/** States that keep the jab reset count: the fighter has not been able to act since its last reset. Any other state clears it. */
+const JAB_KEEP: ReadonlySet<FighterState> = new Set<FighterState>(['downed', 'landing', 'hitstun', 'grabbed', 'frozen', 'stunned']);
 /** Non-actionable frames of the forced stand-up (the 'landing' state, no invulnerability), then idle. */
 export const JAB_RESET_FRAMES = 20;
 const SHIELDBREAK_FRAMES = 200;
@@ -481,7 +485,7 @@ export class Fighter implements Body {
   shieldStun = 0;
   /** In the 'landing' state because a jab reset forced the fighter up (cleared by setState); see JAB_RESET. */
   jabResetUp = false;
-  /** Jab resets taken in the current knockdown (counted from the hit on the 'downed' fighter). */
+  /** Jab resets taken since the fighter last could act (cleared by setState into any state outside JAB_KEEP). */
   jabResets = 0;
   /** In the 'landing' state because the shield is being lowered (see SHIELD_DROP_FRAMES), not because of a landing. */
   shieldDropping = false;
@@ -1053,16 +1057,17 @@ export class Fighter implements Body {
    * The damage was already dealt by receiveHit. Returns true when the hit was taken as a reset.
    */
   private jabReset(hit: HitParams, dealt: number, world: World): boolean {
-    if (!JAB_RESET || hit.damage > JAB_RESET_MAX_DAMAGE || !this.grounded) return false;
+    if (!JAB_RESET || hit.damage > JAB_RESET_MAX_DAMAGE || (hit.setKb ?? hit.base) > JAB_RESET_MAX_BASE || !this.grounded) return false;
     const forcedUp = this.state === 'landing' && this.jabResetUp;
     if (this.state !== 'downed' && !forcedUp) return false;
-    const n = forcedUp ? this.jabResets + 1 : 1; // lying 'downed' = a fresh knockdown
+    // the count survives a re-knockdown (launch, slow landing, 'downed' again) and only clears once the fighter could act
+    const n = this.jabResets + 1;
     if (n > JAB_RESET_MAX) return false;
     this.hitstun = 0;
     this.vx = 0;
     this.vy = 0;
-    this.lagFrames = JAB_RESET_FRAMES;
     this.setState('landing');
+    this.lagFrames = JAB_RESET_FRAMES; // after setState, which clears the lag of a stand-up being replaced
     this.jabResetUp = true;
     this.jabResets = n;
     this.hitlag = hit.hitlag ?? 0;
@@ -1081,6 +1086,10 @@ export class Fighter implements Body {
     this.grabbedBy = -1;
     this.state = 'hitstun';
     this.stateFrame = 0;
+    // a jab-reset stand-up cut short by a launch leaves no landing lag for the next landing (only that case: clearing the lag
+    // on every launch, e.g. an interrupted rebound, is a separate fix that moves existing simulations)
+    if (this.jabResetUp) this.lagFrames = 0;
+    this.jabResetUp = false;
     this.hitstun = Math.max(1, hitstun);
     this.hitstunTotal = this.hitstun;
     this.vx = vx;
@@ -2824,7 +2833,9 @@ export class Fighter implements Body {
     this.state = next;
     this.stateFrame = 0;
     this.shieldDropping = false;
+    if (this.jabResetUp) this.lagFrames = 0; // a stand-up cut short (grabbed, pushed off) leaves no lag for the next landing
     this.jabResetUp = false;
+    if (this.jabResets > 0 && !JAB_KEEP.has(next)) this.jabResets = 0; // able to act again: a fresh pair of jab resets
   }
 
   /** KO on the spot (stamina mode: out of hit points). */

@@ -3,7 +3,7 @@ import { punishWindow } from '../src/ai/cpu';
 import { brick } from '../src/characters/brick';
 import { makeInput } from '../src/engine/buttons';
 import { deliverHit, hitsShieldBubble } from '../src/engine/combat';
-import { Fighter, JAB_RESET_FRAMES, JAB_RESET_MAX, JAB_RESET_MAX_DAMAGE } from '../src/engine/fighter';
+import { Fighter, JAB_RESET_FRAMES, JAB_RESET_MAX, JAB_RESET_MAX_BASE, JAB_RESET_MAX_DAMAGE } from '../src/engine/fighter';
 import type { CharacterData, CharacterStats } from '../src/engine/types';
 import { World } from '../src/engine/world';
 import { sandboxStage } from '../src/stages/sandbox';
@@ -96,6 +96,7 @@ describe('jab reset details', () => {
     expect(JAB_RESET_MAX_DAMAGE).toBe(7);
     expect(JAB_RESET_MAX).toBe(2);
     expect(JAB_RESET_FRAMES).toBeGreaterThanOrEqual(10);
+    expect(JAB_RESET_MAX_BASE).toBe(32);
   });
 
   it('the forced stand-up has no invulnerability and lasts JAB_RESET_FRAMES after hitlag', () => {
@@ -139,4 +140,105 @@ describe('jab reset details', () => {
     expect(r.events).not.toContain('jabReset');
     expect(r.b.state).toBe('hitstun');
   });
+
+  const resets = (r: ReturnType<typeof pair>): number => r.events.filter((e) => e === 'jabReset').length;
+  const waitHitlag = (r: ReturnType<typeof pair>): void => {
+    for (let i = 0; i < 40 && r.b.hitlag > 0; i++) r.tick();
+  };
+  const downed = (r: ReturnType<typeof pair>): void => {
+    r.b.setState('downed');
+    r.tick();
+    r.events.length = 0;
+  };
+
+  it('a weak jab finisher (big base knockback) on a downed fighter launches, no reset', () => {
+    const r = pair();
+    downed(r);
+    const hb = brick.moves.jab3.hitboxes[0];
+    expect(hb.damage).toBeLessThanOrEqual(JAB_RESET_MAX_DAMAGE);
+    expect(hb.setKb ?? hb.base).toBeGreaterThan(JAB_RESET_MAX_BASE);
+    hit(r, 'jab3');
+    expect(resets(r)).toBe(0);
+    expect(r.b.state).toBe('hitstun');
+  });
+
+  it('a burst shoves a downed enemy (no reset)', () => {
+    const r = pair();
+    downed(r);
+    r.a.x = r.b.x - 30;
+    r.a.meter = 100;
+    (r.a as unknown as { burst: (w: World) => void }).burst(r.world);
+    expect(resets(r)).toBe(0);
+    expect(r.b.state).toBe('hitstun');
+    expect(r.b.vx).toBeGreaterThan(0);
+  });
+
+  it('a passive victim takes at most 2 resets per knockdown chain (re-downed before it could act: no fresh pair)', () => {
+    const r = pair();
+    downed(r);
+    hit(r, 'jab1');
+    waitHitlag(r);
+    hit(r, 'jab1');
+    waitHitlag(r);
+    expect(resets(r)).toBe(2);
+    hit(r, 'utilt'); // 3rd weak hit: launches
+    expect(r.b.state).toBe('hitstun');
+    waitHitlag(r);
+    // still in hitstun, it lies down again (what an untechable slow landing does: resolveImpacts -> setState('downed'))
+    r.b.setState('downed');
+    r.tick();
+    hit(r, 'jab1');
+    expect(resets(r)).toBe(2);
+    expect(r.b.state).toBe('hitstun');
+  });
+
+  it('once the fighter could act (its hitstun ran out in the air), the next knockdown gets a fresh pair', () => {
+    const r = pair();
+    downed(r);
+    hit(r, 'jab1');
+    waitHitlag(r);
+    hit(r, 'jab1');
+    waitHitlag(r);
+    hit(r, 'utilt');
+    let acted = false;
+    for (let i = 0; i < 200 && !acted; i++) {
+      r.tick();
+      acted = r.b.state === 'air' || r.b.state === 'idle';
+    }
+    expect(acted).toBe(true);
+    expect(r.b.jabResets).toBe(0);
+    for (let i = 0; i < 60; i++) r.tick();
+    downed(r);
+    hit(r, 'jab1');
+    expect(resets(r)).toBe(1);
+    expect(r.b.state).toBe('landing');
+  });
+
+  it('a stand-up cut short by a launch leaves no landing lag behind', () => {
+    const r = pair();
+    downed(r);
+    hit(r, 'jab1');
+    waitHitlag(r);
+    for (let i = 0; i < 6; i++) r.tick();
+    expect(r.b.state).toBe('landing');
+    hit(r, 'fsmash');
+    expect(r.b.state).toBe('hitstun');
+    expect(r.b.lagFrames).toBe(0);
+    // the next plain landing is the short default one, not the 20-frame stand-up
+    let sawAir = false;
+    let landing = -1;
+    for (let i = 0; i < 400 && landing < 0; i++) {
+      r.tick();
+      if (r.b.state === 'air') sawAir = true;
+      if (sawAir && r.b.state === 'landing') landing = 0;
+    }
+    expect(landing).toBe(0);
+    let n = 0;
+    while (r.b.state === 'landing' && n < 40) {
+      r.tick();
+      n++;
+    }
+    expect(n).toBeLessThan(JAB_RESET_FRAMES);
+  });
 });
+
