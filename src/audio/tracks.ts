@@ -420,6 +420,16 @@ function chordOf(t: Track, kind: SectionKind, pb: number): { root: number; minor
   return { root: t.roots[phraseBar], minor: t.minor[phraseBar], phraseBar };
 }
 
+/** The chord sounding at `step`: root (MIDI, with the section's key) and quality. Used by the match-intensity layer. */
+export function chordAtStep(track: Track, step: number): { root: number; minor: boolean } {
+  const form = songForm(track);
+  const n = form.length * SECTION_STEPS;
+  const s = ((step % n) + n) % n;
+  const sec = form[Math.floor(s / SECTION_STEPS)];
+  const ch = chordOf(track, sec.kind, Math.floor((s % SECTION_STEPS) / STEPS_PER_BAR));
+  return { root: ch.root + sec.key, minor: ch.minor };
+}
+
 /** Notes that start on `step` (0-based, wraps every songSteps). Allocation-light: returns a fresh small array. */
 export function stepEvents(track: Track, step: number): MusicEvent[] {
   const form = songForm(track);

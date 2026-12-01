@@ -22,6 +22,8 @@ export function standardAnimations(extra: string[] = []): Record<string, AnimDef
     hurtL: still(),
     hurtU: still(),
     hurtD: still(),
+    teeter: { frames: 4, fps: 8, loop: true },
+    footstooled: still(),
   };
   for (const n of ['jab', 'smashF', 'smashU', 'smashD', 'aerialN', 'aerialF', 'aerialB', 'aerialU', 'aerialD', 'shoulder', 'sweep', 'jabB', 'throwF', 'throwB', 'throwU', 'throwD']) anims[n] = still(6);
   anims.grab = still(2);

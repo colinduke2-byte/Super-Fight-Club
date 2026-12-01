@@ -2474,10 +2474,11 @@ export function punishWindow(t: Fighter): number {
       return Math.max(0, t.status.stun);
     case 'downed':
       return t.stateFrame < 6 ? 12 : 4;
+    // the target's own roll / spot dodge timing (per-fighter defensive stats; 22/32 and 20-4/24 by default)
     case 'roll':
-      return t.stateFrame > 22 ? 32 - t.stateFrame : 0;
+      return t.stateFrame > t.rollInvuln[1] ? t.rollFrames - t.stateFrame : 0;
     case 'spotdodge':
-      return t.stateFrame > 16 ? 24 - t.stateFrame : 0;
+      return t.stateFrame > t.spotdodgeInvuln[1] - 4 ? t.spotdodgeFrames - t.stateFrame : 0;
     default:
       return 0;
   }
