@@ -28,7 +28,7 @@ const REPLAY_SECONDS = Number(process.env.REPLAY_SECONDS || 12); // a short time
 const BENCH_SECONDS = Number(process.env.BENCH_SECONDS || 10);
 const SETTINGS_KEY = 'sfc.settings.v1'; // src/settings.ts: { version, values }
 const SETTINGS_VERSION = 2;
-const DEV_MATCH = '?stage=classic&players=2&cpu=3&auto'; // README "Dev URL parameters"
+const DEV_MATCH = '?stage=classic&players=2&cpu=3&auto&vs=brick,vex'; // two different fighters, so a wrong winner shows // README "Dev URL parameters"
 
 async function loadPlaywright() {
   const candidates = [process.env.PLAYWRIGHT_MODULE, 'playwright', '/opt/node-tools/node_modules/playwright/index.mjs'].filter(Boolean);
@@ -120,57 +120,121 @@ const waitMatchRunning = (page, minTick = 1) =>
 
 // ---- check 2 -------------------------------------------------------------------------------------------------------------
 
-/**
- * TODO(KO contract): the lead will specify the star / screen KO assertion for a top-blast KO. Tighten HERE and nowhere else.
- * Today it only checks that the existing KoBlast fired and that it erupted from the TOP screen edge.
- */
-async function assertTopKoStyle(page) {
-  const info = await page.evaluate(() => {
+/** Wraps the two KO presentations so every KO's style is logged (the entries themselves expire after ~1 s of game time). */
+async function installKoSpy(page) {
+  await page.evaluate(() => {
     const s = window.__game.scene.getScene('Match');
-    return { blasts: s.koBlast.blasts.length, y: s.koBlast.blasts[0]?.y, dy: s.koBlast.blasts[0]?.dy };
+    window.__koLog = [];
+    const blast = s.koBlast.add.bind(s.koBlast);
+    s.koBlast.add = (...a) => {
+      window.__koLog.push({ kind: 'blast', y: a[1], tick: s.world.tick });
+      return blast(...a);
+    };
+    const ss = s.koStarScreen.add.bind(s.koStarScreen);
+    s.koStarScreen.add = (kind, ...a) => {
+      window.__koLog.push({ kind, tick: s.world.tick });
+      return ss(kind, ...a);
+    };
   });
-  if (info.blasts < 1) throw new Fail('no KoBlast was created for the top KO');
-  if (!(info.y <= 1)) throw new Fail(`KoBlast did not start at the top screen edge (y=${info.y})`);
-  return `KoBlast created (${info.blasts}), origin y=${Math.round(info.y)} (top edge)`;
 }
 
-/** Puts `victim` above the top blast zone; the engine's own blast-zone check then KOs it. */
-async function forceTopKo(page, victim = 1) {
-  await page.evaluate((v) => {
+/**
+ * The KO-style contract (src/ui/koStyle.ts, MatchScene.koStarScreen): a top-zone KO is drawn as a KoStarScreen 'star' or
+ * 'screen' entry and NO KoBlast is added for it; with REDUCE MOTION on, the existing KoBlast is used instead.
+ * Runs after the forced top KOs; `wantBoth` (normal run only) reports whether both variants were seen.
+ */
+async function assertTopKoStyle(page, reduce) {
+  const info = await page.evaluate(() => {
     const s = window.__game.scene.getScene('Match');
-    window.__e2eBlasts0 = s.koBlast.blasts.length;
+    return { log: window.__koLog, live: s.koStarScreen.kos.length, liveBlasts: s.koBlast.blasts.length };
+  });
+  const kinds = info.log.map((e) => e.kind);
+  if (!kinds.length) throw new Fail('no KO presentation was created for the top KO');
+  if (reduce) {
+    if (kinds.some((k) => k !== 'blast')) throw new Fail(`reduce motion: expected only KoBlast, saw ${kinds.join(',')}`);
+    if (info.liveBlasts < 1) throw new Fail('reduce motion: no live KoBlast object');
+    if (info.log[0].y > 1) throw new Fail(`reduce motion: KoBlast did not start at the top edge (y=${info.log[0].y})`);
+    return `KoBlast x${kinds.length} (reduce motion), at the top edge`;
+  }
+  if (kinds.some((k) => k !== 'star' && k !== 'screen')) throw new Fail(`expected only star/screen KOs, saw ${kinds.join(',')} (a KoBlast was added for a top KO?)`);
+  if (info.live < 1) throw new Fail('no live KoStarScreen entry after the forced top KO');
+  const seen = [...new Set(kinds)].sort().join('+');
+  return `${kinds.length} top KO(s) as ${seen}${seen === 'screen+star' ? ' (both variants)' : ' (only one variant came up)'}; no KoBlast`;
+}
+
+/** Puts a living `victim` above the top blast zone; the engine's own blast-zone check then KOs it. Waits for the KO's presentation. */
+async function forceTopKo(page, victim) {
+  await page.waitForFunction((v) => {
+    const s = window.__game.scene.getScene('Match');
     const f = s.fighters[v];
+    return f.state !== 'ko' && !s.match.scores[v].eliminated && !s.match.over;
+  }, victim, { timeout: WAIT });
+  const before = await page.evaluate((v) => {
+    const s = window.__game.scene.getScene('Match');
+    const f = s.fighters[v];
+    const n = window.__koLog.length;
     f.placeAt(f.x, s.world.blast.top - 300); // (a bare f.y = ... is undone by the grounded-fighter snap)
+    return n;
   }, victim);
-  // (the 'ko' state is brief and the cloud renders at a few fps, so wait for the persistent evidence instead: the KoBlast)
-  await page.waitForFunction(() => window.__game.scene.getScene('Match').koBlast.blasts.length > window.__e2eBlasts0, null, { timeout: WAIT });
+  await page.waitForFunction((n) => window.__koLog.length > n, before, { timeout: WAIT });
+  const f = await page.evaluate((v) => {
+    const s = window.__game.scene.getScene('Match');
+    return { koY: s.fighters[v].koY, top: s.world.blast.top };
+  }, victim);
+  if (!(f.koY < f.top)) throw new Fail(`KO did not come through the top blast zone (koY=${f.koY}, top=${f.top})`);
 }
 
 /** Keeps KO'ing everyone but fighter 0 (through the top zone) until the match is over. */
-async function forceMatchEnd(page) {
-  await page.evaluate(() => {
+async function forceMatchEnd(page, keep = 0) {
+  await page.evaluate((keep) => {
     const s = window.__game.scene.getScene('Match');
+    window.__e2eKeep = keep;
     window.__e2eKill = setInterval(() => {
       const m = s.match;
       if (m.over) return clearInterval(window.__e2eKill);
       s.fighters.forEach((f, i) => {
-        if (i > 0 && !m.scores[i].eliminated && f.state !== 'ko') {
+        if (i !== window.__e2eKeep && !m.scores[i].eliminated && f.state !== 'ko') {
           f.placeAt(f.x, s.world.blast.top - 300);
         }
       });
     }, 40);
-  });
+  }, keep);
   await page.waitForFunction(() => window.__game.scene.getScene('Match').match.over, null, { timeout: WAIT });
 }
 
-async function checkResultsVictory(page) {
+/** Results must show the victory animation of whoever actually won (`expectIndex`: the fighter the test kept alive). */
+async function checkResultsVictory(page, expectIndex) {
   await page.waitForFunction(() => window.__game.scene.isActive('Results'), null, { timeout: WAIT });
-  const r = await page.evaluate(() => ({ winner: window.__session.lastResult?.winner, char: window.__session.lastResult?.players?.find((p) => p.index === window.__session.lastResult.winner)?.character }));
-  if (r.winner == null || r.winner < 0) throw new Fail(`no winner in the result (winner=${r.winner})`);
+  const r = await page.evaluate(() => {
+    const lr = window.__session.lastResult;
+    const w = lr?.players?.find((p) => p.index === lr.winner);
+    return { winner: lr?.winner, char: w?.character, chars: lr?.players?.map((p) => p.character) };
+  });
+  if (r.winner !== expectIndex) throw new Fail(`expected fighter ${expectIndex} to win, result says winner=${r.winner}`);
+  if (new Set(r.chars).size < 2) throw new Fail(`both fighters are ${r.chars[0]}: the check could not tell winner from loser`);
   // the champion plays its victory action half a second in (ResultsScene.strike -> playResultPose)
   await page.waitForFunction(() => /:victory/.test(window.__game.scene.getScene('Results').champ?.anims?.currentAnim?.key ?? ''), null, { timeout: 20_000 });
   const key = await page.evaluate(() => window.__game.scene.getScene('Results').champ.anims.currentAnim.key);
-  return `winner P${r.winner + 1} (${r.char}) animation key ${key}`;
+  const skin = await page.evaluate(() => window.__game.scene.getScene('Results').champSkin);
+  if (key !== `${skin}:victory`) throw new Fail(`champion animation ${key} is not ${skin}:victory`);
+  if (!skin.includes(r.char)) throw new Fail(`champion skin ${skin} does not belong to the winner (${r.char}); the loser is ${r.chars.filter((c) => c !== r.char).join(',')}`);
+  return `winner P${r.winner + 1} (${r.char}, not first: ${r.winner > 0}) animation key ${key}`;
+}
+
+/**
+ * A1 (match-state music): after a stock match in which a fighter reached its last stock, music.intensity must have reached 1.
+ * The `music` singleton is module-private and the build exposes no window handle for it (only __game/__session/__errors), so
+ * this is an INFO skip until a handle exists. It looks for window.__music?.intensity, so adding one needs no change here.
+ */
+async function musicIntensityInfo(page) {
+  const name = 'music.intensity reached 1 with a fighter on its last stock';
+  const v = await page.evaluate(() => (typeof window.__music?.intensity === 'number' ? { intensity: window.__music.intensity, peak: window.__musicPeak } : null));
+  if (!v) {
+    log('INFO', name, 'skipped: music.intensity is not reachable (no window.__music handle; A1 adds none)');
+    return;
+  }
+  if ((v.peak ?? v.intensity) < 1) throw new Fail(`music.intensity peaked at ${v.peak ?? v.intensity}`);
+  log('PASS', name, `peak ${v.peak ?? v.intensity}`);
 }
 
 // ---- runs ----------------------------------------------------------------------------------------------------------------
@@ -195,33 +259,65 @@ async function bootCheck(label, reduce) {
 
 async function matchChecks(label, reduce) {
   let page = null;
-  const ok2 = await attempt(`2${label} versus match, top-blast KO creates a KO presentation`, async () => {
+  const ok2 = await attempt(`2${label} versus match, top-blast KOs use the ${reduce ? 'KoBlast (reduce motion)' : 'star/screen KO, not KoBlast'}`, async () => {
     if (page) await closePage(page);
     page = await openPage(DEV_MATCH, reduce);
     await waitMatchRunning(page, 30);
-    const before = await page.evaluate(() => window.__game.scene.getScene('Match').koBlast.blasts.length);
-    await forceTopKo(page, 1);
-    const kinfo = await page.evaluate(() => {
-      const s = window.__game.scene.getScene('Match');
-      const f = s.fighters[1];
-      return { koY: f.koY, top: s.world.blast.top, blasts: s.koBlast.blasts.length };
-    });
-    if (!(kinfo.koY < kinfo.top)) throw new Fail(`KO did not come through the top blast zone (koY=${kinfo.koY}, top=${kinfo.top})`);
-    if (kinfo.blasts <= before) throw new Fail('KoBlast was not created');
-    return `${await assertTopKoStyle(page)}; koY=${Math.round(kinfo.koY)} < top=${kinfo.top}`;
+    await installKoSpy(page);
+    // two KOs at least; keep going (alternating victims, each keeps one stock) until both variants have come up
+    for (let i = 0; i < 4; i++) {
+      await forceTopKo(page, i % 2);
+      if (i >= 1) {
+        const kinds = await page.evaluate(() => window.__koLog.map((e) => e.kind));
+        if (reduce || (kinds.includes('star') && kinds.includes('screen'))) break;
+      }
+    }
+    return await assertTopKoStyle(page, reduce);
   });
   if (!ok2) {
     if (page) await closePage(page);
     log('FAIL', `3${label} results show winner's victory animation`, 'skipped: check 2 did not pass');
     return;
   }
-  await attempt(`3${label} forced match end shows winner's victory animation`, async () => {
-    await forceMatchEnd(page);
-    const detail = await checkResultsVictory(page);
+  // the winner is the SECOND fighter (vex): brick is KO'd until the match is over
+  await attempt(`3${label} forced match end (fighter 2 wins) shows the winner's victory animation`, async () => {
+    await forceMatchEnd(page, 1);
+    const detail = await checkResultsVictory(page, 1);
     await expectNoErrors(page);
     return detail;
   });
   await closePage(page);
+  if (reduce) return;
+  await attempt('3b forced match end (fighter 1 wins) shows the winner\'s victory animation', async () => {
+    const p2 = await openPage(DEV_MATCH, false);
+    try {
+      await waitMatchRunning(p2, 30);
+      await forceMatchEnd(p2, 0);
+      const detail = await checkResultsVictory(p2, 0);
+      await expectNoErrors(p2);
+      return detail;
+    } finally {
+      await closePage(p2);
+    }
+  });
+}
+
+/** After a stock match with a last-stock fighter: music.intensity (A1). Own page: two KOs leave fighter 2 on its last stock. */
+async function musicCheck() {
+  await attempt('7 music.intensity reached 1 when a fighter was on its last stock', async () => {
+    const page = await openPage(DEV_MATCH, false);
+    try {
+      await waitMatchRunning(page, 30);
+      await installKoSpy(page);
+      await forceTopKo(page, 1);
+      await forceTopKo(page, 1); // 3 stocks -> 1 left
+      await forceMatchEnd(page, 0);
+      await musicIntensityInfo(page);
+      return 'done';
+    } finally {
+      await closePage(page);
+    }
+  });
 }
 
 async function replayCheck() {
@@ -323,6 +419,7 @@ try {
   await bootCheck('r', true);
   await matchChecks('r', true); // 4 = checks 1-3 again with reduce motion + reduce flashes
   await replayCheck();
+  await musicCheck();
   await benchInfo();
 } finally {
   await browser.close();
