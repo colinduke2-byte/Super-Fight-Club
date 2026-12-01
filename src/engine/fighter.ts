@@ -201,6 +201,28 @@ const SPOTDODGE_INVULN: [number, number] = [2, 20];
 const ROLL_FRAMES = 32;
 const ROLL_INVULN: [number, number] = [3, 22];
 const ROLL_SPEED = 3.4;
+/** Roll travel window (frames of the roll at ROLL_SPEED; it then brakes). Scales with a fighter's rollFrames like the invuln. */
+const ROLL_MOVE: [number, number] = [4, 24];
+/**
+ * Per-fighter defensive stats (CharacterStats rollFrames / rollSpeed / spotdodgeFrames / airDodgeSpeed / shieldSize). Absent
+ * fields fall back to the constants above, so fighters without them behave and hash exactly as before. A changed roll or spot
+ * dodge duration scales its intangibility (and roll travel) window proportionally: frame f of the default window becomes
+ * round(f * frames / default), so the window keeps the same share of the dodge.
+ */
+const scaleWindow = (w: readonly [number, number], frames: number, base: number): [number, number] =>
+  frames === base ? [w[0], w[1]] : [Math.round((w[0] * frames) / base), Math.round((w[1] * frames) / base)];
+/** Jab reset: a weak hit on a fighter lying 'downed' forces it up (no launch). false = every hit on a downed fighter launches. */
+export const JAB_RESET = true;
+/** Max damage (the hit's own %, before the match damage ratio) of a hit that jab resets instead of launching. */
+export const JAB_RESET_MAX_DAMAGE = 7;
+/** Max base (or set) knockback of a hit that jab resets: jab finishers, shoves (burst) and bumps launch as usual. */
+export const JAB_RESET_MAX_BASE = 32;
+/** Jab resets before the fighter next gets to act (see JAB_KEEP); the next weak hit launches as usual. */
+export const JAB_RESET_MAX = 2;
+/** States that keep the jab reset count: the fighter has not been able to act since its last reset. Any other state clears it. */
+const JAB_KEEP: ReadonlySet<FighterState> = new Set<FighterState>(['downed', 'landing', 'hitstun', 'grabbed', 'frozen', 'stunned']);
+/** Non-actionable frames of the forced stand-up (the 'landing' state, no invulnerability), then idle. */
+export const JAB_RESET_FRAMES = 20;
 const SHIELDBREAK_FRAMES = 200;
 /** Shieldstun per point of damage from an aerial (grounded moves: 0.5 per point + 3). */
 const AERIAL_SHIELDSTUN_PER_DAMAGE = 0.33;
@@ -461,6 +483,10 @@ export class Fighter implements Body {
   // Defence
   shieldHP = SHIELD_MAX;
   shieldStun = 0;
+  /** In the 'landing' state because a jab reset forced the fighter up (cleared by setState); see JAB_RESET. */
+  jabResetUp = false;
+  /** Jab resets taken since the fighter last could act (cleared by setState into any state outside JAB_KEEP). */
+  jabResets = 0;
   /** In the 'landing' state because the shield is being lowered (see SHIELD_DROP_FRAMES), not because of a landing. */
   shieldDropping = false;
   private rollDir: 1 | -1 = 1;
@@ -780,8 +806,31 @@ export class Fighter implements Body {
     return 1 + RAGE_MAX * Math.max(0, Math.min(1, (this.damage - RAGE_START) / RAGE_RANGE));
   }
 
+  /** Shield bubble radius: shrinks with shield health; scaled by the fighter's shieldSize (default 1). Combat and the view read this. */
   get shieldRadius(): number {
-    return SHIELD_MIN_RADIUS + (SHIELD_MAX_RADIUS - SHIELD_MIN_RADIUS) * Math.max(0, this.shieldHP / SHIELD_MAX);
+    return (SHIELD_MIN_RADIUS + (SHIELD_MAX_RADIUS - SHIELD_MIN_RADIUS) * Math.max(0, this.shieldHP / SHIELD_MAX)) * (this.stats.shieldSize ?? 1);
+  }
+
+  // ---- per-fighter defensive stats (see scaleWindow); read by dodgeLogic, airDodgeLogic, the get-up roll and the CPU ----
+  get rollFrames(): number {
+    return this.stats.rollFrames ?? ROLL_FRAMES;
+  }
+  get rollSpeed(): number {
+    return this.stats.rollSpeed ?? ROLL_SPEED;
+  }
+  get spotdodgeFrames(): number {
+    return this.stats.spotdodgeFrames ?? SPOTDODGE_FRAMES;
+  }
+  get airDodgeSpeed(): number {
+    return this.stats.airDodgeSpeed ?? AIRDODGE_SPEED;
+  }
+  /** Roll intangibility window [first, last] frame. */
+  get rollInvuln(): [number, number] {
+    return scaleWindow(ROLL_INVULN, this.rollFrames, ROLL_FRAMES);
+  }
+  /** Spot dodge intangibility window [first, last] frame. */
+  get spotdodgeInvuln(): [number, number] {
+    return scaleWindow(SPOTDODGE_INVULN, this.spotdodgeFrames, SPOTDODGE_FRAMES);
   }
 
   /** Armor threshold active right now, or -1 if none. */
@@ -966,6 +1015,7 @@ export class Fighter implements Body {
       world.damageDealt[hit.attackerId] = (world.damageDealt[hit.attackerId] ?? 0) + dealt;
       world.bestCombo[hit.attackerId] = Math.max(world.bestCombo[hit.attackerId] ?? 0, this.comboHits);
     }
+    if (this.jabReset(hit, dealt, world)) return;
     const rawKb =
       hit.setKb !== undefined
         ? hit.setKb
@@ -1000,6 +1050,35 @@ export class Fighter implements Body {
     this.data.behavior?.onHitTaken?.(this, hit.attackerId !== undefined ? (world.fighters[hit.attackerId] ?? null) : null, dealt, world);
   }
 
+  /**
+   * Jab reset (JAB_RESET): a weak hit (<= JAB_RESET_MAX_DAMAGE) on a fighter lying 'downed' after a missed tech forces it to
+   * stand up instead of launching it: JAB_RESET_FRAMES of non-actionable 'landing' (no invulnerability), then idle. A weak hit
+   * during that stand-up is a further reset; after JAB_RESET_MAX resets in one knockdown the next weak hit launches as usual.
+   * The damage was already dealt by receiveHit. Returns true when the hit was taken as a reset.
+   */
+  private jabReset(hit: HitParams, dealt: number, world: World): boolean {
+    if (!JAB_RESET || hit.damage > JAB_RESET_MAX_DAMAGE || (hit.setKb ?? hit.base) > JAB_RESET_MAX_BASE || !this.grounded) return false;
+    const forcedUp = this.state === 'landing' && this.jabResetUp;
+    if (this.state !== 'downed' && !forcedUp) return false;
+    // the count survives a re-knockdown (launch, slow landing, 'downed' again) and only clears once the fighter could act
+    const n = this.jabResets + 1;
+    if (n > JAB_RESET_MAX) return false;
+    this.hitstun = 0;
+    this.vx = 0;
+    this.vy = 0;
+    this.setState('landing');
+    this.lagFrames = JAB_RESET_FRAMES; // after setState, which clears the lag of a stand-up being replaced
+    this.jabResetUp = true;
+    this.jabResets = n;
+    this.hitlag = hit.hitlag ?? 0;
+    this.gainMeterTaken(dealt, world);
+    this.gainResourcesTaken(dealt);
+    world.emit('hit', this, this.x, this.y - this.h / 2, 0, dealt);
+    world.emit('jabReset', this, this.x, this.y - this.h / 2, n, dealt);
+    this.data.behavior?.onHitTaken?.(this, hit.attackerId !== undefined ? (world.fighters[hit.attackerId] ?? null) : null, dealt, world);
+    return true;
+  }
+
   launch(vx: number, vy: number, hitstun: number): void {
     this.releaseLedge();
     this.endMoveState();
@@ -1007,6 +1086,10 @@ export class Fighter implements Body {
     this.grabbedBy = -1;
     this.state = 'hitstun';
     this.stateFrame = 0;
+    // a jab-reset stand-up cut short by a launch leaves no landing lag for the next landing (only that case: clearing the lag
+    // on every launch, e.g. an interrupted rebound, is a separate fix that moves existing simulations)
+    if (this.jabResetUp) this.lagFrames = 0;
+    this.jabResetUp = false;
     this.hitstun = Math.max(1, hitstun);
     this.hitstunTotal = this.hitstun;
     this.vx = vx;
@@ -1260,7 +1343,7 @@ export class Fighter implements Body {
       if (Math.abs(inp.stickX) > 0.6) {
         this.rollDir = inp.stickX > 0 ? 1 : -1;
         this.setState('roll');
-        this.invuln = Math.max(this.invuln, 22);
+        this.invuln = Math.max(this.invuln, this.rollInvuln[1]); // the get-up roll: intangible to the roll window's end (22 by default)
         world.emit('dodge', this, this.x, this.y, 0, 0);
         return;
       }
@@ -2135,8 +2218,9 @@ export class Fighter implements Body {
       else this.vy = Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
     } else {
       const k = t <= 16 ? 1 - t / 20 : 0;
-      this.vx = this.airDodgeDx * AIRDODGE_SPEED * k;
-      this.vy = t <= 16 ? this.airDodgeDy * AIRDODGE_SPEED * k : Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
+      const sp = this.airDodgeSpeed; // per fighter (default AIRDODGE_SPEED)
+      this.vx = this.airDodgeDx * sp * k;
+      this.vy = t <= 16 ? this.airDodgeDy * sp * k : Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
     }
     this.integrate(world);
     if (this.grounded) {
@@ -2159,11 +2243,15 @@ export class Fighter implements Body {
 
   private dodgeLogic(world: World): void {
     const spot = this.state === 'spotdodge';
-    const total = spot ? SPOTDODGE_FRAMES : ROLL_FRAMES;
-    const win = spot ? SPOTDODGE_INVULN : ROLL_INVULN;
+    // per-fighter durations; the intangibility and roll travel windows scale with them (scaleWindow)
+    const total = spot ? this.spotdodgeFrames : this.rollFrames;
+    const win = spot ? this.spotdodgeInvuln : this.rollInvuln;
     if (this.stateFrame >= win[0] && this.stateFrame <= win[1] - this.dodgeCut(win[1] - win[0])) this.invuln = Math.max(this.invuln, 1);
     if (spot) this.vx = 0;
-    else this.vx = this.stateFrame >= 4 && this.stateFrame <= 24 ? this.rollDir * ROLL_SPEED : this.vx * 0.6;
+    else {
+      const mv = scaleWindow(ROLL_MOVE, this.rollFrames, ROLL_FRAMES);
+      this.vx = this.stateFrame >= mv[0] && this.stateFrame <= mv[1] ? this.rollDir * this.rollSpeed : this.vx * 0.6;
+    }
     this.integrate(world);
     if (this.stateFrame >= total) this.setState('idle');
   }
@@ -2745,6 +2833,9 @@ export class Fighter implements Body {
     this.state = next;
     this.stateFrame = 0;
     this.shieldDropping = false;
+    if (this.jabResetUp) this.lagFrames = 0; // a stand-up cut short (grabbed, pushed off) leaves no lag for the next landing
+    this.jabResetUp = false;
+    if (this.jabResets > 0 && !JAB_KEEP.has(next)) this.jabResets = 0; // able to act again: a fresh pair of jab resets
   }
 
   /** KO on the spot (stamina mode: out of hit points). */
