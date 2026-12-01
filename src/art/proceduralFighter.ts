@@ -8,7 +8,7 @@ import { FLOW_FRAMES, flowOrder } from '../engine/movePoses';
 export { animFrameIndex, sheetDims };
 import { hasHeroArt } from './hero';
 import { packedHeroSheet, sheetSpec, type PackedSheet } from './sheetPixels';
-import { buildSheetPixels } from './sheetPool';
+import { buildSheetPixels, raiseSheetPriority, SheetPriority } from './sheetPool';
 import { addCanvasTexture, context2d, context2dOrBlank, maxTextureSize } from './canvasTexture';
 
 /**
@@ -622,10 +622,11 @@ const buildingBase = new Map<string, Promise<void>>();
 
 /**
  * Make sure each fighter's own (palette 0) sheet exists, building any that are missing off the main thread (or loading
- * them from the persistent cache). Boot builds the roster; fighters it defers (the arcade boss) are started in the
- * background after the title screen appears, and anything that needs them awaits this first.
+ * them from the persistent cache). Boot starts the roster in the background (the title does not wait for it) and the boss
+ * after it; anything that needs a sheet awaits this first. `prio` (SheetPriority) orders the workers' queue: the default,
+ * `now`, is for someone waiting, and also moves a sheet already queued at a lower priority up.
  */
-export function ensureFightersReady(scene: Phaser.Scene, datas: readonly CharacterData[]): Promise<void> {
+export function ensureFightersReady(scene: Phaser.Scene, datas: readonly CharacterData[], prio: number = SheetPriority.now): Promise<void> {
   const tm = scene.textures; // game-wide: outlives the scene that asked
   const anims = scene.anims;
   const target = { textures: tm, anims } as Phaser.Scene;
@@ -633,13 +634,15 @@ export function ensureFightersReady(scene: Phaser.Scene, datas: readonly Charact
     datas.map((data) => {
       if (tm.exists(fighterTextureKey(data.id))) return undefined;
       let p = buildingBase.get(data.id);
+      // already on its way: needed sooner now? (a screen waiting for a sheet the boot build has queued in the background)
+      if (p && hasHeroArt(data.sprite.placeholder)) raiseSheetPriority(sheetSpec(data), prio);
       if (!p) {
         p = (async () => {
           try {
             if (data.sprite.sheetUrl) return; // loaded by the boot preloader
             if (!hasHeroArt(data.sprite.placeholder)) buildPlaceholderSheet(target, data);
             else {
-              const px = await buildSheetPixels(sheetSpec(data));
+              const px = await buildSheetPixels(sheetSpec(data), prio);
               if (!tm.exists(fighterTextureKey(data.id))) registerPixels(target, data, px);
             }
           } catch (err) {
