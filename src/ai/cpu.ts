@@ -40,6 +40,8 @@ export const CPU_FOOTSTOOL = true;
 const STOOL_ABOVE = 2;
 const STOOL_DEPTH = 0.3;
 const STOOL_OVERLAP = 2;
+/** The states the engine footstools a body in (fighter.ts FOOTSTOOL_TARGET): for spotting a teammate it would pick instead. */
+const STOOL_STATES: ReadonlySet<string> = new Set(['idle', 'run', 'dash', 'crouch', 'jumpsquat', 'landing', 'air', 'attack']);
 const CAN_ACT = new Set(['idle', 'run', 'crouch', 'dash', 'air']);
 const SPECIAL_DIR: Record<string, [number, number]> = { neutralB: [0, 0], sideB: [1, 0], upB: [0, -1], downB: [0, 1] };
 
@@ -154,7 +156,8 @@ export class CpuController implements Controller {
   /** Platform we are jumping across a gap to, and until when that attempt counts (then recovery takes over). */
   private cross: Platform | null = null;
   /** Footstool skill roll: the rival it was rolled for, when, and the outcome (one roll per approach). */
-  private stoolRoll = { id: -1, at: -1e9, ok: false };
+  private readonly stoolRollAt: number[] = [];
+  private readonly stoolRollOk: boolean[] = [];
   private crossUntil = 0;
   /** The last platform hopped toward (a gap jump) and when: a recovery that starts soon after aims for it (RecoveryEpisode.prefer). */
   private hopPlat: Platform | null = null;
@@ -252,7 +255,8 @@ export class CpuController implements Controller {
       else this.batHold = 0;
     }
     // the feet on a recovering rival's head: bounce off it (a fresh press of Jump; see CPU_FOOTSTOOL)
-    if (self.state !== 'ko' && (this.prevHeld & Button.Jump) === 0 && this.wantStool(self, world)) this.held |= Button.Jump;
+    // (and nothing else this tick: the engine starts an attack or special before it tries the footstool)
+    if (self.state !== 'ko' && (this.prevHeld & Button.Jump) === 0 && this.wantStool(self, world)) this.held = (this.held | Button.Jump) & ~(Button.Attack | Button.Special | Button.Smash);
     if (self.state !== 'ko') this.guardBlast(self, world);
     // never flick backwards in the first frames of a special: that would B-reverse it away from the target
     if (self.state === 'attack' && self.move?.kind === 'special' && self.moveFrame <= 4 && this.sx * self.facing < 0) this.sx = 0;
@@ -559,7 +563,7 @@ export class CpuController implements Controller {
         let kb: NonNullable<AiMove['kb']> | null = null;
         for (const h of mv.hitboxes) {
           dmg = Math.max(dmg, h.damage);
-          if (!kb || h.base + h.scaling * 100 > kb.base + kb.scaling * 100) kb = { base: h.base, scaling: h.scaling, angle: h.angle, weight: h.weight, damage: h.damage };
+          if (!kb || h.base + h.scaling * 100 > kb.base + kb.scaling * 100) kb = { base: h.base, scaling: h.scaling, angle: h.angle, weight: h.weight, damage: h.damage, setKb: h.setKb };
         }
         v += dmg;
         if (world && kb && tgt.damage > 40 && this.params.killConfirm > 0 && !jabResets(tgt, kb)) {
@@ -1801,8 +1805,11 @@ export class CpuController implements Controller {
       // any ground move started while still sliding toward an edge (a landing, a run) carries that slide with it
       const sl = Math.sign(self.vx);
       if (grounded && Math.abs(self.vx) > 0.8 && this.lungesOff(self, Math.abs(self.vx) * 12 + (m.charge ? 30 : 0) + (sl === fwdDir ? m.travel : 0), sl)) return;
-      // a special plays out to its end (no edge cancel): the full slide, with its charge hold and the footing (see slidesOff)
-      if (SLIDE_AWARE_LUNGES && grounded && m.kind === 'special' && this.slidesOff(self, self.data.moves[m.id], fwdDir, ai.holds[m.slot ?? m.id] ?? 0)) return;
+      // the full slide of the move started now, with its charge hold and the footing (see slidesOff): specials play out to
+      // their end, and so do normals where nothing ends them at the edge (a smash or dash attack started on the lip). A
+      // smash is held at most 10 + 40 x charge frames (execMove)
+      const hold = m.kind === 'special' ? (ai.holds[m.slot ?? m.id] ?? 0) : m.charge ? Math.round(10 + 40 * p.charge) : 0;
+      if (SLIDE_AWARE_LUNGES && grounded && this.slidesOff(self, self.data.moves[m.id], fwdDir, hold)) return;
       if (!grounded && m.kind === 'special' && m.travel > 0 && this.airLungesOff(self, world, m.travel, fwdDir)) return;
       // the target cannot be hurt for the whole of this move's hit (respawn / roll / get-up invincibility)
       if (tgt.invuln >= m.startup + m.active) return;
@@ -2366,24 +2373,45 @@ export class CpuController implements Controller {
     return !(m && (m.kind === 'ultimate' || m.counter));
   }
 
-  /** Our feet on top of `r`'s hurtbox, now and one frame on (the press is read during next tick's step). */
-  private feetOnHead(self: Fighter, r: Fighter): boolean {
-    for (const k of [0, 1]) {
-      const top = r.y + r.vy * k - r.hurtH;
-      const y = self.y + self.vy * k;
-      if (y < top - STOOL_ABOVE || y > top + r.hurtH * STOOL_DEPTH) return false;
-      if (Math.abs(self.x + self.vx * k - (r.x + r.vx * k)) >= self.fhw + r.hw * r.sizeMul - STOOL_OVERLAP) return false;
+  /** A teammate the engine could footstool (team attack on), which it would pick over a rival nearer than `dx`. */
+  private allyInTheWay(self: Fighter, world: World, dx: number): boolean {
+    for (const a of world.fighters) {
+      if (a === self || a.state === 'ko' || !world.allied(self.id, a.id) || world.shielded(self.id, a.id)) continue;
+      if (a.stoolGuard > 0 || a.invuln > 0 || a.aegisFrames > 0 || !STOOL_STATES.has(a.state)) continue;
+      if (Math.abs(self.x - a.x) <= dx && this.feetOn(self, a, 0)) return true;
     }
-    return true;
+    return false;
   }
 
-  /** A simulated way back to a ledge from the bounce off a head at (x, y) (a full jump up; the double jumps kept). */
+  /** Our feet on top of `r`'s hurtbox `k` frames on (at our and its current speeds). */
+  private feetOn(self: Fighter, r: Fighter, k: number): boolean {
+    const top = r.y + r.vy * k - r.hurtH;
+    const y = self.y + self.vy * k;
+    if (y < top - STOOL_ABOVE || y > top + r.hurtH * STOOL_DEPTH) return false;
+    return Math.abs(self.x + self.vx * k - (r.x + r.vx * k)) < self.fhw + r.hw * r.sizeMul - STOOL_OVERLAP;
+  }
+
+  /** Our feet on top of `r`'s hurtbox, now and one frame on (the press is read during next tick's step). */
+  private feetOnHead(self: Fighter, r: Fighter): boolean {
+    return this.feetOn(self, r, 0) && this.feetOn(self, r, 1);
+  }
+
+  /**
+   * A simulated way back to a ledge after the press, both ways it can go: the bounce off a head at (x, y) (a full jump up,
+   * the double jumps kept) and, should the engine refuse the bounce, the double jump the Jump press then becomes.
+   */
   private homeAfterStool(self: Fighter, world: World, x: number, y: number): boolean {
     const ledge = pickLedge(self, world, null);
     if (!ledge) return false;
-    const vy = -Math.sqrt(2 * self.stats.gravity * self.stats.jumpHeight);
-    const from = { x, y, vx: self.vx, vy, jumpsLeft: self.jumpsLeft, airDodgeUsed: self.airDodgeUsed, helpless: false, facing: (ledge.x >= x ? 1 : -1) as 1 | -1 };
-    return canGetBack(self, world, ledge, aiFor(self.data.id).recovery.aim, from, !!(self.data.glide || self.data.hover));
+    const s = self.stats;
+    const aim = aiFor(self.data.id).recovery.aim;
+    const float = !!(self.data.glide || self.data.hover);
+    const facing = (ledge.x >= x ? 1 : -1) as 1 | -1;
+    const bounce = { x, y, vx: self.vx, vy: -Math.sqrt(2 * s.gravity * s.jumpHeight), jumpsLeft: self.jumpsLeft, airDodgeUsed: self.airDodgeUsed, helpless: false, facing };
+    if (!canGetBack(self, world, ledge, aim, bounce, float)) return false;
+    const jumps = self.jumpsLeft;
+    const missed = { x, y, vx: self.vx, vy: jumps > 0 ? -Math.sqrt(2 * s.gravity * s.doubleJumpHeight) : self.vy, jumpsLeft: Math.max(0, jumps - 1), airDodgeUsed: self.airDodgeUsed, helpless: false, facing };
+    return canGetBack(self, world, ledge, aim, missed, float);
   }
 
   /** In the air with the feet on an off-stage rival's head, a skilled CPU with a way home afterwards bounces off it. */
@@ -2392,9 +2420,15 @@ export class CpuController implements Controller {
     if (self.state !== 'air' || self.helpless || self.footstoolUsed) return false;
     for (const r of world.fighters) {
       if (!this.stoolable(self, r, world) || !offstage(r, world) || !this.feetOnHead(self, r)) continue;
-      // one roll per approach: a sharp CPU nearly always takes it, a middling one now and then
-      if (this.stoolRoll.id !== r.id || world.tick - this.stoolRoll.at > 40) this.stoolRoll = { id: r.id, at: world.tick, ok: this.rnd() < 0.25 + 0.75 * this.params.edgeguardLeap };
-      if (!this.stoolRoll.ok) continue;
+      // the engine footstools the nearest body under the feet: not when that would be a teammate
+      if (this.allyInTheWay(self, world, Math.abs(self.x - r.x))) continue;
+      // one roll per rival per approach (40 ticks): a sharp CPU nearly always takes it, a middling one now and then
+      const i = r.id;
+      if (!(world.tick - (this.stoolRollAt[i] ?? -1e9) <= 40)) {
+        this.stoolRollAt[i] = world.tick;
+        this.stoolRollOk[i] = this.rnd() < 0.25 + 0.75 * this.params.edgeguardLeap;
+      }
+      if (!this.stoolRollOk[i]) continue;
       if (this.homeAfterStool(self, world, self.x, self.y)) return true;
     }
     return false;

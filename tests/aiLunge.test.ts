@@ -142,6 +142,35 @@ describe('CPU lunge prediction (slidePath)', () => {
     });
   }
 
+  // a teleport (Vex's Blink Strike, aimed straight at the rival as the CPU does: stick forward through the teleport frame)
+  it("matches the engine: Vex's Blink Strike aimed forward (the teleport's distance included)", () => {
+    const vx = CHARACTERS.vex;
+    const world = new World(floor(false));
+    const f = new Fighter(0, vx);
+    world.addFighter(f);
+    const pl = world.platforms[0];
+    f.spawn(pl.x + 30, pl.top - 1, 1);
+    const inp = makeInput();
+    for (let t = 0; t < 30; t++) world.step([inp]);
+    const x0 = f.x;
+    let id = '';
+    for (let t = 0; t < 200; t++) {
+      inp.held = t < 2 ? Button.Special : 0;
+      inp.pressed = t === 0 ? Button.Special : 0;
+      inp.stickX = t > 0 && t < 10 ? 1 : 0; // neutral on the press (neutral special), forward by the teleport frame
+      world.step([inp]);
+      if (f.move) id = f.move.id;
+      if (t > 10 && f.state !== 'attack' && f.grounded && Math.abs(f.vx) < 0.01) break;
+    }
+    expect(id).toBe('neutralB');
+    const real = f.x - x0;
+    expect(real).toBeGreaterThan(40); // it did blink forward
+    const s = vx.stats;
+    const [fwd] = slidePath(vx.moves.neutralB, attackDecel(vx), 0, 0, 0, { gravity: s.gravity, friction: s.airFriction, fall: s.fallSpeed });
+    expect(fwd, `real ${real.toFixed(1)}`).toBeGreaterThan(real - 4);
+    expect(fwd, `real ${real.toFixed(1)}`).toBeLessThan(real + 12);
+  });
+
   it('the standstill travel badly under-reads a sprint into a held shoulder on ice (the bug it replaces)', () => {
     const real = engineSlide('brick', 2.4, 26, true);
     expect(travel(shoulder, decel)).toBeLessThan(real / 2);
