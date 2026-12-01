@@ -21,3 +21,4 @@
 2026-12-01 05:04 UTC E2E started session_01Byytwc5JRyayh6yiWSis88; SPIKE started session_01ByytwZBpm1Kg64JobyEB6K -> lead
 2026-12-01 05:05 UTC P1 check 177bed9 verified failing 6/8 for intended reasons; P1 worker started session_01ByytwbvGxfSoAcBEeRCvmf -> P1
 2026-12-01 05:05 UTC M1 check 8b8c1ad failing 5/13 for intended reasons; M1 worker started session_01ByytwbXdRjnhrHBStHoNgX -> M1
+2026-12-01 05:06 UTC AUD-2 (play/cpu/bal) reported: 21 FIXED, 3 OPEN, 12 UNCLEAR of 37. Wave-2 candidates: H1 hazards (KO% vs 110 floor via STAGEAUDIT on reactor/storm; hazards respect shields), item spawn interval (P3). CPU items mostly fixed. -> lead
