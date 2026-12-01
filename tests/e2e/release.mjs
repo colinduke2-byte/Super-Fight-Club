@@ -28,7 +28,7 @@ const REPLAY_SECONDS = Number(process.env.REPLAY_SECONDS || 12); // a short time
 const BENCH_SECONDS = Number(process.env.BENCH_SECONDS || 10);
 const SETTINGS_KEY = 'sfc.settings.v1'; // src/settings.ts: { version, values }
 const SETTINGS_VERSION = 2;
-const DEV_MATCH = '?stage=classic&players=2&cpu=3&auto&vs=brick,vex'; // two different fighters, so a wrong winner shows // README "Dev URL parameters"
+const DEV_MATCH = '?stage=classic&players=2&cpu=3&auto&vs=vex'; // slot 1 is brick (default), slot 2 vex: two different fighters, so a wrong winner shows // README "Dev URL parameters"
 
 async function loadPlaywright() {
   const candidates = [process.env.PLAYWRIGHT_MODULE, 'playwright', '/opt/node-tools/node_modules/playwright/index.mjs'].filter(Boolean);
