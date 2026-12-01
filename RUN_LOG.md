@@ -35,3 +35,6 @@
 2026-12-01 05:12 UTC M1 worker blocked by its own permission check on common.ts / movePoses.ts; lead committed the 2 approved lines to v70/M1 as 75792da -> M1 continues
 2026-12-01 05:12 UTC AUD-4 (art/stage/audio/tech) reported: 23 FIXED, 4 OPEN (P3 tech/stage), 9 UNCLEAR (P1 art items not visually verified). ART-AUDIT started (Opus, renders every fighter's rows) -> lead
 2026-12-01 05:12 UTC M3 check f26d34a: 46/63 fail on base for intended reasons; guards are exact base traces of up-specials/full hops (fragile vs B1). M3 worker started session_01ByytwbmCzxABqqY7dkHgXQ -> M3
+2026-12-01 05:14 UTC P1 PR #3 head 9c1b566: lead gate PASS (presentation only, seeded, screenshots checked: star + screen read well). Not core -> no Fable. Suite rerun in progress (worker skipped final full run) -> merge next
+2026-12-01 05:15 UTC H1 PR #4 head abaa5b1: lead gate PASS (hazards.ts only; mirrors deliverHit parry/shield branches; duplication noted P3). Merge after P1 with branch update + suite -> H1
+2026-12-01 05:15 UTC ART-AUDIT reported: systemic aerial pose gap (dair no downward strike for 9/11, bair forward for 4, grounded leg stance in aerials for 7), overseer-versus reuses one pose x8 + hurt/taunt = idle, obelisk/riptide hurt/lose ~ idle. ART1 stream: check being written on v70/ART1; worker after M1 merges (poses.ts) -> lead
