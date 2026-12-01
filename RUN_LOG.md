@@ -83,3 +83,4 @@
 2026-12-01 07:03 UTC C1 #13 on 64150d1 (includes main 855cae7): 1450 passed, 23 skipped, 0 failed -> PR #13 MERGED. batch 10 - CPU lunge fix, honest skill-ladder test
 2026-12-01 07:09 UTC docs PR (CLAUDE.md skip wording, README lunge sweep + full ladder tools) merged -> lead
 2026-12-01 07:09 UTC M3 #7 rebased (9cf8c67): suite 1518 pass, 1 fail = lead check hard-coded 11 fighters -> lead edited M3 accept roster 11->12 (974c631, 64/64). Mandatory Fable review started (Fable jobs 8/12) -> M3
+2026-12-01 07:11 UTC watchdog: seven_day limit reset at 07:00 (status allowed, not hit). Owner's "use as many agents as you want" stands; run continues to release. Open: #16, #7 (review), #15 (round 2), #14 (attempt 2). Next 07:31
