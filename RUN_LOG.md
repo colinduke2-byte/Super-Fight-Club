@@ -43,3 +43,4 @@
 2026-12-01 05:20 UTC H1 suite on main+H1 (571809c): 1280 passed, 20 skipped, 0 failed -> PR #4 MERGED. batch 2 - shields block hazards
 2026-12-01 05:20 UTC Fable review of #2 (comment 7301641055): 1 BLOCKING (stale lagFrames after cut-short stand-up), HIGH (gate reset on base/setKb <= 32), MEDIUM (reset count restarts per knockdown, 4 resets seen), launch() never clears lagFrames on main. Verdict SENT BACK (attempt 1/2) with fix list -> M2
 2026-12-01 05:20 UTC CLAUDE.md constants rule corrected (docs-only PR #5, merged) -> lead
+2026-12-01 05:21 UTC A1 check ae47169: 16/17 fail on base for intended reasons (no intensity system exists). A1 worker started (Sonnet) -> A1
