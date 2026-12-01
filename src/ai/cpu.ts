@@ -752,7 +752,8 @@ export class CpuController implements Controller {
     const surf = pl.def.surface;
     const footing = self.onIce || surf === 'ice' ? 0.15 : surf === 'sticky' ? 1.8 : 1;
     const drift = surf === 'conveyor' ? (pl.def.conveyor ?? 0) * dir : 0;
-    const [fwd, back] = slidePath(m, attackDecel(self.data) * footing, self.vx * dir, chargeHold(m, holdFrames), drift);
+    const s = self.stats;
+    const [fwd, back] = slidePath(m, attackDecel(self.data) * footing, self.vx * dir, chargeHold(m, holdFrames), drift, { gravity: s.gravity, friction: s.airFriction, fall: s.fallSpeed });
     return (fwd > 0 && fwd > this.roomAhead(self, dir) - 8) || (back > 0 && back > this.roomAhead(self, -dir) - 8);
   }
 

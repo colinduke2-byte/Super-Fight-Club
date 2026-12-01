@@ -105,6 +105,43 @@ describe('CPU lunge prediction (slidePath)', () => {
     });
   }
 
+  // a dash that hops off the floor (Meridian's side special: a small lift-off, then air friction until it lands)
+  for (const [edge, v0] of [
+    [0, 0],
+    [0, 2.4],
+    [999, 0],
+    [999, 2.4],
+  ] as const) {
+    it(`matches the engine: Meridian's ${edge ? 'keen ' : ''}side special at ${v0} px/f (airborne part included)`, () => {
+      const md = CHARACTERS.meridian;
+      const world = new World(floor(false));
+      const f = new Fighter(0, md);
+      world.addFighter(f);
+      const pl = world.platforms[0];
+      f.spawn(pl.x + 30, pl.top - 1, 1);
+      const inp = makeInput();
+      for (let t = 0; t < 30; t++) world.step([inp]);
+      f.res.edge = edge; // a full edge meter makes the keen (longer) dash
+      const x0 = f.x;
+      f.vx = v0;
+      let id = '';
+      for (let t = 0; t < 200; t++) {
+        inp.held = t < 2 ? Button.Special : 0;
+        inp.pressed = t === 0 ? Button.Special : 0;
+        inp.stickX = t < 2 ? 1 : 0;
+        world.step([inp]);
+        if (f.move) id = f.move.id;
+        if (t > 10 && f.state !== 'attack' && f.grounded && Math.abs(f.vx) < 0.01) break;
+      }
+      expect(id).toMatch(/^sideB/);
+      const real = f.x - x0;
+      const s = md.stats;
+      const [fwd] = slidePath(md.moves[id], attackDecel(md), v0, 0, 0, { gravity: s.gravity, friction: s.airFriction, fall: s.fallSpeed });
+      expect(fwd, `real ${real.toFixed(1)}`).toBeGreaterThan(real - 4);
+      expect(fwd, `real ${real.toFixed(1)}`).toBeLessThan(real + 12);
+    });
+  }
+
   it('the standstill travel badly under-reads a sprint into a held shoulder on ice (the bug it replaces)', () => {
     const real = engineSlide('brick', 2.4, 26, true);
     expect(travel(shoulder, decel)).toBeLessThan(real / 2);

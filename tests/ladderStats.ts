@@ -7,8 +7,8 @@
  *
  * Design (one step N vs N-1):
  * - Paired games: each pairing (two different fighters, a stage, a seed) is played twice with the skills swapped, the
- *   fighters keeping their sides. Character balance, spawn side, stage and seed then favour both skills equally. All ten
- *   fighters rotate through both roles; the stages rotate.
+ *   fighters keeping their sides. Character balance, spawn side, stage and seed then favour both skills equally. Every
+ *   playable fighter (Meridian included) rotates through both roles; the stages rotate.
  * - Group-sequential looks at LOOKS games (draws / time-outs do not count). At each look the one-sided Wilson lower bound of
  *   the win rate is computed at that look's error ALPHA; the step is proven as soon as it is above 0.5. Not proven by the
  *   last look = the test fails. The chance of "proving" a step that is really a coin flip is at most the sum of the

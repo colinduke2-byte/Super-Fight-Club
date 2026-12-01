@@ -101,13 +101,20 @@ export function travel(m: MoveDef | undefined, decel: number, upTo = Infinity): 
  * and `drift` (px/frame, a conveyor) is added on top. Returns the furthest px reached [forward, backward] in a shared array
  * (overwritten by the next call: read it at once). `travel` is the from-a-standstill special case of this (no momentum, no
  * hold, plain footing). No move (`m` undefined) = a hold with no end in sight (the charge bank): attack friction all the way.
- * Only `motion` steps are modelled: travel from teleport events or behaviour hooks (Blink Strike, Rime's upB, Brick's
- * ground spin) and rising moves (which leave the ground) are outside it.
+ * With `air` (the fighter's gravity, air friction and fall speed), a motion step that lifts off (vy < 0: Meridian's hopping
+ * dash) flies with air friction and gravity (the move's gravityScale) until it is back at floor height; without it every
+ * frame is on the ground. Only `motion` steps are modelled: travel from teleport events or behaviour hooks (Blink Strike,
+ * Rime's upB, Brick's ground spin) is outside it.
  */
 const slideOut: [number, number] = [0, 0];
-export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hold = 0, drift = 0): readonly [number, number] {
+export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hold = 0, drift = 0, air?: { gravity: number; friction: number; fall: number }): readonly [number, number] {
   let v = v0;
   let d = 0;
+  // height above the floor (engine y: + is down) and vertical speed while a lift-off step has us airborne
+  let y = 0;
+  let vy = 0;
+  let up = false;
+  const gs = m?.gravityScale ?? 1;
   let fwd = 0;
   let back = 0;
   const total = m ? moveTotal(m) : 0;
@@ -120,10 +127,32 @@ export function slidePath(m: MoveDef | undefined, decel: number, v0: number, hol
     else {
       f++;
       const mo = m?.motion;
-      if (mo) for (const s of mo) if (s.frame === f && s.vx !== undefined) v = s.mode === 'add' ? v + s.vx : s.vx;
+      if (mo)
+        for (const s of mo) {
+          if (s.frame !== f) continue;
+          if (s.vx !== undefined) v = s.mode === 'add' ? v + s.vx : s.vx;
+          if (air && s.vy !== undefined) {
+            vy = s.mode === 'add' ? vy + s.vy : s.vy;
+            if (s.vy < 0) up = true;
+          }
+        }
     }
-    v = v > 0 ? Math.max(0, v - decel) : Math.min(0, v + decel);
-    d += v + drift;
+    if (up && air) {
+      // airborne (Fighter.attackPhysics, stick neutral): gravity, the fall cap, air friction
+      vy = Math.min(air.fall, vy + air.gravity * gs);
+      v = v > 0 ? Math.max(0, v - air.friction) : Math.min(0, v + air.friction);
+      y += vy;
+      d += v;
+      if (y >= 0 && vy > 0) {
+        // back on the floor: the move ends in a landing, which brakes at the idle rate (the tail below)
+        if (d > fwd) fwd = d;
+        if (-d > back) back = -d;
+        break;
+      }
+    } else {
+      v = v > 0 ? Math.max(0, v - decel) : Math.min(0, v + decel);
+      d += v + drift;
+    }
     if (d > fwd) fwd = d;
     if (-d > back) back = -d;
   }
