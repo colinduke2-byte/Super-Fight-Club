@@ -14,3 +14,4 @@ the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 - Stamina mode has no music-intensity trigger (A1).
 - CPU skill levels 6-8 are thin steps (~56% each); retune interpolation or strengthen the 9 anchor (C1 finding).
 - Older arcade routes never meet Meridian (runs.test exemption from F12); add her as a foe in some routes and remove the exemption.
+- CPU lunge check doesn't model teleport/behaviour travel (Vex Blink Strike, Rime upB, Overseer-versus upB) (C1 review).
