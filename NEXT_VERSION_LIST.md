@@ -18,3 +18,7 @@ the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 - Investigate per-match GPU warm-up (shader/texture first use) on low-end devices; CI SwiftShader shows ~4 s at match start (PERF2 bisect). Consider prewarming programs during the VS splash.
 - CPU: 2 remaining lunge-off paths not covered by the lunge check (Riptide ftilt->sideB from the lip; Brick neutralB with 7 px room) (C1 follow-up).
 - CPU: with team attack on, a recovery double jump can footstool a teammate (engine picks nearest body).
+- world.hash() doesn't mix new sim state (stoolGuard, footstoolUsed, jabResets, skidFrom); add them (RC review).
+- Check whether a grounded footstool (26f stun) gives a guaranteed aerial follow-up (RC review).
+- Cold deep link into a gated screen waits for the whole roster on slow devices (13 s under software GL) (RC review).
+- Bundle headroom only ~37 KB under the 2400 KB budget.
