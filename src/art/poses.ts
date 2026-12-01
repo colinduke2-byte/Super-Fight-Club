@@ -78,6 +78,11 @@ interface MotionStyle {
   /** Victory action key poses; the last one is held (and breathes) in `victoryHold`. */
   victory: Key[];
   lose: LoseStyle;
+  /**
+   * Reaction rows drawn in this fighter's own shape instead of the shared one (a body that barely bends needs a bigger,
+   * different silhouette to read as hit or beaten): the key pose, plus a head offset and twist.
+   */
+  react?: Partial<Record<'hurtD' | 'lose', { key: Key; head?: V2; twist?: number }>>;
 }
 
 const TAU = Math.PI * 2;
@@ -273,6 +278,12 @@ const STYLES: Record<string, MotionStyle> = {
       [0, 0, [9, -26], [-9, -26], [5, 0], [-5, 0]],
     ],
     lose: 'slump',
+    react: {
+      // spiked: the whole column folded over at the hips, the crown pitched down past the fists, one fist flung up behind
+      hurtD: { key: [13, 7, [6, 8], [-14, -24], [6, 7], [-7, 9]], head: [3, 3], twist: -2 },
+      // beaten: sunk to one knee, the column toppled over it and propped on one fist on the floor, the other arm hanging
+      lose: { key: [12, 12, [14, 16], [-2, 12], [10, 0], [-12, 0]], head: [2.5, 4], twist: 1.5 },
+    },
   },
   // Rime: almost perfectly still, poised; a low ninja run with the arms held back; a flip; wins with a slash, a sheathe and a bow
   kasa: {
@@ -370,6 +381,12 @@ function applyKey(p: Pose, e: Key): void {
   if (e[6] !== undefined) p.aim = e[6];
   if (e[7] !== undefined) p.wing = e[7];
   applyExtras(p, e);
+}
+/** A style's own reaction pose (see MotionStyle.react). */
+function applyReact(p: Pose, r: { key: Key; head?: V2; twist?: number }): void {
+  applyKey(p, r.key);
+  if (r.head) p.head = [r.head[0], r.head[1]];
+  if (r.twist !== undefined) p.twist = r.twist;
 }
 /** A key's optional twist, bob and head offset. */
 function applyExtras(p: Pose, e: Key): void {
@@ -539,12 +556,13 @@ export function poseFor(anim: string, f: number, frames: number, style?: string)
       if (S.jump2 === 'float') p.grav = [-0.3, 1];
       break;
     case 'fall': {
-      // arms up for balance, legs reaching for the ground, everything fluttering in the rushing air
+      // arms up for balance, the legs loose under the body (the front knee drawn up, the back leg dangling, toes down),
+      // pedalling a little, everything fluttering in the rushing air: airborne, not a stance hanging over the floor
       const s = sin(ph);
       const c = cos(ph);
       p.lean = s * 0.4;
-      p.frontFoot = [9 + s * 0.8, 3.5 + c * 0.8];
-      p.backFoot = [-8.5 - s * 0.6, 0.6 - c * 0.6];
+      p.frontFoot = [6 + s * 0.8, 11 + c * 1.2];
+      p.backFoot = [-3.5 - s * 0.6, 5 - c * 0.8];
       p.frontHand = [8 + c, -14.5 + s * 1.5];
       p.backHand = [-8 - c, -15 - s * 1.5];
       p.bob = c * 0.3;
@@ -632,6 +650,10 @@ export function poseFor(anim: string, f: number, frames: number, style?: string)
       p.head = [-1, -1.5];
       break;
     case 'hurtD': // spiked / driven downward: curled forward, arms down
+      if (S.react?.hurtD) {
+        applyReact(p, S.react.hurtD);
+        break;
+      }
       applyKey(p, [6, 3, [4, 7], [-2, 7], [4, 5], [-4, 7]]);
       p.head = [1.5, 1.5];
       break;
@@ -708,7 +730,8 @@ export function poseFor(anim: string, f: number, frames: number, style?: string)
     case 'lose': {
       // beaten: slumped and sighing (heavies drop to a knee; the proud ones turn away, head down)
       const b = (1 - cos(ph)) / 2;
-      if (S.lose === 'kneel') {
+      if (S.react?.lose) applyReact(p, S.react.lose);
+      else if (S.lose === 'kneel') {
         // down on one knee, a fist on the floor, head hung
         applyKey(p, [6, 11, [9, 10], [-1, 9], [9, 0], [-11, 0]]);
         p.head = [1.5, 3.5];
