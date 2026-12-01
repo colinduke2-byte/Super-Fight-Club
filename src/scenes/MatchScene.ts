@@ -332,7 +332,7 @@ export class MatchScene extends Phaser.Scene {
     // sheets not built yet (a fresh palette, the boss) come off the main thread behind a LOADING card instead of a stall
     const wants = this.fighters.map((f, i) => ({ data: f.data, palette: palettes[i] }));
     this.events.once('shutdown', () => this.runId++);
-    let loading: Phaser.GameObjects.Container | null = null;
+    let loading: { destroy(): void } | null = null;
     // the stage's art is built lazily (art workers): the match waits for it here, behind the same LOADING card
     const artReady = stageArtReady(this, stage);
     const art = artReady ? null : ensureStageArt(this, stage);

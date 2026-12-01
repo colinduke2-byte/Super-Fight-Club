@@ -101,6 +101,18 @@ describe('art worker pool', () => {
     expect(FakeWorker.log.filter((l) => l.size === 33).length).toBe(2);
   });
 
+  it('hands a sheet someone is waiting for to the next free worker, ahead of background builds; the boss last', async () => {
+    FakeWorker.log.length = 0;
+    const P = pool.SheetPriority;
+    const background = [101, 102, 103, 104, 105].map((s) => pool.buildSheetPixels(spec(s), P.background));
+    const boss = pool.buildSheetPixels(spec(200), P.later);
+    const waited = pool.buildSheetPixels(spec(11)); // a screen waiting for it (the default)
+    // a background build that a screen now waits for moves up with it (the same job: not built twice)
+    const raised = pool.buildSheetPixels(spec(101));
+    await Promise.all([...background, boss, waited, raised]);
+    expect(FakeWorker.log.map((l) => l.size)).toEqual([101, 11, 105, 104, 103, 102, 200]);
+  });
+
   it('sizes the pool by cores and, on phones and small-memory devices, by memory', () => {
     expect(pool.poolSize({ hardwareConcurrency: 4 }, false)).toBe(3);
     expect(pool.poolSize({ hardwareConcurrency: 16 }, false)).toBe(6);

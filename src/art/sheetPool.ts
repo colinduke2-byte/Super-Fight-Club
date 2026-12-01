@@ -46,6 +46,10 @@ interface Queued {
   task: ArtTask;
   cacheKey?: string;
   cost: number;
+  /** Higher goes first (see SheetPriority); within a priority, the biggest job first. */
+  prio: number;
+  /** Sheet jobs: the spec hash (buildSheetPixels' in-flight key), so a later request can raise the job's priority. */
+  id?: string;
   resolve: (px: unknown) => void;
   reject: (e: unknown) => void;
   timer?: ReturnType<typeof setTimeout>;
@@ -220,7 +224,7 @@ function schedulePump(): void {
 /** Hand the biggest queued jobs to free workers, starting workers up to the pool size. */
 function pump(): void {
   pumpScheduled = false;
-  queue.sort((a, b) => b.cost - a.cost || a.job - b.job);
+  queue.sort((a, b) => b.prio - a.prio || b.cost - a.cost || a.job - b.job);
   while (queue.length && !failed) {
     const slot = slots.find((s) => s.busy === null) ?? (slots.length < size() ? spawn() : null);
     if (!slot) break;
@@ -277,11 +281,12 @@ function costOf(task: ArtTask): number {
   return task.kind === 'sheet' ? sheetCost(task.spec) : task.args[1] * task.args[2];
 }
 
-async function run<T>(task: ArtTask, cacheKey?: string): Promise<T> {
+async function run<T>(task: ArtTask, cacheKey?: string, id?: string): Promise<T> {
   if (failed) return inline(task) as T;
   try {
     return await new Promise<T>((resolve, reject) => {
-      queue.push({ job: nextJob++, task, cacheKey, cost: costOf(task), resolve: resolve as (px: unknown) => void, reject });
+      const prio = id !== undefined ? (wanted.get(id) ?? SheetPriority.now) : SheetPriority.now;
+      queue.push({ job: nextJob++, task, cacheKey, cost: costOf(task), prio, id, resolve: resolve as (px: unknown) => void, reject });
       schedulePump();
     });
   } catch (err) {
@@ -291,24 +296,54 @@ async function run<T>(task: ArtTask, cacheKey?: string): Promise<T> {
   }
 }
 
+/**
+ * How soon a sheet is needed. Queued jobs go highest priority first, so a sheet a waiting screen needs (a match, character
+ * select) is handed to the next free worker ahead of the roster boot builds in the background, and the boss after both.
+ */
+export const SheetPriority = {
+  /** Built while nobody is waiting for it, after everything else (the arcade boss). */
+  later: 0,
+  /** The roster, built in the background from boot on: the title shows each fighter as it arrives. */
+  background: 1,
+  /** Someone is waiting for it (a scene that draws it, a match about to start). */
+  now: 2,
+} as const;
+
+/** The highest priority asked for each sheet still in flight, by spec hash. */
+const wanted = new Map<string, number>();
+
 /** Build one fighter sheet off the main thread (or inline if workers are unavailable), from the persistent cache when possible. */
-export function buildSheetPixels(spec: SheetSpec): Promise<PackedSheet> {
+export function buildSheetPixels(spec: SheetSpec, prio: number = SheetPriority.now): Promise<PackedSheet> {
   // one build per sheet at a time: a second request while it is in flight shares the result (the sheet is only read)
   const id = hashText(JSON.stringify(spec));
   let p = inFlight.get(id);
   if (!p) {
+    wanted.set(id, prio);
     p = (async () => {
       const v = failed ? null : await artVersion();
-      return run<PackedSheet>({ kind: 'sheet', spec }, v ? `${v}/${id}` : undefined);
+      return run<PackedSheet>({ kind: 'sheet', spec }, v ? `${v}/${id}` : undefined, id);
     })();
     const mine = p;
     inFlight.set(id, mine);
     const done = (): void => {
-      if (inFlight.get(id) === mine) inFlight.delete(id);
+      if (inFlight.get(id) === mine) {
+        inFlight.delete(id);
+        wanted.delete(id);
+      }
     };
     mine.then(done, done);
-  }
+  } else raiseSheetPriority(spec, prio, id);
   return p;
+}
+
+/**
+ * A sheet already being built is needed sooner: move its job up the queue (no effect once a worker has it, or when it is
+ * not in flight: this never starts a build).
+ */
+export function raiseSheetPriority(spec: SheetSpec, prio: number, id = hashText(JSON.stringify(spec))): void {
+  if (!inFlight.has(id) || (wanted.get(id) ?? -1) >= prio) return;
+  wanted.set(id, prio);
+  for (const q of queue) if (q.id === id) q.prio = Math.max(q.prio, prio);
 }
 /** Sheet builds in flight, by spec hash. */
 const inFlight = new Map<string, Promise<PackedSheet>>();
