@@ -362,7 +362,7 @@ describe('Meltdown', () => {
 describe('Brick identity', () => {
   it('is heavy, slow, falls fast and has a short double jump', () => {
     const s = brick.stats;
-    expect(s.weight).toBe(120);
+    expect(s.weight).toBe(128);
     expect(s.runSpeed).toBeLessThan(2.1);
     expect(s.airSpeed).toBeLessThanOrEqual(1.6); // still the slowest in the air, but enough drift to recover
     expect(s.fallSpeed).toBeGreaterThanOrEqual(8);

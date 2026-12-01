@@ -53,8 +53,8 @@ describe('Scrap economy (pure)', () => {
 });
 
 describe('Gizmo identity', () => {
-  it('is mid-weight with a single double jump and a small low-profile hurtbox', () => {
-    expect(gizmo.stats.weight).toBe(88);
+  it('is the lightest fighter, with a single double jump and a small low-profile hurtbox', () => {
+    expect(gizmo.stats.weight).toBe(80);
     expect(gizmo.stats.doubleJumps).toBe(1);
     expect(gizmo.body.height).toBeLessThan(brick.body.height);
     expect(gizmo.body.height).toBeLessThanOrEqual(25);
