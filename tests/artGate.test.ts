@@ -21,6 +21,12 @@ vi.mock('../src/characters', () => ({
   characterById: (id: string) => ({ id }),
 }));
 vi.mock('../src/game/session', () => ({ session: { players: [{ character: 'a' }] } }));
+/** Menu events the next poll returns (a 'back' press, say). */
+const menuEvents: { action: string }[] = [];
+vi.mock('../src/input/menuInput', () => ({ menuInput: { reset: () => (menuEvents.length = 0), poll: () => menuEvents.splice(0) } }));
+vi.mock('../src/input/inputManager', () => ({ inputManager: { init: () => {} } }));
+vi.mock('../src/input/prompts', () => ({ wrapText: (s: string) => s }));
+vi.mock('../src/audio/sfx', () => ({ sfx: { play: () => {} } }));
 /** Three stage textures, built (and counted) per key, standing in for the real canvas builders. */
 const built: string[] = [];
 vi.mock('../src/art/stageTextures', () => ({
@@ -50,11 +56,16 @@ class FakeTextures {
 /** Just enough of a Phaser scene for the gate: textures, events, a display list, scale. */
 function fakeScene(key: string, textures: FakeTextures) {
   const handlers = new Map<string, (() => void)[]>();
+  const pointer: ((p: { x: number; y: number }) => void)[] = [];
+  const texts: { text: string }[] = [];
   const obj = () => {
-    const o = { scene: true as unknown, destroyed: false };
+    const o = { scene: true as unknown, destroyed: false, text: '', width: 10, scaleX: 1 };
     const self = {
       ...o,
-      setText: () => self,
+      setText: (t: string) => ((self.text = t), self),
+      setCenterAlign: () => self,
+      setAlpha: () => self,
+      getBounds: () => ({ x: 0, y: 0, right: 40, bottom: 10 }),
       setScale: () => self,
       setPosition: () => self,
       setOrigin: () => self,
@@ -75,8 +86,25 @@ function fakeScene(key: string, textures: FakeTextures) {
     textures,
     cache: { bitmapFont: { exists: () => true } },
     scale: { width: 640, height: 360 },
-    add: { graphics: obj, bitmapText: obj },
+    add: {
+      graphics: obj,
+      bitmapText: (_x: number, _y: number, _f: string, t: string) => {
+        const o = obj();
+        o.text = t;
+        texts.push(o);
+        return o;
+      },
+    },
+    texts,
+    input: {
+      on: (_ev: string, fn: (p: { x: number; y: number }) => void) => pointer.push(fn),
+      off: (_ev: string, fn: (p: { x: number; y: number }) => void) => pointer.splice(pointer.indexOf(fn), 1),
+      tap: (x: number, y: number) => [...pointer].forEach((f) => f({ x, y })),
+    },
+    started: [] as string[],
+    scene: { start: (k: string) => scene.started.push(k) },
     events: {
+      on: (ev: string, fn: () => void) => handlers.set(ev, [...(handlers.get(ev) ?? []), fn]),
       once: (ev: string, fn: () => void) => handlers.set(ev, [...(handlers.get(ev) ?? []), fn]),
       emit: (ev: string) => {
         const fns = handlers.get(ev) ?? [];
@@ -147,6 +175,40 @@ describe('art gate', () => {
     sc.create({ again: true }); // the next visit: ready now, built straight away
     expect(sc.created).toEqual([{ again: true }]);
     expect(lands.length).toBe(1);
+  });
+
+  it('BACK while waiting (a back press, or a tap on the BACK label) cancels the wait and returns where it came from', async () => {
+    const tex = new FakeTextures();
+    const home = fakeScene('Home', tex);
+    gate.installArtGates({ scene: { scenes: [home] } } as never); // tracks which scene was left last
+    const lands: (() => void)[] = [];
+    const sc2 = fakeScene('Credits', tex);
+    gate.gateScene(sc2 as never, () => [{ id: 'zz' }] as never, () => new Promise<void>((r) => lands.push(r)));
+    home.events.emit('shutdown'); // Home was left for it
+    sc2.create();
+    expect(sc2.texts.some((t) => t.text.startsWith('TIP: '))).toBe(true); // a gameplay tip while it waits
+    menuEvents.push({ action: 'back' });
+    sc2.update(0, 16);
+    expect(sc2.started).toEqual(['Home']);
+    tex.keys.add('fighter:zz');
+    lands[0]();
+    await flush();
+    sc2.update(0, 16);
+    expect(sc2.created).toEqual([]); // the cancelled visit is never built
+    // a tap on the BACK label does the same
+    tex.keys.delete('fighter:zz');
+    sc2.events.emit('shutdown');
+    sc2.create();
+    sc2.input.tap(300, 300); // not on the label
+    expect(sc2.started).toEqual(['Home']);
+    sc2.input.tap(5, 5);
+    expect(sc2.started).toEqual(['Home', 'Home']);
+    expect(sc2.created).toEqual([]);
+  });
+
+  it('shows one tip at a time, from the old boot screen tips', () => {
+    expect(gate.TIPS.length).toBe(10);
+    expect(gate.TIPS.every((t) => t === t.toUpperCase() && t.length > 20)).toBe(true);
   });
 
   it('gates every scene but Boot, Title and Home', () => {

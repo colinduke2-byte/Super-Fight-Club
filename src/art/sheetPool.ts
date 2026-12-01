@@ -282,7 +282,7 @@ function costOf(task: ArtTask): number {
 }
 
 async function run<T>(task: ArtTask, cacheKey?: string, id?: string): Promise<T> {
-  if (failed) return inline(task) as T;
+  if (failed) return inlineLater<T>(task, id);
   try {
     return await new Promise<T>((resolve, reject) => {
       const prio = id !== undefined ? (wanted.get(id) ?? SheetPriority.now) : SheetPriority.now;
@@ -292,8 +292,52 @@ async function run<T>(task: ArtTask, cacheKey?: string, id?: string): Promise<T>
   } catch (err) {
     console.warn('[sheetPool] worker job failed, building inline:', err);
     // only this job falls back; an inline failure propagates to the caller
-    return inline(task) as T;
+    return inlineLater<T>(task, id);
   }
+}
+
+/** Gap before each inline build: about two frames, so rendering and input get in between sheets. */
+const INLINE_GAP_MS = 34;
+
+interface InlineJob {
+  task: ArtTask;
+  id?: string;
+  seq: number;
+  resolve: (px: unknown) => void;
+  reject: (e: unknown) => void;
+}
+const inlineQueue: InlineJob[] = [];
+let inlineScheduled = false;
+
+/**
+ * Without workers every sheet is built on the main thread: one at a time with a short gap before each, never in the
+ * task that asked, so the title starts and stays responsive while the roster is built behind it (building all 11 at once
+ * held the first frame for seconds). The same priorities as the workers' queue (a sheet someone waits for first), then
+ * first come, first served.
+ */
+function inlineLater<T>(task: ArtTask, id?: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    inlineQueue.push({ task, id, seq: nextJob++, resolve: resolve as (px: unknown) => void, reject });
+    if (!inlineScheduled) {
+      inlineScheduled = true;
+      setTimeout(drainInline, INLINE_GAP_MS);
+    }
+  });
+}
+
+function drainInline(): void {
+  const prio = (j: InlineJob): number => (j.id !== undefined ? (wanted.get(j.id) ?? SheetPriority.now) : SheetPriority.now);
+  inlineQueue.sort((a, b) => prio(b) - prio(a) || a.seq - b.seq);
+  const j = inlineQueue.shift();
+  if (j) {
+    try {
+      j.resolve(inline(j.task));
+    } catch (err) {
+      j.reject(err);
+    }
+  }
+  if (inlineQueue.length) setTimeout(drainInline, INLINE_GAP_MS);
+  else inlineScheduled = false;
 }
 
 /**

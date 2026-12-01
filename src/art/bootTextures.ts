@@ -75,10 +75,8 @@ function done(): boolean {
 
 /** Build every shared texture still pending, now. */
 export function flushBootTextures(): void {
-  for (const [key, job] of [...pending]) {
-    pending.delete(key);
-    run(job, key);
-  }
+  // one key at a time from the live map (not a snapshot): a job that asked for another pending key has built it already
+  while (pending.size) buildNow(pending.keys().next().value!);
   while (groups.length) run(groups.shift()!, 'textures');
   unhook();
 }
