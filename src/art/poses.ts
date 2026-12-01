@@ -332,9 +332,9 @@ export function flipsOnDoubleJump(helmet: string): boolean {
 }
 
 /** Rows a fighter's motion style changes (idle, gaits, double jump, results); everything else is shared. */
-const STYLED = new Set(['idle', 'run', 'walk', 'dash', 'sprint', 'jump2', 'victory', 'victoryHold', 'lose', 'hurt', 'hurtL', 'hurtU', 'hurtD', 'shield', 'ledge', 'held', 'dizzy', 'airdodge']);
+const STYLED = new Set(['idle', 'run', 'walk', 'dash', 'sprint', 'jump2', 'victory', 'victoryHold', 'lose', 'hurt', 'hurtL', 'hurtU', 'hurtD', 'shield', 'ledge', 'held', 'dizzy', 'airdodge', 'teeter', 'footstooled']);
 /** Reaction rows scaled by the style's `amp` (bigger bodies need bigger offsets to read the same). */
-const AMPED = new Set(['hurt', 'hurtL', 'hurtU', 'hurtD', 'shield', 'ledge', 'held', 'dizzy', 'airdodge']);
+const AMPED = new Set(['hurt', 'hurtL', 'hurtU', 'hurtD', 'shield', 'ledge', 'held', 'dizzy', 'airdodge', 'teeter', 'footstooled']);
 
 /** The pose of `pose`'s row and frame in the motion style of the fighter drawn with `helmet` (unchanged for rows without one). */
 export function stylePose(pose: Pose, helmet: string): Pose {
@@ -656,6 +656,26 @@ export function poseFor(anim: string, f: number, frames: number, style?: string)
       p.twist = 3;
       p.head = [-1, 0.5];
       break;
+    case 'teeter': {
+      // at an open edge (the view turns the fighter to face the drop): pitched forward over it from the ankles, the front
+      // toes on the lip, the back heel lifting, both arms windmilling backwards in opposite circles, the head down at the drop
+      const s = sin(ph);
+      const c = cos(ph);
+      p.lean = 7 + s * 2.5;
+      p.crouch = 1 + (1 - c) * 0.5;
+      p.frontHand = [7 + c * 7, -17 - s * 7];
+      p.backHand = [-3 - c * 7, -17 + s * 7];
+      p.frontFoot = [4, 0];
+      p.backFoot = [-6, 1.5 + Math.max(0, s) * 2];
+      p.head = [2, 1 + s * 0.5];
+      p.twist = s;
+      break;
+    }
+    case 'footstooled': // stepped on: squashed down at the knees, head shoved into the shoulders, arms flung up round it
+      applyKey(p, [5, 9, [7, -15], [-5, -16], [8, 1], [-8, 2]]);
+      p.head = [1.5, 3];
+      p.twist = 1;
+      break;
     case 'skid': // braking: weight thrown back, front foot dug in
       applyKey(p, [-5, 3, [8, -6], [-6, -4], [11, 0], [-5, 0]]);
       break;
@@ -728,7 +748,7 @@ export function poseFor(anim: string, f: number, frames: number, style?: string)
   if (AMPED.has(anim) && S.amp !== 1) amplify(p, S.amp);
   if (p.wing === undefined) {
     // winged fighters: folded on the ground, flaring while airborne or hurt
-    const w: Record<string, number> = { idle: 0.1, run: 0.2, walk: 0.15, dash: 0.3, skid: 0.35, crouch: 0.05, land: [0.6, 0.35, 0.15][Math.min(2, f)], jump: [0.9, 0.55, 0.2][f % 3], jump2: [0.3, 1, 0.75, 0.45][f % 4], fall: 0.65 + sin(ph) * 0.08, ledge: 0.45, ledgeClimb: 0.4, getup: [0.06, 0.3, 0.2, 0.12][Math.min(3, f)], tech: 0.4, hurt: 0.85, hurtL: 0.5, hurtU: 0.95, hurtD: 0.7, dizzy: 0.35, roll: 0.05, held: 0.8, shield: 0.4, dodge: 0.2, airdodge: 0.15, victory: 0.4, victoryHold: 0.4, lose: 0.05, down: 0.06, ko: 0.06 };
+    const w: Record<string, number> = { idle: 0.1, run: 0.2, walk: 0.15, dash: 0.3, skid: 0.35, crouch: 0.05, land: [0.6, 0.35, 0.15][Math.min(2, f)], jump: [0.9, 0.55, 0.2][f % 3], jump2: [0.3, 1, 0.75, 0.45][f % 4], fall: 0.65 + sin(ph) * 0.08, ledge: 0.45, ledgeClimb: 0.4, getup: [0.06, 0.3, 0.2, 0.12][Math.min(3, f)], tech: 0.4, hurt: 0.85, hurtL: 0.5, hurtU: 0.95, hurtD: 0.7, footstooled: 0.8, teeter: 0.6 + sin(ph) * 0.15, dizzy: 0.35, roll: 0.05, held: 0.8, shield: 0.4, dodge: 0.2, airdodge: 0.15, victory: 0.4, victoryHold: 0.4, lose: 0.05, down: 0.06, ko: 0.06 };
     p.wing = w[anim] ?? 0.3;
   }
   // keep the numbers tidy (they are drawn on a 2x grid, so anything finer than 1/100 is noise)

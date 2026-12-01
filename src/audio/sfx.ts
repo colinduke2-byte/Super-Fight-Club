@@ -237,6 +237,7 @@ export const LOUDNESS_TARGET: Record<SoundName, number> = {
   cutIn: -18,
   koStar: -22,
   koScreen: -20,
+  finalStock: -21,
 };
 
 /** Longest a sound may ring (seconds, audible span 40 dB under its peak); everything else stays under a second. */
@@ -268,7 +269,7 @@ export const LEVEL_DB: Record<SoundName, number> = {
   stepMetal: 1.5, stepStone: 1.7, stepWood: -2.8, stepSnow: 5.5, stepGrass: -5.1, stepCrystal: 1.8, crowd: 7.9,
   glint: 4.1, sprint: 6.0, skid: -0.5, swordSwing: 6.1, swordHit: 3.6, rayShot: 3.4, crateBreak: 4.9, crateBoom: 4.6, coreGet: 2.3,
   voxAttack: -6.4, voxHurt: -5.1, voxKo: -8.8, voxTaunt: -7.1, callReady: -4.5, callGo: -2.9, callGame: -2.4, callTime: -1.5, callKo: -2.9,
-  radio: 1.8, whistle: -2.4, bunker: -3.1, mechUp: 2.7, shockwave: 0.6, quake: -1.4, sizzle: 2.4, shard: 0.9, stab: 0.4, cutIn: 0.9, koStar: 5.0, koScreen: 2.1,
+  radio: 1.8, whistle: -2.4, bunker: -3.1, mechUp: 2.7, shockwave: 0.6, quake: -1.4, sizzle: 2.4, shard: 0.9, stab: 0.4, cutIn: 0.9, koStar: 5.0, koScreen: 2.1, finalStock: 0,
 };
 
 /** Extra trim (dB) for a style's swing / hits so every fighter lands at the same loudness (on top of LEVEL_DB). */
@@ -1599,6 +1600,14 @@ export class Sfx {
         [1319, 1568, 1976, 2637].forEach((f, i) => this.ring(d, f, 0.5, 0.07 * k, 0.1 + i * 0.12, GLASS));
         this.tone(d, 'sine', 600, 2400, 0.5, 0.08 * k, 0, { glide: 0.8, attack: 0.02 });
         this.tone(d, 'sine', 3520, 3520, 0.3, 0.03 * k, 0.65);
+        break;
+      case 'finalStock':
+        // last stock: two low throbs then a tense falling minor third on a hollow square, a bell-like ring on top
+        this.tone(d, 'sine', 110, 70, 0.22, 0.6 * k, 0, { glide: 0.5, attack: 0.004 });
+        this.tone(d, 'sine', 110, 70, 0.22, 0.6 * k, 0.24, { glide: 0.5, attack: 0.004 });
+        this.tone(d, 'square', 659, 659, 0.18, 0.09 * k, 0.5, { attack: 0.004 });
+        this.tone(d, 'square', 523, 523, 0.45, 0.09 * k, 0.7, { attack: 0.004, vib: [6, 0.01] });
+        this.ring(d, 1047, 0.6, 0.05 * k, 0.7, GLASS);
         break;
       case 'koScreen':
         // slammed on the glass: a dull thud, a tap of the pane, then a rubbery squeak as it slides down
