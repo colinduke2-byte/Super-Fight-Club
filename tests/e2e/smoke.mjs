@@ -12,6 +12,8 @@ import { pathToFileURL } from 'node:url';
 const target = process.argv[2] || 'http://localhost:5173/';
 const url = /^(https?|file):/.test(target) ? target : pathToFileURL(resolve(target)).href;
 const MATCH_MS = Number(process.env.SMOKE_MATCH_MS || 6_000);
+/** The longest a match may take to draw its first two frames (CI's software GPU warm-up, see WARMUP below). */
+const WARMUP_TIMEOUT_MS = 60_000;
 /** The matches to run: stage + characters (all CPUs). */
 const MATCHES = [
   { stage: 'classic', chars: ['brick', 'vex', 'nova', 'gizmo'] },
@@ -99,6 +101,8 @@ try {
       s.stage = stage;
       s.players = chars.map((character, index) => ({ index, type: 'cpu', device: null, character, cpuLevel: 3 }));
       const g = window.__game;
+      // the Match scene is reused: remember its last match's fighter views, so the warm-up waits for this match's own
+      window.__smokeStaleViews = g.scene.getScene('Match')?.views;
       // from the Title (first match) or wherever the last one left off
       const from = g.scene.getScenes(true)[0];
       for (const sc of g.scene.getScenes(true)) if (sc !== from) sc.scene.stop();
@@ -107,6 +111,27 @@ try {
     await page.waitForFunction(() => window.__game.scene.isActive('Match'), null, { timeout: 60_000 });
     const label = `${stage} (${chars.join(', ')})`;
     step(`match started: ${label}`);
+    // WARMUP: the 6 s window opens once the match is built and the loop has advanced 2 frames after that. In CI, Chromium renders
+    // WebGL in software (SwiftShader) and its GPU process spends about 4-5 s at the start of each match before it produces
+    // frames, while the page's own main thread is idle (no long tasks, no context loss: see the diagnostics below). This is
+    // not new: the same diagnostic smoke on main BEFORE PERF1 (0f4bf7c, runner pinned) shows the same blanks (reactor
+    // "3 0 0 0 0 27", apex "3 0 0 0 0 25" frames per second) and passed only because the burst after the blank still fell
+    // inside the window; later runs failed when the blank reached 5 s. Locally (and on real GPUs) there is no such blank.
+    // The check itself is unchanged: at least 10 frames in the 6 s that follow. The warm-up is reported so it stays visible.
+    // The blank comes right after the match builds its fighters (the long task at match start), so the warm-up is counted from
+    // there: the match is built (its fighter views exist) and the loop has then advanced 2 frames.
+    const w0 = Date.now();
+    await page.waitForFunction(
+      () => {
+        const v = window.__game.scene.getScene('Match')?.views;
+        return (!!v && v !== window.__smokeStaleViews && v.length > 0) || window.__game.scene.isActive('Results');
+      },
+      null,
+      { timeout: WARMUP_TIMEOUT_MS, polling: 100 },
+    );
+    const fBuilt = await page.evaluate(() => window.__game.loop.frame);
+    await page.waitForFunction((f) => window.__game.loop.frame >= f + 2, fBuilt, { timeout: WARMUP_TIMEOUT_MS, polling: 100 });
+    step(`WARMUP ${Date.now() - w0} ms (match built, then its first 2 frames)`);
     const f0 = await page.evaluate(() => window.__game.loop.frame);
     // the same wait, in one-second samples so a stall shows when it happened (diagnostics only)
     const perSecond = [];
