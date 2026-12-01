@@ -233,10 +233,11 @@ async function checkResultsVictory(page, expectIndex) {
  * this is an INFO skip until a handle exists. It looks for window.__music?.intensity, so adding one needs no change here.
  */
 async function musicIntensityInfo(page) {
-  const v = await page.evaluate(() => (typeof window.__music?.intensity === 'number' ? { intensity: window.__music.intensity, peak: window.__musicPeak } : null));
-  if (!v) throw new Skip('skipped: music.intensity is not reachable (no window.__music handle in the build; A1 adds none)');
-  if ((v.peak ?? v.intensity) < 1) throw new Fail(`music.intensity peaked at ${v.peak ?? v.intensity}`);
-  return `peak ${v.peak ?? v.intensity}`;
+  const v = await page.evaluate(() => (typeof window.__music?.intensity === 'number' ? { peak: window.__musicPeak, first: window.__musicFirst } : null));
+  if (!v) throw new Skip('skipped: music.intensity is not reachable (no window.__music handle in the build)');
+  if (v.first !== 0) throw new Fail(`music.intensity was ${v.first} before any fighter was on its last stock (expected 0)`);
+  if (v.peak !== 1) throw new Fail(`music.intensity peaked at ${v.peak} with a fighter on its last stock (expected 1)`);
+  return 'intensity 0 before, peaked at 1 with a fighter on its last stock';
 }
 
 // ---- runs ----------------------------------------------------------------------------------------------------------------
@@ -311,8 +312,21 @@ async function musicCheck() {
     try {
       await waitMatchRunning(page, 30);
       await installKoSpy(page);
+      // track the intensity: the value before any KO, and the highest value seen (the song may calm again at Results)
+      await page.evaluate(() => {
+        const m = window.__music;
+        if (!m) return;
+        window.__musicFirst = m.intensity;
+        window.__musicPeak = m.intensity;
+        const set = m.setIntensity.bind(m);
+        m.setIntensity = (l) => {
+          set(l);
+          window.__musicPeak = Math.max(window.__musicPeak, m.intensity);
+        };
+      });
       await forceTopKo(page, 1);
-      await forceTopKo(page, 1); // 3 stocks -> 1 left
+      await forceTopKo(page, 1); // 3 stocks -> 1 left: fighter 2 is on its last stock
+      await page.waitForFunction(() => window.__musicPeak >= 1 || !window.__music, null, { timeout: 20_000 }).catch(() => {});
       await forceMatchEnd(page, 0);
       return await musicIntensityInfo(page);
     } finally {
