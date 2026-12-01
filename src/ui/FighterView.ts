@@ -297,8 +297,10 @@ export class FighterView {
     const charging = f.state === 'attack' && f.chargeFrames > 0 && !!f.move?.charge && f.moveFrame === f.move.charge.frame;
     const shake = f.hitlag > 0 && f.state === 'hitstun' ? ((tick & 1) === 0 ? 1.5 : -1.5) : charging ? ((tick & 1) === 0 ? 1 : -1) * (0.3 + 1.2 * f.chargeFrac) * (settings.reduceMotion ? 0.3 : 1) : 0;
     // the sprite body is drawn BODY_SHIFT px left of the frame centre (weapon reach); re-centre it on the hurtbox
-    s.setPosition(this.x + shake + f.facing * BODY_SHIFT * (f.data.sprite.frameSize / 64) * f.data.sprite.pixelScale * f.sizeMul, this.y + 1);
-    s.setFlipX(f.facing < 0);
+    // the teeter row leans forward, so a fighter teetering at an edge behind it is drawn turned to face the drop
+    const face = this.lastName === 'teeter' && f.teeter !== 0 ? f.teeter : f.facing;
+    s.setPosition(this.x + shake + face * BODY_SHIFT * (f.data.sprite.frameSize / 64) * f.data.sprite.pixelScale * f.sizeMul, this.y + 1);
+    s.setFlipX(face < 0);
     const av = this.attackView(f);
     const body = this.body;
     if (snapTo !== null) body.reset();

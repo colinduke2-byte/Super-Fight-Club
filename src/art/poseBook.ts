@@ -46,6 +46,19 @@ function withTracks(p: PoseSpec, from: PoseSpec | undefined, aim?: [number, numb
   return { t: 'custom', keys: keys as unknown as PoseSpec['keys'] };
 }
 
+/** The move's own keys with the legs drawn up off the floor (at least `lift` units), for aerials whose spec left them hanging. */
+function tuckLegs(lift = 12): (own: PoseSpec | undefined) => PoseSpec {
+  return (own) => {
+    const keys = ((own?.keys ?? []) as unknown as Key[]).map((k) => {
+      const o = [...k] as Key;
+      o[4] = [k[4][0], Math.max(k[4][1], lift)];
+      o[5] = [k[5][0], Math.max(k[5][1], lift - 1)];
+      return o;
+    });
+    return withTracks({ t: 'custom', keys: keys as unknown as PoseSpec['keys'] }, own);
+  };
+}
+
 // ---- airborne shapes -----------------------------------------------------------------------------------------------
 
 /** Neutral air as a star: balled up, then every limb flung out at once, then gathering back in. */
@@ -113,20 +126,28 @@ function uairArm(reach = 4, h = -40, both = false, x: Extra = {}): PoseSpec {
     K(-1, 0, [reach, h * 0.6], both ? [-reach, h * 0.55] : [-6, -6], [5, 7], [-4, 9]),
   );
 }
-/** Down air as a stomp: knees pulled up, then both legs driven straight down with the arms flung up. */
-function dairStomp(): PoseSpec {
-  return C(
-    K(0, 0, [8, -22], [-6, -22], [6, 16], [-3, 15], { bob: 1 }),
-    K(0, 0, [12, -30], [-10, -30], [2, -2], [-3, 0], { bob: -1.5, hy: 1 }),
-    K(0, 0, [8, -18], [-6, -18], [4, 5], [-4, 8]),
-  );
-}
 /** Down air with an arm / weapon: raised overhead, then driven straight down past the tucked-up legs. */
 function dairSlam(from: V2 = [2, -30], depth = 20, x: Extra = {}, both = false): PoseSpec {
   return C(
     K(-1, 0, from, both ? [from[0] - 4, from[1] + 2] : [-6, -10], [6, 10], [-3, 12], { ...x }),
     K(3, 0, [5, depth], both ? [1, depth - 2] : [-8, -14], [7, 15], [-3, 14], { hy: 1.5, ...x }),
     K(1, 0, [5, depth * 0.5], both ? [1, depth * 0.4] : [-6, -10], [6, 10], [-3, 12]),
+  );
+}
+
+
+/**
+ * Down air as a driving slam for the fighters whose legs alone can't strike below themselves: knees snapped up tight under
+ * the body, the fists (or weapon) hauled overhead, then hammered straight down beneath the tucked legs, the torso pitching
+ * down behind them. `fx` / `bx` bring each hand in under the torso's centre (the hands hang off different shoulders);
+ * `depth` is how far below the resting hang they drive; `drop` [crouch, bob] sinks the body behind them (a fighter whose
+ * fists ride out on their own, like Brick's pistons, keeps the body up so the strike shows clear below the boots).
+ */
+function dairDrive(depth = 24, fx = -6, bx = 6, x: Extra = {}, up: [V2, V2] = [[6, -34], [-4, -34]], drop: V2 = [4, 3]): PoseSpec {
+  return C(
+    K(0, 0, up[0], up[1], [6, 14], [-3, 13], { bob: 1, hy: -1, ...x }),
+    K(1, drop[0], [fx, depth], [bx, depth], [8, 17], [-4, 16], { bob: drop[1], hy: 1.5, ...x }),
+    K(0, 2, [fx + 2, depth * 0.55], [bx - 2, depth * 0.55], [6, 12], [-4, 12], { bob: 1.5 }),
   );
 }
 
@@ -184,19 +205,29 @@ const spinKick = { sideB_0: AGNI_SPIN, sideB_1: AGNI_SPIN, sideB_2: AGNI_SPIN, s
  */
 const OV_W = (w: number): Extra => ({ wing: w });
 const overseerStrikes = {
-  jab1: C(K(-3, 2, [-4, -26], [-8, -6], [8, 0], [-10, 0], OV_W(0)), K(6, 3, [44, -36], [-10, -4], [14, 0], [-11, 0], { wing: 0.15, tw: -1 }), K(2, 2, [26, -24], [-6, -4], [10, 0], [-10, 0], OV_W(0))),
-  ftilt: C(K(-6, 4, [-10, -14], [-4, -8], [8, 0], [-12, 0], OV_W(0)), K(8, 6, [44, -26], [-14, -10], [20, 0], [-14, 0], { wing: 0.2, tw: -1 }), K(4, 4, [28, -16], [-8, -6], [14, 0], [-12, 0], OV_W(0))),
-  fsmash: C(K(-9, 0, [-8, -64], [2, -60], [6, 0], [-12, 0], { wing: 0.3, hy: -1 }), K(12, 9, [44, -28], [42, -16], [22, 0], [-14, 0], { wing: 0.6, tw: 1.5, hx: 1 }), K(8, 7, [30, -16], [26, -8], [18, 0], [-12, 0], OV_W(0.15))),
+  // jab: a short, upright claw jab snapped out at eye height, the off claw held up guarding the chest
+  jab1: C(K(-3, 2, [-4, -26], [-8, -6], [8, 0], [-10, 0], OV_W(0)), K(4, 1, [40, -44], [16, -30], [11, 0], [-10, 0], { wing: 0.15, tw: -1.5, hx: 1 }), K(1, 1, [24, -32], [10, -24], [9, 0], [-10, 0], OV_W(0))),
+  // ftilt: a long low rake: a deep step in, the claw swept across at the hip, the off claw thrown up behind
+  ftilt: C(K(-6, 4, [-10, -14], [-4, -8], [8, 0], [-12, 0], OV_W(0)), K(10, 10, [44, -6], [-24, -30], [22, 0], [-14, 0], { wing: 0.2, tw: -1, hy: 0.5 }), K(5, 7, [28, -4], [-14, -18], [15, 0], [-12, 0], OV_W(0))),
+  // fsmash: reared right back with both claws lifted high behind the crown, then hammered down together far out in front
+  // off a deep lunge, the body pitching on over them in the follow-through
+  fsmash: C(K(-11, 0, [-14, -66], [-6, -62], [5, 0], [-12, 0], { wing: 0.35, hy: -1.5, bob: -1, tw: 1.5 }), K(14, 12, [46, -4], [40, 4], [22, 0], [-14, 0], { wing: 0.7, tw: 1, hx: 1.5, hy: 1 }), K(11, 11, [40, 8], [32, 12], [20, 0], [-14, 0], { wing: 0.25, hx: 1, hy: 1.5 })),
   dsmash: C(K(0, 0, [6, -58], [-6, -58], [8, 6], [-8, 0], { wing: 0.25, hy: -1 }), K(2, 14, [30, 0], [-32, 2], [16, 0], [-16, 0], { wing: 0.6, hy: 1 }), K(0, 10, [20, -4], [-20, -2], [14, 0], [-14, 0], OV_W(0))),
-  nair: C(K(-2, 4, [-4, -28], [6, -32], [8, 6], [-8, 4], OV_W(0)), K(0, 2, [44, -32], [-44, -28], [10, 8], [-10, 8], { wing: 0.3, tw: 3 }), K(0, 2, [22, -18], [-22, -16], [8, 6], [-8, 4], OV_W(0))),
+  // (the robe rides up with the legs once both feet leave the floor: hero/overseer.ts, so the knees are drawn up under it)
+  nair: C(K(-2, 4, [-4, -28], [6, -32], [6, 13], [-5, 12], OV_W(0)), K(0, 2, [44, -32], [-44, -28], [9, 12], [-8, 13], { wing: 0.3, tw: 3 }), K(0, 2, [22, -18], [-22, -16], [6, 12], [-5, 12], OV_W(0))),
 };
 const overseerVersusStrikes = {
   ...overseerStrikes,
   jab2: C(K(-4, 3, [-6, -10], [-10, -28], [8, 0], [-10, 0], { tw: -1, wing: 0 }), K(6, 4, [10, -14], [50, -30], [16, 0], [-12, 0], { wing: 0.2, tw: 2.5 }), K(3, 3, [8, -10], [30, -20], [12, 0], [-10, 0], { tw: 1, wing: 0 })),
   dtilt: C(K(4, 12, [6, 4], [-8, 2], [10, 0], [-12, 0], OV_W(0)), K(10, 20, [44, -4], [-12, 4], [20, 0], [-14, 0], { wing: 0.15, hy: 1 }), K(5, 14, [26, -2], [-8, 4], [14, 0], [-12, 0], OV_W(0))),
-  dashAttack: C(K(-4, 4, [-8, -10], [-14, -8], [10, 0], [-12, 0], OV_W(0)), K(12, 6, [44, -30], [40, -20], [22, 0], [-16, 4], { wing: 0.3, tw: 1, hx: 1 }), K(6, 4, [26, -18], [20, -10], [14, 0], [-12, 0], OV_W(0))),
+  // dash attack: a gliding ram: crown and shoulder driven in first, both claws swept back along the robe like fins
+  dashAttack: C(K(-4, 4, [-8, -10], [-14, -8], [10, 0], [-12, 0], OV_W(0)), K(14, 6, [-6, -14], [-28, -8], [22, 0], [-18, 6], { wing: 0.4, tw: 2, hx: 2 }), K(6, 4, [6, -12], [-12, -8], [14, 0], [-12, 0], OV_W(0))),
+  uair: tuckLegs(12),
+  // taunt: drawn up tall, one claw raised high with a talon lifted (the count), the other spread wide and low
+  taunt: C(K(-2, 0, [14, -20], [-14, -4], [6, 0], [-6, 0], { aim: 0, wing: 0.3 }), K(-5, 0, [8, -76], [-36, -14], [7, 0], [-7, 0], { aim: 0, wing: 0.9, bob: -1.5, hx: 1, hy: -1 }), K(-3, 0, [10, -60], [-28, -10], [6, 0], [-6, 0], { aim: 0, wing: 0.5 })),
   bair: C(K(4, 2, [6, -14], [8, -12], [6, 6], [-4, 8], { tw: -2, wing: 0 }), K(6, 2, [10, -18], [-46, -28], [8, 6], [-8, 8], { wing: 0.15, tw: 3, hx: -1 }), K(2, 2, [6, -14], [-28, -18], [6, 6], [-6, 8], OV_W(0))),
-  dair: C(K(0, 6, [14, -34], [-14, -34], [6, 8], [-6, 10], { wing: 0, hy: -1 }), K(0, 0, [8, 26], [2, 26], [8, 16], [-6, 14], { wing: 0.2, hy: 1.5 }), K(0, 2, [10, 6], [-4, 6], [6, 10], [-5, 10], OV_W(0))),
+  // both claws raised high, then raked straight down under the body past the drawn-up knees, the robe hauled up with them
+  dair: C(K(0, 6, [14, -34], [-14, -34], [6, 12], [-6, 13], { wing: 0, hy: -1 }), K(0, 2, [-2, 36], [6, 36], [8, 20], [-6, 19], { wing: 0.2, hy: 1.5, bob: 2 }), K(0, 2, [6, 10], [-2, 10], [6, 13], [-5, 13], OV_W(0))),
   // the eye beam: reared back with both claws raised to frame the eye as it charges, then the head thrust forward and the
   // arms flung back by the recoil as it fires
   sideB: C(K(-8, 4, [6, -50], [-4, -48], [12, 0], [-14, 0], { wing: 0.6, hx: -1, hy: -0.5, tw: 1 }), K(9, 8, [-14, -30], [-26, -24], [18, 0], [-16, 0], { wing: 1, hx: 2, hy: 0.5 }), K(2, 4, [8, -22], [-8, -16], [12, 0], [-12, 0], { wing: 0.4 })),
@@ -249,8 +280,9 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     bair: C(K(-2, 0, [6, -14], [6, -16], [5, 12], [0, 14], { tw: 1.5 }), K(8, 0, [10, -12], [-26, -14], [6, 10], [-6, 9], { tw: -3, hx: -1.5 }), K(4, 0, [8, -10], [-12, -10], [6, 10], [-4, 11], { tw: -1 })),
     // uair: both pistons punched straight up
     uair: uairArm(6, -54, true),
-    // dair: the crater stomp: balled up with both fists overhead, then fists and boots driven straight down together
-    dair: C(K(0, 0, [8, -36], [18, -36], [6, 16], [-3, 15], { bob: 1.5, hy: -0.5 }), K(2, 0, [10, 16], [22, 16], [4, -2], [-4, 0], { bob: -1.5, hy: 1.5 }), K(1, 0, [8, 6], [18, 6], [5, 5], [-4, 8])),
+    // dair: the crater hammer: balled up with both fists over the helm, then both pistons rammed straight down under the
+    // tucked boots
+    dair: dairDrive(40, -4, 24, { tw: 2 }, [[8, -36], [18, -36]], [0, 0]),
   },
   vex: {
     // the second slash comes back the other way, rising off the rear hand; the dash attack is a long low slide
@@ -270,7 +302,8 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     fair: fairArm([-10, -28], [19, 10]),
     bair: bairKick(20),
     uair: uairArm(6, -42),
-    dair: dairStomp(),
+    // the knives driven straight down under the tucked knees
+    dair: dairDrive(24),
   },
   nova: {
     jab2: C(K(-2, 1, [4, -6], [-6, -4], [5, 0], [-5, 0], { tw: 1 }), K(5, 3, [16, -20], [-4, -8], [8, 0], [-6, 0], { tw: 2 }), K(2, 2, [8, -12], [-4, -6], [6, 0], [-5, 0])),
@@ -318,7 +351,8 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     fair: fairArm([-6, -6], [22, -8]),
     bair: bairArm(20, -6),
     uair: uairArm(4, -40),
-    dair: dairSlam([2, -30], 16),
+    // the wrench brought down two-handed under the tucked boots
+    dair: dairDrive(22),
   },
   agni: {
     jab3: C(K(-2, 2, [4, -12], [-2, -10], [9, 14], [-6, 0]), K(-5, 1, [-6, -16], [6, -14], [25, 15], [-7, 0], { tw: -1, hx: -0.5 }), K(-1, 1, [2, -12], [-2, -10], [12, 8], [-6, 0])),
@@ -335,6 +369,8 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     ...throwSet(6, -40, 10),
     fair: fairKick(24),
     bair: bairKick(22),
+    // the meteor: knees tucked, both flaming fists hammered straight down beneath them
+    dair: dairDrive(24),
     // uair (Cinder Kick): the short legs cannot reach overhead, so it is a rising knee with the fist driven up past the
     // head (the old flip kick's foot ended up hidden behind the chest)
     uair: C(K(1, 1, [6, -6], [-4, -6], [6, 13], [-2, 12]), K(-3, 0, [8, -46], [-8, -2], [8, 22], [-4, 4], { tw: -1, bob: -1, hy: -1 }), K(-1, 0, [6, -28], [-6, -4], [6, 16], [-3, 8])),
@@ -353,8 +389,9 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     sideB: C(K(-8, 4, [-10, -10], [-2, 0], [10, 0], [-10, 0], { aim: -6, wing: 0.6 }), K(13, 2, [26, -8], [-2, 0], [12, 7], [-14, 9], { aim: 0, wing: 1 }), K(3, 1, [10, -6], [-2, 0], [6, 2], [-6, 2], { aim: -10, wing: 0.5 })),
     nair: nairStar(14, -12),
     fair: fairArm([-6, -14], [22, -8]),
-    // the wing buffet: the spear swept out behind as both wings beat open behind her
-    bair: C(K(-2, 0, [8, -12], [-4, -10], [5, 13], [0, 14], { tw: 1, aim: -100, wing: 0.1 }), K(7, 0, [-2, -12], [8, -12], [5, 12], [-8, 9], { tw: -2.5, hx: -1, aim: 172, wing: 1 }), K(4, 0, [2, -10], [6, -10], [6, 11], [-5, 11], { tw: -1, aim: -150, wing: 0.55 })),
+    // the wing buffet: the spear hand whipped right across behind her so the whole spear thrusts out backward, both
+    // wings beating open behind it
+    bair: C(K(-2, 0, [8, -12], [-4, -10], [5, 13], [0, 14], { tw: 1, aim: -100, wing: 0.1 }), K(7, 0, [-18, -10], [6, -12], [5, 12], [-8, 9], { tw: -2.5, hx: -1, aim: 178, wing: 1 }), K(4, 0, [-8, -10], [6, -10], [6, 11], [-5, 11], { tw: -1, aim: -160, wing: 0.55 })),
     uair: uairArm(4, -36),
     dair: dairSlam([2, -12], 14),
   },
@@ -367,10 +404,12 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     neutralB: shove(18, -12),
     nair: nairStar(20, -10),
     fair: fairArm([-6, -30], [22, 8]),
-    bair: bairKick(22),
+    // the anchor backswing: wound in front of the chest, then whipped round behind him on the forearm, flukes first, with
+    // the back heel kicked out after it
+    bair: C(K(-2, 0, [10, -14], [2, -12], [5, 13], [0, 14], { tw: 1.5 }), K(7, 0, [-22, -10], [-4, -14], [3, 15], [-20, 18], { tw: -2.5, hx: -1 }), K(4, 0, [-12, -8], [-2, -12], [4, 14], [-10, 16], { tw: -1 })),
     uair: uairArm(4, -40, true),
     // the anchor plunge: hauled up overhead in both hands, then driven straight down under the feet
-    dair: C(K(-1, 0, [0, -32], [-4, -30], [6, 10], [-3, 12]), K(2, 0, [2, 8], [-3, 6], [7, 15], [-3, 14], { hy: 1.5 }), K(1, 0, [2, 2], [-3, 0], [6, 10], [-3, 12])),
+    dair: dairDrive(24, -6, 6, {}, [[0, -32], [-4, -30]]),
     // the shark lunge: coiled low, then a jaws-first dive with both claws reaching, the tail end kicked up behind
     sideB: C(K(-7, 7, [-4, -4], [2, -6], [7, 0], [-9, 0], { tw: 1.5 }), K(16, 4, [24, -14], [20, -6], [16, 0], [-16, 8], { tw: -1, hx: 2.5, hy: 0.5 }), K(5, 3, [12, -8], [8, -6], [10, 0], [-9, 0])),
     // the throws are a grappler's: a two-handed heave, a bridging suplex, a squat-and-launch and an overhead pin
@@ -400,10 +439,12 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     upB: C(K(-2, 9, [-6, -4], [6, -4], [7, 0], [-7, 0], { hy: 0.5 }), K(0, -2, [8, -48], [-6, -46], [4, 10], [-4, 10], { bob: -2, hy: -1.5 }), K(0, 0, [6, -32], [-4, -30], [4, 6], [-4, 6])),
     nair: nairStar(18, -8),
     fair: fairArm([-4, -34], [20, 10], {}, 'both'),
-    bair: bairArm(22, -12),
+    // the backhand: the body wrenched round, the front fist pulled in to the chest and the back fist slung far out behind
+    bair: C(K(-2, 0, [4, -10], [8, -14], [5, 13], [0, 14], { tw: 1.5 }), K(5, 0, [-4, -12], [-28, -12], [5, 12], [-8, 10], { tw: -3, hx: -1 }), K(3, 0, [0, -10], [-14, -8], [6, 11], [-5, 11], { tw: -1 })),
     // the crystal horn is a headbutt: arms swept down and back, the crown driven straight up
     uair: uairArm(4, -42, true, { hy: -1.5 }),
-    dair: dairStomp(),
+    // the meteor fist: both fists hauled over the crown, then hammered down beneath the folded legs
+    dair: dairDrive(26),
     utilt: C(K(-2, 6, [4, 2], [-4, 2], [6, 0], [-6, 0], { hy: 0.5 }), K(-3, -1, [6, -42], [-4, -40], [6, 0], [-6, 0], { bob: -1, hy: -1.5 }), K(-1, 1, [6, -24], [-4, -22], [6, 0], [-6, 0])),
     usmash: C(K(-3, 11, [8, 6], [-6, 6], [8, 0], [-8, 0], { hy: 1 }), K(0, -2, [10, -46], [-8, -44], [5, 4], [-5, 6], { bob: -2, hy: -1.5 }), K(0, 2, [8, -26], [-6, -24], [6, 0], [-6, 0], { bob: -0.5 })),
   },
@@ -418,8 +459,8 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     fair: fairArm([-4, -30], [22, 4]),
     bair: bairKick(20),
     uair: uairArm(6, -38, true),
-    // the avalanche kick is a dive: tucked, then the front heel driven down and forward along the dive, arms swept back
-    dair: C(K(-2, 0, [6, -16], [-6, -14], [6, 14], [-3, 13], { tw: 1 }), K(8, 0, [-4, -18], [-10, -14], [10, 2], [-4, 14], { tw: -1, hy: 0.5 }), K(4, 0, [0, -14], [-6, -12], [8, 6], [-4, 12])),
+    // the avalanche: tucked into a ball, then both kunai stabbed straight down beneath the folded legs
+    dair: dairDrive(24),
     // the low sweep: dropped right down onto the back hand, the front leg scything along the floor
     dtilt: C(K(-2, 8, [4, -4], [-4, 4], [8, 0], [-8, 0]), K(5, 13, [6, -6], [-6, 14], [26, 1], [-9, 0], { tw: -1 }), K(2, 9, [4, -4], [-4, 8], [14, 0], [-8, 0])),
     // the substitution: a ninja's hand seal held at the chin while it waits for the hit
@@ -447,8 +488,8 @@ export const POSE_BOOK: Record<string, Record<string, Entry>> = {
     fair: fairKick(18),
     bair: bairKick(20),
     uair: uairArm(4, -42, true),
-    // the drill stomp: balled up, then both boots drilled straight down together, the arms kept tight in a guard
-    dair: C(K(0, 0, [8, -16], [-6, -14], [6, 16], [-3, 15], { bob: 1 }), K(0, 0, [10, -22], [-6, -22], [2, -2], [-2, 0], { bob: -1.5, hy: 1 }), K(0, 0, [8, -16], [-6, -16], [4, 5], [-4, 8])),
+    // the rifle-butt spike: knees snapped up, then the rifle driven stock-first straight down beneath the boots
+    dair: dairDrive(24),
     // the C4: dropped to one knee and the charge slapped onto the floor in front
     downB: C(K(0, 3, [8, -10], [-2, -6], [6, 0], [-6, 0]), K(8, 14, [20, 14], [2, -6], [12, 0], [-10, 0], { hy: 1 }), K(3, 9, [12, 6], [0, -4], [9, 0], [-8, 0])),
   },

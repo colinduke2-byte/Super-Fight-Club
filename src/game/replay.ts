@@ -107,7 +107,7 @@ export function fillReplayInputs(r: Replay, tick: number, out: FighterInput[]): 
  * Bump when the simulation code changes in a way the fighter and stage data cannot show (physics, the knockback formula,
  * item logic...): every older replay is then marked outdated instead of playing back out of step.
  */
-export const REPLAY_ENGINE_REV = 1;
+export const REPLAY_ENGINE_REV = 2;
 
 /** Data keys that only change the look or the words (art, poses, effects, names): changing them keeps old replays playable. */
 const COSMETIC = new Set(['name', 'tagline', 'difficulty', 'sprite', 'fx', 'persona', 'anim', 'pose', 'view', 'look', 'hud', 'background', 'music', 'blurb', 'portrait', 'colors', 'tint']);

@@ -8,7 +8,7 @@ import { session } from '../src/game/session';
 /** The pixel font's letters (art/pixelFont.ts). */
 const CHARS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%!?.,:-+/'()=@*[]<>|_#\"";
 
-/** The ten fighters with a story (the playable Overseer form has a one-way rival but no story mechanic card of its own). */
+/** The fighters with a story (the playable Overseer form has a one-way rival but no story mechanic card of its own). */
 const TEN = () => CHARACTER_LIST.filter((c) => RIVAL[c.id] && c.id !== 'overseer-versus');
 
 const seq = (...v: number[]): (() => number) => {
@@ -18,7 +18,7 @@ const seq = (...v: number[]): (() => number) => {
 
 describe('fighter lore', () => {
   it('every roster fighter has a bio, 3-4 taunts, 3 victory lines and lines for their rival', () => {
-    expect(TEN()).toHaveLength(10);
+    expect(TEN()).toHaveLength(11);
     for (const c of TEN()) {
       const p = c.persona!;
       expect(p.bio?.length ?? 0, c.id).toBeGreaterThan(40);

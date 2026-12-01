@@ -8,7 +8,7 @@ Lowest damage percent (steps of 5) at which the move KOs the victim on Skyline C
 - **best**: the best recovery found: every scripted mix of double-jump timing, side / neutral special, up-special timing and aim (`RecoveryPolicy`) is tried and the KO only counts if all of them fail. This is what a victim who recovers well sees, and the figure the design target is judged on.
 - **strict** (brackets): a KO within 15 frames of hitstun ending (pure launch distance, no recovery at all).
 - **Cell**: `recover` + blast zone (T top, S side, B bottom = launched too far out to make it back) / `best` + zone (`strict`); a single figure when all three agree. `-` = never up to 300%.
-- **Victims**: light gizmo (weight 80), mid nova (100), heavy brick (128). **Centre** = middle of the main platform; **ledge** = 16 px from the right edge, launched outward (backward moves are done with the attacker's back to the ledge).
+- **Victims**: light gizmo (weight 88), mid nova (100), heavy brick (120). **Centre** = middle of the main platform; **ledge** = 16 px from the right edge, launched outward (backward moves are done with the attacker's back to the ledge).
 - **Moves**: the three smashes, the two aerials with the most knockback (spikes excluded), the strongest throw and the ultimate (performed for real with full meter). For multi-hit moves the hardest launcher is used and earlier hit groups add their damage once.
 - **Design target** (`KILL_TARGETS`, `KILL_TARGETS=1 npx vitest run tests/killpercent.test.ts`): strongest move kills a middleweight from centre at 105-130%, typical kill moves at 120-150% (best-recovery rule).
 
@@ -16,99 +16,107 @@ Lowest damage percent (steps of 5) at which the move KOs the victim on Skyline C
 
 | fighter | strongest (non-ult) | typical (median of smashes + best aerial) | f-smash | u-smash | ultimate |
 |---|---|---:|---:|---:|---:|
-| brick | f-smash 115B / 115S (125) | 120 | 115B / 115S (125) | 115T | 0S |
-| vex | f-smash 125T | 145 | 125T | 135T | 60T |
+| brick | f-smash 130B / 130S (140) | 137.5 | 130B / 130S (140) | 135T | 0S |
+| vex | f-smash 120T | 140 | 120T | 130T | 60T |
 | nova | u-smash 130T | 135 | 135B / 135S (145) | 130T | 95B / 120B (145) |
 | gizmo | f-smash 130B / 130S (140) | 145 | 130B / 130S (140) | 135T | 110B / 110S (115) |
 | agni | u-smash 125T | 145 | 135B / 135S (140) | 125T | 145B / 145S (150) |
 | halcyon | u-smash 130T | 142.5 | 135B / 135S (140) | 130T | 60T |
-| riptide | f-smash 125B / 125S (130) | 135 | 125B / 125S (130) | 125T | 60T |
-| obelisk | u-smash 120T | 140 | 130B / 130S (135) | 120T | 70T |
-| rime | f-smash 130B / 130S (140) | 140 | 130B / 130S (140) | 130T | 55T |
+| riptide | f-smash 130B / 130S (135) | 140 | 130B / 130S (135) | 130T | 60T |
+| obelisk | u-smash 115T | 137.5 | 125B / 125S (130) | 115T | 70T |
+| rime | f-smash 125B / 125S (135) | 137.5 | 125B / 125S (135) | 125T | 55T |
 | havoc | u-smash 130T | 150 | 135B / 135S (140) | 130T | 135T |
-| overseer-versus | u-smash 120T | 130 | 125B / 125S (135) | 120T | 65T |
+| meridian | u-smash 120T | 137.5 | 125B / 125S (135) | 120T | 80T |
+| overseer-versus | u-smash 125T | 137.5 | 135B / 135S (140) | 125T | 65T |
 
-Median over all fighters vs nova at centre (best rule): smashes 130%, f-smash 130%, u-smash 130%, d-smash 155%; all non-ultimate moves 150% (CPU-recovery rule: 150%).
+Median over all fighters vs nova at centre (best rule): smashes 135%, f-smash 130%, u-smash 130%, d-smash 155%; all non-ultimate moves 150% (CPU-recovery rule: 150%).
 Blast zone of the strict (pure launch) kills over every non-ultimate cell: top 25%, side 75%, bottom 0%.
 
 ## Every move
 
 | attacker | move | gizmo centre | gizmo ledge | nova centre | nova ledge | brick centre | brick ledge | measured |
 |---|---|---:|---:|---:|---:|---:|---:|---|
-| brick | f-smash | 85S | 60B / 60S (65) | 115B / 115S (125) | 80B / 80B (95) | 150B / 150B (175) | 105B / 105B (140) | hitbox 13.64d 38deg b46 s0.88 |
-| brick | u-smash | 95T | 85T | 115T | 115T | 200T | 185T | hitbox 10.61d 82deg b45 s0.807 |
-| brick | d-smash | 90S | 70S | 125B / 125S (130) | 85B / 85B (100) | 160B / 160B (185) | 115B / 115B (145) | hitbox 9.1d 40deg b46 s0.89 |
-| brick | bair | 100S | 75S | 130B / 130S (135) | 95B / 95S (110) | 165B / 165B (190) | 120B / 120B (150) | hitbox 8.74d 140deg b40 s0.897 |
-| brick | nair | 130S | 100S | 155T | 135B / 135S (140) | 225B / 225S (245) | 170B / 170B (195) | hitbox 5.52d 50deg b42 s0.797 (+1.4% earlier hits) |
-| brick | bthrow | 125S | 95S | 165B / 165S (175) | 120B / 120B (135) | 210B / 210B (245) | 155B / 155B (195) | hitbox 6.97d 140deg b46 s0.678 |
+| brick | f-smash | 115S | 90S | 130B / 130S (140) | 95B / 95B (110) | 155B / 155B (180) | 110B / 110B (145) | hitbox 13.64d 38deg b46 s0.88 |
+| brick | u-smash | 120T | 110T | 135T | 135T | 210T | 190T | hitbox 10.61d 82deg b45 s0.807 |
+| brick | d-smash | 120S | 95S | 140B / 140S (145) | 100B / 100B (115) | 165B / 165B (190) | 120B / 120B (150) | hitbox 9.1d 40deg b46 s0.89 |
+| brick | bair | 125S | 100S | 145B / 145S (150) | 105B / 105B (120) | 170B / 170B (195) | 125B / 125B (155) | hitbox 9.5d 140deg b40 s0.897 |
+| brick | nair | 165S | 130S | 175T | 150B / 150S (155) | 230B / 230S (250) | 170B / 170B (200) | hitbox 6d 50deg b42 s0.797 (+1.6% earlier hits) |
+| brick | bthrow | 165S | 130S | 190B / 190S (195) | 135B / 135B (155) | 220B / 220B (250) | 160B / 160B (200) | hitbox 7.58d 140deg b46 s0.678 |
 | brick | ultimate | 0S | 0S | 0S | 0S | 0S | 0S | cinematic, 30d total |
-| vex | f-smash | 100S | 75S | 125T | 105B / 105S (110) | 185B / 185S (200) | 135B / 135B (160) | hitbox 12.06d 50deg b52.3 s0.994 (+6.5% earlier hits) |
-| vex | u-smash | 110T | 110T | 135T | 135T | 225T | 225T | hitbox 13.11d 88deg b38 s0.85 |
-| vex | d-smash | 120S | 95S | 155B / 155S (160) | 115B / 115B (130) | 195B / 195B (220) | 145B / 145B (180) | hitbox 10.92d 40deg b36.7 s0.89 |
-| vex | bair | 130S | 100S | 165B / 165S (170) | 120B / 120B (140) | 205B / 205B (235) | 155B / 155B (190) | hitbox 9.97d 140deg b35 s0.82 |
-| vex | fair | 130S | 100S | 170B / 170S (180) | 125B / 125B (145) | 215B / 215B (245) | 160B / 160B (200) | hitbox 10.5d 40deg b39 s0.77 |
-| vex | bthrow | 140S | 105S | 195S | 135B / 135B (150) | 245B / 245B (280) | 180B / 180B (220) | hitbox 7.35d 135deg b54.3 s0.679 |
-| vex | ultimate | 35T | 15S | 60T | 50S | 150B / 150S (165) | 90B / 90B (115) | cinematic, 34.5d total |
-| nova | f-smash | 105S | 75B / 75S (80) | 135B / 135S (145) | 95B / 95B (115) | 175B / 175B (205) | 130B / 130B (165) | hitbox 17.3d 38deg b41.8 s0.856 |
-| nova | u-smash | 105T | 95T | 130T | 130T | 215T | 200T | hitbox 13.6d 82deg b40 s0.85 |
-| nova | d-smash | 110T | 100T | 135T | 125T / 130T | 230T | 215T | hitbox 12.36d 75deg b40 s0.834 |
-| nova | bair | 115S | 85S | 150B / 150S (155) | 105B / 105B (125) | 185B / 185B (215) | 140B / 140B (175) | hitbox 9.89d 140deg b41.4 s0.871 |
-| nova | fair | 110S | 85S | 145B / 145S (155) | 105B / 105B (120) | 185B / 185B (215) | 135B / 135B (170) | hitbox 13.6d 38deg b40 s0.85 |
-| nova | uthrow | 115T | 115T | 145T | 145T | 255T | 255T | hitbox 4.94d 88deg b54.8 s0.685 |
-| nova | ultimate | 85B / 85S (95) | 20B / 40B (65) | 95B / 120B (145) | 45B / 70B (105) | 160B / 175B (215) | 115B / 120B (165) | performed at 40px |
-| gizmo | f-smash | 100S | 70B / 70S (75) | 130B / 130S (140) | 90B / 90B (110) | 165B / 165B (190) | 120B / 120B (155) | hitbox 13.2d 38deg b43.6 s0.92 |
-| gizmo | u-smash | 110T | 110T | 135T | 135T | 225T | 225T | hitbox 9.68d 90deg b38 s0.833 |
-| gizmo | d-smash | 125S | 95S | 155B / 155S (165) | 115B / 115B (135) | 195B / 195B (230) | 145B / 145B (185) | hitbox 7.92d 38deg b36.4 s0.831 |
-| gizmo | bair | 130S | 105S | 170B / 170S (180) | 125B / 125B (145) | 215B / 215B (245) | 160B / 160B (200) | hitbox 8.87d 140deg b38 s0.784 |
-| gizmo | fair | 175S | 140S | 225B / 225S (235) | 165B / 165B (190) | 280B / 280B (-) | 210B / 210B (260) | hitbox 5.05d 40deg b38 s0.608 (+1.2% earlier hits) |
-| gizmo | bthrow | 140S | 105S | 170T | 145S | 245B / 250S (270) | 180B / 180B (215) | hitbox 6.9d 130deg b55.4 s0.755 |
-| gizmo | ultimate | 80S | 55S | 110B / 110S (115) | 70B / 70B (90) | 145B / 145B (170) | 100B / 100B (135) | transform, then mech_punch: hitbox 10.47d 38deg b58 s0.95 |
-| agni | f-smash | 100S | 75S | 135B / 135S (140) | 95B / 95B (110) | 170B / 170B (195) | 125B / 125B (155) | hitbox 13.47d 40deg b44 s0.92 |
-| agni | u-smash | 100T | 100T | 125T | 125T | 215T | 215T | hitbox 12.68d 88deg b42 s0.85 |
-| agni | d-smash | 120S | 90B / 90S (95) | 155B / 155S (165) | 115B / 115B (130) | 195B / 195B (225) | 145B / 145B (185) | hitbox 10.73d 38deg b38 s0.823 |
-| agni | bair | 120S | 95S | 155B / 155S (165) | 115B / 115B (130) | 195B / 195B (225) | 145B / 145B (180) | hitbox 9.76d 140deg b38 s0.85 |
-| agni | fair | 165S | 130S | 215S | 160B / 160B (175) | 265B / 265B (295) | 200B / 200B (240) | hitbox 8.78d 45deg b34 s0.7 |
-| agni | fthrow | 145S | 110S | 195B / 195S (200) | 140B / 140B (160) | 245B / 245B (280) | 180B / 180B (225) | hitbox 6.83d 42deg b49.2 s0.662 |
-| agni | ultimate | 105S | 75S | 145B / 145S (150) | 95B / 95B (115) | 185B / 185B (215) | 130B / 130B (170) | performed at 40px |
-| halcyon | f-smash | 100S | 80S | 135B / 135S (140) | 95B / 95B (110) | 170B / 170B (195) | 125B / 125B (155) | hitbox 16.08d 40deg b37 s0.95 |
-| halcyon | u-smash | 105T | 105T | 130T | 130T | 220T | 220T | hitbox 12.96d 88deg b37 s0.85 |
-| halcyon | d-smash | 130S | 100S | 170B / 170S (175) | 125B / 125B (140) | 215B / 215B (240) | 160B / 160B (195) | hitbox 10.89d 361deg b38 s0.82 |
-| halcyon | bair | 115S | 90S | 150B / 150S (155) | 105B / 105B (125) | 185B / 185B (215) | 140B / 140B (175) | hitbox 11.54d 140deg b38 s0.88 |
-| halcyon | fair | 145S | 110B / 110S (115) | 185B / 185S (195) | 135B / 135B (155) | 230B / 230B (265) | 170B / 170B (215) | hitbox 10.99d 38deg b34 s0.72 |
-| halcyon | fthrow | 150S | 115S | 195B / 195S (200) | 140B / 140B (160) | 245B / 245B (275) | 180B / 180B (225) | hitbox 7.31d 40deg b42 s0.68 |
-| halcyon | ultimate | 35T | 35T | 60T | 60T | 180T | 145B / 150S (165) | cinematic, 35.9d total |
-| riptide | f-smash | 95S | 75S | 125B / 125S (130) | 90B / 90B (105) | 160B / 160B (185) | 120B / 120B (150) | hitbox 13.82d 40deg b40 s0.968 |
-| riptide | u-smash | 100T | 100T | 125T | 125T | 210T | 210T | hitbox 12.48d 90deg b44 s0.824 |
-| riptide | d-smash | 135S | 105S | 175B / 175S (180) | 130B / 130B (145) | 220B / 220B (250) | 165B / 165B (200) | hitbox 10.56d 42deg b38 s0.762 |
-| riptide | bair | 110S | 90S | 145B / 145S (150) | 105B / 105B (120) | 185B / 185B (210) | 135B / 135B (170) | hitbox 9.12d 140deg b38 s0.886 |
-| riptide | fair | 160S | 125S | 200T | 160B / 160S (165) | 260B / 265S (285) | 195B / 195B (230) | hitbox 9.03d 48deg b34 s0.742 |
-| riptide | bthrow | 140S | 110S | 190S | 135B / 135B (150) | 235B / 235B (260) | 175B / 175B (210) | hitbox 8.76d 135deg b42 s0.742 |
-| riptide | ultimate | 35S | 5S | 60T | 40B / 40S (45) | 135B / 135S (150) | 75B / 75B (105) | cinematic, 35.9d total |
-| obelisk | f-smash | 95S | 75S | 130B / 130S (135) | 90B / 90B (105) | 165B / 165B (185) | 120B / 120B (150) | hitbox 15.5d 40deg b40 s0.99 |
-| obelisk | u-smash | 95T | 95T | 120T | 120T | 200T | 200T | hitbox 14d 90deg b41 s0.92 |
-| obelisk | d-smash | 120S | 90S | 155B / 155S (160) | 115B / 115B (130) | 200B / 200B (225) | 150B / 150B (180) | hitbox 12d 42deg b41 s0.86 |
-| obelisk | bair | 115S | 90S | 150B / 150S (160) | 110B / 110B (125) | 190B / 190B (220) | 145B / 145B (175) | hitbox 10.67d 140deg b38 s0.886 |
-| obelisk | fair | 145S | 115S | 195S | 140B / 140B (155) | 240B / 240B (265) | 180B / 180B (215) | hitbox 10.48d 45deg b36 s0.783 |
-| obelisk | uthrow | 125T | 125T | 155T | 155T | 265T | 265T | hitbox 6.37d 90deg b52 s0.68 |
-| obelisk | ultimate | 30S | 0S | 70T | 30B / 30B (40) | 125B / 130S (150) | 70B / 70B (100) | cinematic, 33d total |
-| rime | f-smash | 100S | 75S | 130B / 130S (140) | 95B / 95B (110) | 165B / 165B (190) | 120B / 120B (155) | hitbox 15.57d 38deg b32 s0.98 (+4% earlier hits) |
-| rime | u-smash | 105T | 105T | 130T | 130T | 215T | 215T | hitbox 17.79d 88deg b34 s0.873 |
-| rime | d-smash | 130S | 100S | 170B / 170S (175) | 125B / 125B (140) | 210B / 210B (240) | 160B / 160B (195) | hitbox 12.6d 361deg b34 s0.86 |
-| rime | bair | 115S | 90S | 150B / 150S (155) | 110B / 110B (125) | 190B / 190B (215) | 140B / 140B (175) | hitbox 12.95d 140deg b34 s0.89 |
-| rime | uair | 170T | 170T | 210T | 210T | - | - | hitbox 5.2d 85deg b34 s0.582 (+2% earlier hits) |
-| rime | bthrow | 150S | 115S | 205S | 145B / 145B (160) | 260B / 260B (290) | 190B / 190B (235) | hitbox 11.42d 135deg b48 s0.66 |
-| rime | ultimate | 30T | 30T | 55T | 55T | 170T | 160B / 170T | cinematic, 36d total |
-| havoc | f-smash | 100S | 80S | 135B / 135S (140) | 95B / 95B (110) | 170B / 170B (195) | 125B / 125B (155) | projectile rocket 14d 40deg b38 s0.95 |
-| havoc | u-smash | 105T | 105T | 130T | 130T | 220T | 220T | projectile mortar 13d 88deg b40 s0.837 |
-| havoc | d-smash | 125S | 95S | 165S | 120B / 120B (135) | 205B / 205B (230) | 155B / 155B (185) | hitbox 10d 361deg b38 s0.86 |
-| havoc | bair | 130S | 105S | 165B / 165S (175) | 125B / 125B (140) | 210B / 210B (235) | 155B / 155B (195) | hitbox 9.7d 140deg b34 s0.82 |
-| havoc | uair | 130T | 130T | 160T | 160T | 255T | 255T | hitbox 9.21d 88deg b34 s0.75 |
-| havoc | fthrow | 150S | 115S | 200B / 200S (210) | 140B / 140B (165) | 255B / 255B (290) | 185B / 185B (235) | hitbox 7.76d 40deg b50 s0.62 |
-| havoc | ultimate | 95T | 100T | 135T | 125T / 130T | 210T | 215T | performed at 40px |
-| overseer-versus | f-smash | 95S | 70S | 125B / 125S (135) | 90B / 90B (105) | 165B / 165B (190) | 120B / 120B (150) | hitbox 15d 40deg b46 s0.9 |
-| overseer-versus | u-smash | 95T | 95T | 120T | 120T | 210T | 210T | hitbox 13d 88deg b42 s0.84 |
-| overseer-versus | d-smash | 105S | 80S | 135B / 135S (145) | 95B / 95B (115) | 175B / 175B (205) | 125B / 125B (165) | hitbox 11d 35deg b40 s0.84 |
-| overseer-versus | bair | 105S | 85S | 140B / 140S (145) | 100B / 100B (115) | 175B / 175B (200) | 130B / 130B (165) | hitbox 10.67d 140deg b38 s0.9 |
-| overseer-versus | fair | 125S | 95S | 165S | 120B / 120B (130) | 205B / 205B (230) | 155B / 155B (185) | hitbox 11.64d 45deg b36 s0.85 |
-| overseer-versus | bthrow | 135S | 105S | 180B / 180S (190) | 130B / 130B (150) | 230B / 230B (260) | 170B / 170B (210) | hitbox 7.27d 140deg b46 s0.68 |
-| overseer-versus | ultimate | 40T | 35T | 65T | 65T | 120T | 105T | performed at 40px |
+| vex | f-smash | 110S | 85S | 120T | 100S | 160B / 165S (175) | 115B / 115B (140) | hitbox 12.06d 50deg b52.3 s0.994 (+6.5% earlier hits) |
+| vex | u-smash | 115T | 115T | 130T | 130T | 200T | 200T | hitbox 13.11d 88deg b38 s0.85 |
+| vex | d-smash | 130S | 105S | 150B / 150S (155) | 110B / 110B (125) | 170B / 170B (195) | 130B / 130B (160) | hitbox 10.92d 40deg b36.7 s0.89 |
+| vex | bair | 145S | 115S | 165B / 165S (175) | 120B / 120B (140) | 190B / 190B (215) | 145B / 145B (175) | hitbox 9.5d 140deg b35 s0.82 |
+| vex | fair | 150S | 120S | 170B / 170S (180) | 125B / 125B (145) | 200B / 200B (225) | 145B / 145B (185) | hitbox 10d 40deg b39 s0.77 |
+| vex | bthrow | 165S | 125S | 195S | 135B / 135B (150) | 225B / 225B (255) | 165B / 165B (205) | hitbox 7d 135deg b54.3 s0.679 |
+| vex | ultimate | 45T | 30S | 60T | 50S | 130B / 130S (145) | 70B / 75B (100) | cinematic, 34.5d total |
+| nova | f-smash | 120S | 95S | 135B / 135S (145) | 95B / 95B (115) | 160B / 160B (190) | 115B / 115B (150) | hitbox 17.3d 38deg b41.8 s0.856 |
+| nova | u-smash | 115T | 105T | 130T | 130T | 200T | 185T | hitbox 13.6d 82deg b40 s0.85 |
+| nova | d-smash | 120T | 110T / 115T | 135T | 125T / 130T | 210T | 195T | hitbox 12.36d 75deg b40 s0.834 |
+| nova | bair | 130S | 100S | 150B / 150S (155) | 105B / 105B (125) | 170B / 170B (195) | 125B / 125B (160) | hitbox 9.89d 140deg b41.4 s0.871 |
+| nova | fair | 130S | 100S | 145B / 145S (155) | 105B / 105B (120) | 170B / 170B (195) | 120B / 120B (155) | hitbox 13.6d 38deg b40 s0.85 |
+| nova | uthrow | 130T | 130T | 145T | 145T | 235T | 235T | hitbox 4.94d 88deg b54.8 s0.685 |
+| nova | ultimate | 105B / 105S (115) | 35B / 55B (85) | 95B / 120B (145) | 45B / 70B (105) | 155B / 160B (195) | 100B / 105B (150) | performed at 40px |
+| gizmo | f-smash | 115S | 90S | 130B / 130S (140) | 90B / 90B (110) | 150B / 150B (175) | 110B / 110B (140) | hitbox 13.2d 38deg b43.6 s0.92 |
+| gizmo | u-smash | 120T | 120T | 135T | 135T | 210T | 210T | hitbox 9.68d 90deg b38 s0.833 |
+| gizmo | d-smash | 140S | 110S | 155B / 155S (165) | 115B / 115B (135) | 180B / 180B (210) | 135B / 135B (170) | hitbox 7.92d 38deg b36.4 s0.831 |
+| gizmo | bair | 150S | 120S | 170B / 170S (180) | 125B / 125B (145) | 195B / 195B (225) | 150B / 150B (185) | hitbox 7.92d 140deg b38 s0.784 |
+| gizmo | fair | 200S | 160S | 225B / 225S (235) | 165B / 165B (190) | 260B / 260B (295) | 195B / 195B (240) | hitbox 4.51d 40deg b38 s0.608 (+1.1% earlier hits) |
+| gizmo | bthrow | 155T | 125S | 170T | 140B / 140S (150) | 225B / 230S (245) | 165B / 165B (195) | hitbox 6.16d 130deg b55.4 s0.755 |
+| gizmo | ultimate | 95S | 70S | 110B / 110S (115) | 70B / 70B (90) | 130B / 130B (155) | 90B / 90B (120) | transform, then mech_punch: hitbox 10.47d 38deg b58 s0.95 |
+| agni | f-smash | 115S | 90S | 135B / 135S (140) | 95B / 95B (110) | 155B / 155B (180) | 115B / 115B (145) | hitbox 13.47d 40deg b44 s0.92 |
+| agni | u-smash | 110T | 110T | 125T | 125T | 195T | 195T | hitbox 12.68d 88deg b42 s0.85 |
+| agni | d-smash | 140S | 110S | 155B / 155S (165) | 115B / 115B (130) | 180B / 180B (210) | 130B / 130B (170) | hitbox 10.73d 38deg b38 s0.823 |
+| agni | bair | 135S | 110S | 155B / 155S (165) | 115B / 115B (130) | 180B / 180B (205) | 135B / 135B (165) | hitbox 9.76d 140deg b38 s0.85 |
+| agni | fair | 185S | 150S | 215S | 160B / 160B (175) | 245B / 245B (275) | 185B / 185B (225) | hitbox 8.78d 45deg b34 s0.7 |
+| agni | fthrow | 170S | 130S | 195B / 195S (200) | 140B / 140B (160) | 225B / 225B (260) | 165B / 165B (205) | hitbox 6.83d 42deg b49.2 s0.662 |
+| agni | ultimate | 120S | 90S | 145B / 145S (150) | 95B / 95B (115) | 170B / 170B (195) | 120B / 120B (155) | performed at 40px |
+| halcyon | f-smash | 115S | 90S | 135B / 135S (140) | 95B / 95B (110) | 155B / 155B (180) | 115B / 115B (145) | hitbox 16.08d 40deg b37 s0.95 |
+| halcyon | u-smash | 120T | 120T | 130T | 130T | 200T | 200T | hitbox 12.96d 88deg b37 s0.85 |
+| halcyon | d-smash | 150S | 115S | 170B / 170S (175) | 125B / 125B (140) | 200B / 200B (225) | 150B / 150B (180) | hitbox 10.89d 361deg b38 s0.82 |
+| halcyon | bair | 130S | 105S | 150B / 150S (155) | 110B / 110B (125) | 170B / 170B (195) | 130B / 130B (160) | hitbox 10.89d 140deg b38 s0.88 |
+| halcyon | fair | 165S | 130S | 185B / 185S (195) | 135B / 135B (155) | 210B / 210B (245) | 155B / 155B (200) | hitbox 10.37d 38deg b34 s0.72 |
+| halcyon | fthrow | 170S | 135S | 195B / 195S (200) | 140B / 140B (160) | 225B / 225B (255) | 165B / 165B (205) | hitbox 6.9d 40deg b42 s0.68 |
+| halcyon | ultimate | 45T | 45T | 60T | 60T | 160T | 125B / 130S (145) | cinematic, 35.9d total |
+| riptide | f-smash | 115S | 90S | 130B / 130S (135) | 95B / 95S (105) | 150B / 150B (175) | 110B / 110B (140) | hitbox 13.82d 40deg b40 s0.968 |
+| riptide | u-smash | 115T | 115T | 130T | 130T | 200T | 200T | hitbox 12.48d 90deg b44 s0.824 |
+| riptide | d-smash | 155S | 125S | 180B / 180S (185) | 130B / 130B (150) | 205B / 205B (235) | 155B / 155B (190) | hitbox 10.56d 42deg b38 s0.762 |
+| riptide | bair | 130S | 105S | 150B / 150S (155) | 110B / 110B (125) | 170B / 170B (195) | 130B / 130B (160) | hitbox 9.6d 140deg b38 s0.886 |
+| riptide | fair | 185S | 145S | 205T | 160B / 160B (170) | 245B / 245S (270) | 185B / 185B (220) | hitbox 9.5d 48deg b34 s0.742 |
+| riptide | bthrow | 165S | 130S | 190B / 190S (195) | 140B / 140B (155) | 220B / 220B (250) | 165B / 165B (200) | hitbox 9.22d 135deg b42 s0.742 |
+| riptide | ultimate | 45T | 20S | 60T | 40B / 40S (45) | 115B / 120S (135) | 60B / 60B (90) | cinematic, 35.9d total |
+| obelisk | f-smash | 110S | 85S | 125B / 125S (130) | 90B / 90B (105) | 145B / 145B (170) | 105B / 105B (135) | hitbox 15.5d 40deg b40 s0.99 |
+| obelisk | u-smash | 105T | 105T | 115T | 115T | 180T | 180T | hitbox 14d 90deg b41 s0.92 |
+| obelisk | d-smash | 135S | 105S | 150B / 150S (160) | 110B / 110B (125) | 175B / 175B (200) | 130B / 130B (165) | hitbox 12d 42deg b41 s0.86 |
+| obelisk | bair | 130S | 105S | 150B / 150S (155) | 105B / 105B (125) | 170B / 170B (195) | 125B / 125B (160) | hitbox 11d 140deg b38 s0.886 |
+| obelisk | fair | 160S | 130S | 190S | 140B / 140S (150) | 215B / 215B (240) | 160B / 160B (195) | hitbox 10.8d 45deg b36 s0.783 |
+| obelisk | uthrow | 135T | 135T | 150T | 150T | 240T | 240T | hitbox 6.57d 90deg b52 s0.68 |
+| obelisk | ultimate | 50S | 20S | 70T | 30B / 30B (40) | 105B / 110S (130) | 55B / 55B (85) | cinematic, 33d total |
+| rime | f-smash | 110S | 85S | 125B / 125S (135) | 90B / 90B (105) | 145B / 145B (170) | 105B / 105B (135) | hitbox 15.57d 38deg b32 s0.98 (+4% earlier hits) |
+| rime | u-smash | 115T | 115T | 125T | 125T | 195T | 195T | hitbox 17.79d 88deg b34 s0.873 |
+| rime | d-smash | 145S | 115S | 165B / 165S (170) | 125B / 125S (135) | 190B / 190B (215) | 145B / 145B (175) | hitbox 12.6d 361deg b34 s0.86 |
+| rime | bair | 135S | 105S | 150B / 150S (160) | 110B / 110B (125) | 175B / 175B (200) | 130B / 130B (160) | hitbox 11.77d 140deg b34 s0.89 |
+| rime | uair | 190T | 190T | 210T | 210T | - | - | hitbox 4.73d 85deg b34 s0.582 (+1.8% earlier hits) |
+| rime | bthrow | 175S | 135S | 205S | 145B / 145B (160) | 240B / 240B (270) | 175B / 175B (215) | hitbox 10.38d 135deg b48 s0.66 |
+| rime | ultimate | 40T | 40T | 55T | 55T | 150T | 140B / 150T | cinematic, 36d total |
+| havoc | f-smash | 120S | 90S | 135B / 135S (140) | 95B / 95B (110) | 155B / 155B (180) | 115B / 115B (145) | projectile rocket 14d 40deg b38 s0.95 |
+| havoc | u-smash | 115T | 115T | 130T | 130T | 200T | 200T | projectile mortar 13d 88deg b40 s0.837 |
+| havoc | d-smash | 145S | 110S | 165S | 120B / 120B (135) | 190B / 190B (215) | 140B / 140B (170) | hitbox 10d 361deg b38 s0.86 |
+| havoc | bair | 145S | 115S | 165B / 165S (175) | 120B / 120B (140) | 190B / 190B (220) | 145B / 145B (180) | hitbox 10d 140deg b34 s0.82 |
+| havoc | uair | 140T | 140T | 160T | 160T | 240T | 240T | hitbox 9.5d 88deg b34 s0.75 |
+| havoc | fthrow | 175S | 135S | 200B / 200S (210) | 140B / 140B (165) | 230B / 230B (265) | 170B / 170B (215) | hitbox 8d 40deg b50 s0.62 |
+| havoc | ultimate | 110T | 110T | 135T | 125T / 130T | 195T | 200T | performed at 40px |
+| meridian | f-smash | 110S | 85S | 125B / 125S (135) | 90B / 90B (105) | 145B / 145B (170) | 105B / 105B (135) | hitbox 18.1d 38deg b38 s0.95 |
+| meridian | u-smash | 110T | 110T | 120T | 120T | 185T | 185T | hitbox 17.2d 88deg b36 s0.9 |
+| meridian | d-smash | 135B / 135B (145) | 105B / 105B (110) | 150B / 150B (170) | 105B / 105B (135) | 180B / 180B (220) | 130B / 130B (175) | hitbox 14.1d 150deg b32 s0.7 (+13.4% earlier hits) |
+| meridian | bair | 130S | 105S | 150B / 150S (155) | 110B / 110B (125) | 170B / 170B (195) | 130B / 130B (160) | hitbox 13.4d 140deg b36 s0.88 |
+| meridian | fair | 165S | 135S | 190B / 190S (195) | 140B / 140B (160) | 215B / 215B (245) | 165B / 165B (200) | hitbox 10.1d 40deg b32 s0.74 |
+| meridian | bthrow | 165S | 125S | 190B / 190S (195) | 135B / 135B (155) | 220B / 220B (250) | 160B / 160B (200) | hitbox 9.4d 140deg b48 s0.66 |
+| meridian | ultimate | 70T | 40S | 80T | 60B / 60S (65) | 140B / 145S (160) | 80B / 80B (110) | cinematic, 36d total |
+| overseer-versus | f-smash | 115S | 90S | 135B / 135S (140) | 95B / 95S (110) | 155B / 155B (180) | 110B / 110B (145) | hitbox 15d 40deg b46 s0.9 |
+| overseer-versus | u-smash | 115T | 115T | 125T | 125T | 200T | 200T | hitbox 13d 88deg b42 s0.84 |
+| overseer-versus | d-smash | 125S | 100S | 140B / 140S (150) | 100B / 100B (120) | 165B / 165B (195) | 120B / 120B (155) | hitbox 11d 35deg b40 s0.84 |
+| overseer-versus | bair | 130S | 100S | 145B / 145S (150) | 105B / 105B (120) | 170B / 170B (195) | 125B / 125B (155) | hitbox 11d 140deg b38 s0.9 |
+| overseer-versus | fair | 145S | 115S | 170S | 125B / 125B (135) | 195B / 195B (220) | 145B / 145B (180) | hitbox 12d 45deg b36 s0.85 |
+| overseer-versus | bthrow | 165S | 130S | 185B / 185S (195) | 135B / 135B (155) | 215B / 215B (250) | 160B / 160B (200) | hitbox 7.5d 140deg b46 s0.68 |
+| overseer-versus | ultimate | 50T | 45T | 65T | 65T | 105T | 95T | performed at 40px |

@@ -29,7 +29,7 @@ const behavior: CharacterBehavior = {
 /** Only the rows she uses (`grab` is the hold pose while she has someone grabbed) (every attack has its own pose row), so the big frames stay within the texture budget. */
 function halcyonAnimations(): CharacterData['sprite']['animations'] {
   const std = standardAnimations(['glide']);
-  const keep = ['idle', 'run', 'walk', 'dash', 'skid', 'crouch', 'jump', 'fall', 'glide', 'ledge', 'hurt', 'hurtL', 'hurtU', 'hurtD', 'down', 'ko', 'roll', 'held', 'shield', 'dodge', 'grab'];
+  const keep = ['idle', 'run', 'walk', 'dash', 'skid', 'crouch', 'jump', 'fall', 'glide', 'ledge', 'hurt', 'hurtL', 'hurtU', 'hurtD', 'teeter', 'footstooled', 'down', 'ko', 'roll', 'held', 'shield', 'dodge', 'grab'];
   const out: CharacterData['sprite']['animations'] = {};
   for (const k of keep) out[k] = std[k];
   out.jump = { frames: 3, fps: 10, loop: true }; // wing flap cycle

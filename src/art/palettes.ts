@@ -20,6 +20,7 @@ export const OUTFIT_NAMES: Record<string, string[]> = {
   havoc: ['STANDARD', 'SNIPER', 'COMMANDO'],
   rime: ['STANDARD', 'KITSUNE', 'YETI'],
   halcyon: ['STANDARD', 'VALKYRIE', 'RAVEN'],
+  meridian: ['STANDARD', 'SOLSTICE', 'ECLIPSE'],
 };
 
 /**
@@ -117,6 +118,15 @@ export const ALT_LOOKS: Record<string, AltLook[]> = {
     { armor: '#d8a83a', armorDark: '#6a4a14', accent: '#ff5a3a', name: 'GOLDEN', outfit: 1 },
     { armor: '#2a2a34', armorDark: '#0e0e14', accent: '#ff3a5a', name: 'RAVEN', outfit: 2 },
     { armor: '#3a2a5a', armorDark: '#16102a', accent: '#7affd8', name: 'NIGHT', outfit: 2 },
+  ],
+  meridian: [
+    { armor: '#2e3350', armorDark: '#12142a', accent: '#8ad0ff', name: 'MOONLIT' },
+    { armor: '#d8a0a0', armorDark: '#5a2430', accent: '#ffe08a', name: 'DUSK' },
+    { armor: '#a8d8b8', armorDark: '#24503a', accent: '#fff0a0', name: 'VERDANT' },
+    { armor: '#e8e4dc', armorDark: '#6a5a3a', accent: '#ffb83a', name: 'SUNFORGED', outfit: 1 },
+    { armor: '#9aa6c0', armorDark: '#2a3048', accent: '#ff6a4a', name: 'STEEL DAWN', outfit: 1 },
+    { armor: '#3a3a48', armorDark: '#101018', accent: '#ff8a3a', name: 'CORONA', outfit: 2 },
+    { armor: '#4a3a6a', armorDark: '#160e2a', accent: '#c88aff', name: 'UMBRA', outfit: 2 },
   ],
 };
 

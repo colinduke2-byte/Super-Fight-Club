@@ -23,8 +23,9 @@ describe('arcade ladder', () => {
       expect(firsts).not.toContain(c.id);
       // with the brawl, a run meets every other roster fighter
       const met = new Set([0, 1, 2, 4, 5, 6, 7].flatMap((i) => l.fights[i].opponents.map((o) => o.character)));
-      // (the playable Overseer's run meets all ten; the core fighters meet the other nine and the Overseer as the boss)
-      expect(met.size).toBe(c.id === 'overseer-versus' ? CHARACTER_LIST.length - 1 : 9);
+      // (the playable Overseer's run meets the ten original core fighters; the original core fighters meet the other nine
+      // and the Overseer as the boss; Meridian, added later with no slot left in the older routes, meets all ten of them)
+      expect(met.size).toBe(c.id === 'overseer-versus' || c.id === 'meridian' ? 10 : 9);
       expect(met.has(c.id)).toBe(false);
     });
   }

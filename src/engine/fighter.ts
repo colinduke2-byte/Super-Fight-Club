@@ -201,6 +201,28 @@ const SPOTDODGE_INVULN: [number, number] = [2, 20];
 const ROLL_FRAMES = 32;
 const ROLL_INVULN: [number, number] = [3, 22];
 const ROLL_SPEED = 3.4;
+/** Roll travel window (frames of the roll at ROLL_SPEED; it then brakes). Scales with a fighter's rollFrames like the invuln. */
+const ROLL_MOVE: [number, number] = [4, 24];
+/**
+ * Per-fighter defensive stats (CharacterStats rollFrames / rollSpeed / spotdodgeFrames / airDodgeSpeed / shieldSize). Absent
+ * fields fall back to the constants above, so fighters without them behave and hash exactly as before. A changed roll or spot
+ * dodge duration scales its intangibility (and roll travel) window proportionally: frame f of the default window becomes
+ * round(f * frames / default), so the window keeps the same share of the dodge.
+ */
+const scaleWindow = (w: readonly [number, number], frames: number, base: number): [number, number] =>
+  frames === base ? [w[0], w[1]] : [Math.round((w[0] * frames) / base), Math.round((w[1] * frames) / base)];
+/** Jab reset: a weak hit on a fighter lying 'downed' forces it up (no launch). false = every hit on a downed fighter launches. */
+export const JAB_RESET = true;
+/** Max damage (the hit's own %, before the match damage ratio) of a hit that jab resets instead of launching. */
+export const JAB_RESET_MAX_DAMAGE = 7;
+/** Max base (or set) knockback of a hit that jab resets: jab finishers, shoves (burst) and bumps launch as usual. */
+export const JAB_RESET_MAX_BASE = 32;
+/** Jab resets before the fighter next gets to act (see JAB_KEEP); the next weak hit launches as usual. */
+export const JAB_RESET_MAX = 2;
+/** States that keep the jab reset count: the fighter has not been able to act since its last reset. Any other state clears it. */
+const JAB_KEEP: ReadonlySet<FighterState> = new Set<FighterState>(['downed', 'landing', 'hitstun', 'grabbed', 'frozen', 'stunned']);
+/** Non-actionable frames of the forced stand-up (the 'landing' state, no invulnerability), then idle. */
+export const JAB_RESET_FRAMES = 20;
 const SHIELDBREAK_FRAMES = 200;
 /** Shieldstun per point of damage from an aerial (grounded moves: 0.5 per point + 3). */
 const AERIAL_SHIELDSTUN_PER_DAMAGE = 0.33;
@@ -221,6 +243,41 @@ const HELPLESS_DRIFT = 0.8;
 const LEDGE_GRAB_OUT = 24;
 const LEDGE_GRAB_BELOW = 34;
 const GROUND_STATES: ReadonlySet<FighterState> = new Set<FighterState>(['dash', 'frozen', 'stunned', 'idle', 'run', 'crouch', 'landing', 'jumpsquat', 'shield', 'shieldstun', 'downed', 'tech', 'spotdodge', 'roll', 'holding']);
+
+// ---- v70 M1: footstool + teeter ----------------------------------------------------------------------------------------
+/**
+ * FOOTSTOOL: an airborne fighter whose feet are on top of a rival's hurtbox presses Jump to bounce off the head. The jumper
+ * gets a fresh full jump (the double jump is kept), once per airtime; the rival takes no damage and is put in a brief
+ * hitstun: a crumple on the ground, or driven downward in the air (an edge-guard tool); a KO off it is credited to the
+ * jumper. It never lands on a shield, armour (super armour, a move's armour window), a heavy body (weight >= 200), a live
+ * counter window or an ultimate, and never on a teammate while team attack is off. No loops: a footstooled fighter can't be
+ * footstooled again for its whole stun plus FOOTSTOOL_REGUARD frames (`stoolGuard`). Set false to switch the mechanic off.
+ */
+export const FOOTSTOOL_ENABLED = true;
+/** Hitstun of a grounded rival's crumple, and of an airborne rival driven down (frames). */
+export const FOOTSTOOL_GROUND_STUN = 26;
+export const FOOTSTOOL_AIR_STUN = 18;
+/** Downward speed an airborne rival is driven at, as a fraction of its own fast-fall speed. */
+export const FOOTSTOOL_DRIVE = 0.9;
+/** Frames after a footstool stun ends during which the victim can't be footstooled again (it always gets to act). */
+export const FOOTSTOOL_REGUARD = 20;
+/** How deep into the top of the rival's hurtbox the feet may be (fraction of its height), and how far above it (units). */
+const FOOTSTOOL_DEPTH = 0.4;
+const FOOTSTOOL_ABOVE = 4;
+/**
+ * TEETER (presentation only): an idle grounded fighter whose feet are within its half width of a platform edge with open
+ * air beyond shows the 'teeter' anim. Computed each tick into `teeter`; it never feeds back into the simulation or the
+ * world hash. Set false to switch it off.
+ */
+export const TEETER_ENABLED = true;
+/** Open air test beyond the edge: no platform within this far below the feet (units). */
+const TEETER_DROP = 24;
+/** States a fighter can be footstooled in (not shielding, intangible, held, hanging, already tumbling or lying down). */
+const FOOTSTOOL_TARGET: ReadonlySet<FighterState> = new Set<FighterState>(['idle', 'run', 'dash', 'crouch', 'jumpsquat', 'landing', 'air', 'attack']);
+/** Weight from which a body is too heavy to footstool (the same colossus line `splat` uses: bosses, mech bodies). */
+const FOOTSTOOL_MAX_WEIGHT = 200;
+/** Edge sides the teeter test looks at (hoisted: no allocation per tick). */
+const TEETER_SIDES = [1, -1] as const;
 
 export interface HitParams {
   damage: number;
@@ -432,6 +489,14 @@ export class Fighter implements Body {
   aegisFrames = 0;
   /** One air dodge per airtime; wall jumps are limited too. */
   airDodgeUsed = false;
+  /** Footstool (FOOTSTOOL_ENABLED): used this airtime; and, on a victim, frames it can't be footstooled again (held at its
+   * value through the footstool stun, then counts down: FOOTSTOOL_REGUARD frames to act). */
+  footstoolUsed = false;
+  stoolGuard = 0;
+  /** In a footstool hitstun (the view's crumple / driven-down pose). */
+  stooled = false;
+  /** Presentation only (TEETER_ENABLED): side of the open edge the idle fighter is teetering at (-1 / 1), 0 none. */
+  teeter = 0;
   wallJumps = 0;
   private clingFrames = 0;
   private climbDur = LEDGE_CLIMB_FRAMES;
@@ -461,6 +526,10 @@ export class Fighter implements Body {
   // Defence
   shieldHP = SHIELD_MAX;
   shieldStun = 0;
+  /** In the 'landing' state because a jab reset forced the fighter up (cleared by setState); see JAB_RESET. */
+  jabResetUp = false;
+  /** Jab resets taken since the fighter last could act (cleared by setState into any state outside JAB_KEEP). */
+  jabResets = 0;
   /** In the 'landing' state because the shield is being lowered (see SHIELD_DROP_FRAMES), not because of a landing. */
   shieldDropping = false;
   private rollDir: 1 | -1 = 1;
@@ -581,6 +650,9 @@ export class Fighter implements Body {
     this.boostFrames = 0;
     this.aegisFrames = 0;
     this.airDodgeUsed = false;
+    this.footstoolUsed = this.stooled = false;
+    this.stoolGuard = 0;
+    this.teeter = 0;
     this.wallJumps = 0;
     this.clingFrames = 0;
     // a fresh airtime: the glide / jet budgets of the last life (KO'd mid-glide) do not carry over
@@ -599,7 +671,9 @@ export class Fighter implements Body {
     switch (this.state) {
       case 'idle':
         // braking after a run / dash: skid with the feet planted
-        return Math.abs(this.vx) > 1.6 && this.grounded ? pick('skid', 'idle') : 'idle';
+        if (Math.abs(this.vx) > 1.6 && this.grounded) return pick('skid', 'idle');
+        // standing still at an open edge: arms windmilling over the drop (presentation only, see TEETER_ENABLED)
+        return this.teeter !== 0 ? pick('teeter', 'idle') : 'idle';
       case 'run':
         if (this.sprintTurn > 0) return pick('skid', 'run');
         if (this.dashTimer > 0) return pick('dash', 'run');
@@ -624,7 +698,7 @@ export class Fighter implements Body {
       case 'ledgeClimb':
         return pick('ledgeClimb', 'ledge');
       case 'hitstun':
-        return pick(this.hurtKind, 'hurt');
+        return this.stooled ? pick('footstooled', pick('hurtD', 'hurt')) : pick(this.hurtKind, 'hurt');
       case 'grabbed':
         return pick('held', 'hurt');
       case 'shieldbreak':
@@ -780,8 +854,31 @@ export class Fighter implements Body {
     return 1 + RAGE_MAX * Math.max(0, Math.min(1, (this.damage - RAGE_START) / RAGE_RANGE));
   }
 
+  /** Shield bubble radius: shrinks with shield health; scaled by the fighter's shieldSize (default 1). Combat and the view read this. */
   get shieldRadius(): number {
-    return SHIELD_MIN_RADIUS + (SHIELD_MAX_RADIUS - SHIELD_MIN_RADIUS) * Math.max(0, this.shieldHP / SHIELD_MAX);
+    return (SHIELD_MIN_RADIUS + (SHIELD_MAX_RADIUS - SHIELD_MIN_RADIUS) * Math.max(0, this.shieldHP / SHIELD_MAX)) * (this.stats.shieldSize ?? 1);
+  }
+
+  // ---- per-fighter defensive stats (see scaleWindow); read by dodgeLogic, airDodgeLogic, the get-up roll and the CPU ----
+  get rollFrames(): number {
+    return this.stats.rollFrames ?? ROLL_FRAMES;
+  }
+  get rollSpeed(): number {
+    return this.stats.rollSpeed ?? ROLL_SPEED;
+  }
+  get spotdodgeFrames(): number {
+    return this.stats.spotdodgeFrames ?? SPOTDODGE_FRAMES;
+  }
+  get airDodgeSpeed(): number {
+    return this.stats.airDodgeSpeed ?? AIRDODGE_SPEED;
+  }
+  /** Roll intangibility window [first, last] frame. */
+  get rollInvuln(): [number, number] {
+    return scaleWindow(ROLL_INVULN, this.rollFrames, ROLL_FRAMES);
+  }
+  /** Spot dodge intangibility window [first, last] frame. */
+  get spotdodgeInvuln(): [number, number] {
+    return scaleWindow(SPOTDODGE_INVULN, this.spotdodgeFrames, SPOTDODGE_FRAMES);
   }
 
   /** Armor threshold active right now, or -1 if none. */
@@ -966,6 +1063,7 @@ export class Fighter implements Body {
       world.damageDealt[hit.attackerId] = (world.damageDealt[hit.attackerId] ?? 0) + dealt;
       world.bestCombo[hit.attackerId] = Math.max(world.bestCombo[hit.attackerId] ?? 0, this.comboHits);
     }
+    if (this.jabReset(hit, dealt, world)) return;
     const rawKb =
       hit.setKb !== undefined
         ? hit.setKb
@@ -1000,6 +1098,35 @@ export class Fighter implements Body {
     this.data.behavior?.onHitTaken?.(this, hit.attackerId !== undefined ? (world.fighters[hit.attackerId] ?? null) : null, dealt, world);
   }
 
+  /**
+   * Jab reset (JAB_RESET): a weak hit (<= JAB_RESET_MAX_DAMAGE) on a fighter lying 'downed' after a missed tech forces it to
+   * stand up instead of launching it: JAB_RESET_FRAMES of non-actionable 'landing' (no invulnerability), then idle. A weak hit
+   * during that stand-up is a further reset; after JAB_RESET_MAX resets in one knockdown the next weak hit launches as usual.
+   * The damage was already dealt by receiveHit. Returns true when the hit was taken as a reset.
+   */
+  private jabReset(hit: HitParams, dealt: number, world: World): boolean {
+    if (!JAB_RESET || hit.damage > JAB_RESET_MAX_DAMAGE || (hit.setKb ?? hit.base) > JAB_RESET_MAX_BASE || !this.grounded) return false;
+    const forcedUp = this.state === 'landing' && this.jabResetUp;
+    if (this.state !== 'downed' && !forcedUp) return false;
+    // the count survives a re-knockdown (launch, slow landing, 'downed' again) and only clears once the fighter could act
+    const n = this.jabResets + 1;
+    if (n > JAB_RESET_MAX) return false;
+    this.hitstun = 0;
+    this.vx = 0;
+    this.vy = 0;
+    this.setState('landing');
+    this.lagFrames = JAB_RESET_FRAMES; // after setState, which clears the lag of a stand-up being replaced
+    this.jabResetUp = true;
+    this.jabResets = n;
+    this.hitlag = hit.hitlag ?? 0;
+    this.gainMeterTaken(dealt, world);
+    this.gainResourcesTaken(dealt);
+    world.emit('hit', this, this.x, this.y - this.h / 2, 0, dealt);
+    world.emit('jabReset', this, this.x, this.y - this.h / 2, n, dealt);
+    this.data.behavior?.onHitTaken?.(this, hit.attackerId !== undefined ? (world.fighters[hit.attackerId] ?? null) : null, dealt, world);
+    return true;
+  }
+
   launch(vx: number, vy: number, hitstun: number): void {
     this.releaseLedge();
     this.endMoveState();
@@ -1007,6 +1134,10 @@ export class Fighter implements Body {
     this.grabbedBy = -1;
     this.state = 'hitstun';
     this.stateFrame = 0;
+    // a jab-reset stand-up cut short by a launch leaves no landing lag for the next landing (only that case: clearing the lag
+    // on every launch, e.g. an interrupted rebound, is a separate fix that moves existing simulations)
+    if (this.jabResetUp) this.lagFrames = 0;
+    this.jabResetUp = false;
     this.hitstun = Math.max(1, hitstun);
     this.hitstunTotal = this.hitstun;
     this.vx = vx;
@@ -1019,6 +1150,7 @@ export class Fighter implements Body {
     this.fastFalling = false;
     this.ledgeGrabs = 0;
     this.helpless = false;
+    this.stooled = false;
     this.barrier.frames = 0;
     if (this.status.freeze > 0) {
       this.status.freeze = 0; // being hit shatters ice
@@ -1216,6 +1348,33 @@ export class Fighter implements Body {
 
     this.lastStickY = inp.stickY;
     this.checkBlastZones(world);
+    // footstool bookkeeping: the re-footstool guard runs down from the first tick the victim can act (not the tick its
+    // stun ends), so it always gets FOOTSTOOL_REGUARD ticks to act; the crumple pose ends with the hitstun
+    if (this.stoolGuard > 0 && this.state !== 'hitstun' && !this.stooled) this.stoolGuard--;
+    if (this.state !== 'hitstun') this.stooled = false;
+    this.teeter = TEETER_ENABLED ? this.teeterSide(world) : 0;
+  }
+
+  /** Presentation only: the side (-1 / 1) of an open edge an idle grounded fighter stands at, else 0 (see TEETER_ENABLED). */
+  private teeterSide(world: World): number {
+    const p = this.groundPlat;
+    if (this.state !== 'idle' || !this.grounded || !p || Math.abs(this.vx) > 0.5) return 0;
+    for (const side of TEETER_SIDES) {
+      const edge = side > 0 ? p.right : p.x;
+      const d = side * (edge - this.x);
+      if (d < -this.fhw || d > this.hw) continue;
+      // open air: nothing beside the edge from head height down to a short drop below the feet (a wall or flush floor isn't)
+      const px = edge + side * 4;
+      let open = true;
+      for (const q of world.platforms) {
+        if (q !== p && px >= q.x && px <= q.right && q.top <= this.y + TEETER_DROP && q.bottom >= this.y - this.h) {
+          open = false;
+          break;
+        }
+      }
+      if (open) return side;
+    }
+    return 0;
   }
 
   /** Flick detection (fast stick pushes) for smash inputs, rolls and spot dodges. */
@@ -1246,6 +1405,7 @@ export class Fighter implements Body {
     this.jetting = false;
     this.ledgeGrabs = 0;
     this.airDodgeUsed = false;
+    this.footstoolUsed = false;
     this.wallJumps = 0;
     this.clingFrames = 0;
 
@@ -1260,7 +1420,7 @@ export class Fighter implements Body {
       if (Math.abs(inp.stickX) > 0.6) {
         this.rollDir = inp.stickX > 0 ? 1 : -1;
         this.setState('roll');
-        this.invuln = Math.max(this.invuln, 22);
+        this.invuln = Math.max(this.invuln, this.rollInvuln[1]); // the get-up roll: intangible to the roll window's end (22 by default)
         world.emit('dodge', this, this.x, this.y, 0, 0);
         return;
       }
@@ -2135,8 +2295,9 @@ export class Fighter implements Body {
       else this.vy = Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
     } else {
       const k = t <= 16 ? 1 - t / 20 : 0;
-      this.vx = this.airDodgeDx * AIRDODGE_SPEED * k;
-      this.vy = t <= 16 ? this.airDodgeDy * AIRDODGE_SPEED * k : Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
+      const sp = this.airDodgeSpeed; // per fighter (default AIRDODGE_SPEED)
+      this.vx = this.airDodgeDx * sp * k;
+      this.vy = t <= 16 ? this.airDodgeDy * sp * k : Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
     }
     this.integrate(world);
     if (this.grounded) {
@@ -2159,11 +2320,15 @@ export class Fighter implements Body {
 
   private dodgeLogic(world: World): void {
     const spot = this.state === 'spotdodge';
-    const total = spot ? SPOTDODGE_FRAMES : ROLL_FRAMES;
-    const win = spot ? SPOTDODGE_INVULN : ROLL_INVULN;
+    // per-fighter durations; the intangibility and roll travel windows scale with them (scaleWindow)
+    const total = spot ? this.spotdodgeFrames : this.rollFrames;
+    const win = spot ? this.spotdodgeInvuln : this.rollInvuln;
     if (this.stateFrame >= win[0] && this.stateFrame <= win[1] - this.dodgeCut(win[1] - win[0])) this.invuln = Math.max(this.invuln, 1);
     if (spot) this.vx = 0;
-    else this.vx = this.stateFrame >= 4 && this.stateFrame <= 24 ? this.rollDir * ROLL_SPEED : this.vx * 0.6;
+    else {
+      const mv = scaleWindow(ROLL_MOVE, this.rollFrames, ROLL_FRAMES);
+      this.vx = this.stateFrame >= mv[0] && this.stateFrame <= mv[1] ? this.rollDir * this.rollSpeed : this.vx * 0.6;
+    }
     this.integrate(world);
     if (this.stateFrame >= total) this.setState('idle');
   }
@@ -2285,6 +2450,7 @@ export class Fighter implements Body {
     if (!this.helpless && !justLeftGround && this.tryStartSpecial(inp, world)) return;
     if (!this.helpless && !justLeftGround && this.tryStartAttack(inp, world, false)) return;
 
+    if (FOOTSTOOL_ENABLED && !this.helpless && !justLeftGround && !this.footstoolUsed && this.buffer.has(Button.Jump) && this.tryFootstool(world)) return;
     if (!this.helpless && this.buffer.has(Button.Jump)) {
       if (this.coyote > 0 && !justLeftGround) {
         // walked off a ledge: still allowed a ground jump
@@ -2360,6 +2526,47 @@ export class Fighter implements Body {
   }
 
   // ---- hitstun / bounce / tech ---------------------------------------------------------------
+  /**
+   * FOOTSTOOL (see FOOTSTOOL_ENABLED): with Jump pressed and the feet on top of a rival's hurtbox, bounce off its head.
+   * Returns true when it happened (the Jump press is used up; the double jump is not).
+   */
+  private tryFootstool(world: World): boolean {
+    let target: Fighter | null = null;
+    for (const r of world.fighters) {
+      if (r === this || r.stoolGuard > 0 || r.invuln > 0 || r.aegisFrames > 0 || !FOOTSTOOL_TARGET.has(r.state)) continue;
+      // teammates only with team attack on (it would cancel an ally's attack)
+      if (world.shielded(this.id, r.id)) continue;
+      // armour holds: super armour (mech), a move's armour window (ranged=true leaves the Tough Guy passive out), heavy bodies
+      if (r.armorThreshold(true) >= 0 || r.stats.weight >= FOOTSTOOL_MAX_WEIGHT) continue;
+      // a live counter window is not broken, and an ultimate is never interrupted by a footstool
+      const cm = r.state === 'attack' ? r.move : null;
+      if (cm && (cm.kind === 'ultimate' || (cm.counter && r.moveFrame >= cm.counter.from && r.moveFrame <= cm.counter.to))) continue;
+      const top = r.y - r.hurtH;
+      if (this.y < top - FOOTSTOOL_ABOVE || this.y > top + r.hurtH * FOOTSTOOL_DEPTH) continue;
+      if (Math.abs(this.x - r.x) >= this.fhw + r.hw * r.sizeMul) continue;
+      if (!target || Math.abs(this.x - r.x) < Math.abs(this.x - target.x)) target = r;
+    }
+    if (!target) return false;
+    this.buffer.consume(Button.Jump);
+    this.footstoolUsed = true;
+    this.fastFalling = false;
+    this.vy = -Math.sqrt(2 * this.stats.gravity * this.stats.jumpHeight);
+    // the rival: no damage, a short helpless hitstun (grounded crumple / driven down in the air)
+    const r = target;
+    const airborne = r.isAirborne;
+    r.launch(airborne ? r.vx * 0.5 : 0, airborne ? r.stats.fastFallSpeed * FOOTSTOOL_DRIVE : 0, airborne ? FOOTSTOOL_AIR_STUN : FOOTSTOOL_GROUND_STUN);
+    r.hurtKind = 'hurtD';
+    r.stooled = true;
+    r.stoolGuard = FOOTSTOOL_REGUARD;
+    // an enemy's footstool takes the kill credit (a footstool edge-guard is a KO, not the victim's self-destruct)
+    if (!world.allied(this.id, r.id)) {
+      r.lastHitBy = this.id;
+      r.creditClock = -1;
+    }
+    world.emit('footstool', this, this.x, this.y, 0, r.id);
+    return true;
+  }
+
   private hitstunLogic(inp: FighterInput, world: World): void {
     const s = this.stats;
 
@@ -2523,6 +2730,7 @@ export class Fighter implements Body {
 
   /** A hard, untech'd slam hurts: damage by impact speed, credited to whoever launched us, plus a beat of hitlag. */
   private splat(world: World, speed: number, x: number, y: number): void {
+    if (this.stooled) return; // a footstool deals no damage, even when it drives the victim into the floor
     if (speed < SPLAT_MIN_SPEED || this.stats.weight >= 200) return; // colossi (the boss) are too massive to splat
     const dmg = Math.min(SPLAT_MAX, (speed - SPLAT_MIN_SPEED + 2) * SPLAT_RATE);
     this.damage += dmg;
@@ -2588,6 +2796,7 @@ export class Fighter implements Body {
     const refresh = this.ledgeGrabs <= LEDGE_REFRESH_GRABS;
     if (refresh) {
       this.airDodgeUsed = false;
+      this.footstoolUsed = false;
       this.wallJumps = 0;
       this.clingFrames = 0;
       this.glideFrames = 0;
@@ -2745,6 +2954,9 @@ export class Fighter implements Body {
     this.state = next;
     this.stateFrame = 0;
     this.shieldDropping = false;
+    if (this.jabResetUp) this.lagFrames = 0; // a stand-up cut short (grabbed, pushed off) leaves no lag for the next landing
+    this.jabResetUp = false;
+    if (this.jabResets > 0 && !JAB_KEEP.has(next)) this.jabResets = 0; // able to act again: a fresh pair of jab resets
   }
 
   /** KO on the spot (stamina mode: out of hit points). */

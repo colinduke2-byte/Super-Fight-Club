@@ -157,7 +157,7 @@ export function movePoseFrame(m: MoveDef, moveFrame: number, frames: number): nu
 }
 
 /** Animation rows the fighter state machine can ask for outside of attacks (see `Fighter.anim`). */
-const STATE_ANIMS = new Set(['idle', 'run', 'walk', 'dash', 'skid', 'crouch', 'jump', 'fall', 'glide', 'ledge', 'hurt', 'hurtL', 'hurtU', 'hurtD', 'held', 'down', 'ko', 'shield', 'roll', 'dodge', 'grab', SETTLE_ROW]);
+const STATE_ANIMS = new Set(['idle', 'run', 'walk', 'dash', 'skid', 'crouch', 'jump', 'fall', 'glide', 'ledge', 'hurt', 'hurtL', 'hurtU', 'hurtD', 'teeter', 'footstooled', 'held', 'down', 'ko', 'shield', 'roll', 'dodge', 'grab', SETTLE_ROW]);
 
 /** Drops generated rows no move or state uses (the shared attack templates every move replaced with its own pose), which keeps sheets small. */
 function pruneUnusedRows(data: CharacterData): void {

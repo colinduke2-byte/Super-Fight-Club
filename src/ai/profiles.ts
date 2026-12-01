@@ -328,6 +328,21 @@ CHARACTER_AI.rime = {
   sideRecovery: 'sideB',
 };
 
+// Meridian: a spacing swordfighter. Walks in and pokes at tip range (Sundering Step whiffs too much as a long-range closer),
+// throws Sunlance at range, cashes a full edge in on Zenith Rend up close, Turning Hour counters close attacks, Solar Arc
+// recovers (Sundering Step covers distance first).
+CHARACTER_AI.meridian = {
+  ...GENERIC,
+  finishers: ['fsmash', 'usmash', 'dsmash', 'bair', 'fair'],
+  defensive: 'downB',
+  spender: { slot: 'sideB', key: 'keen', min: 1 },
+  ranged: ['neutralB'],
+  recovery: { slot: 'upB', up: 100, out: 50, aim: 'fixed' },
+  ultimateRange: 70,
+  spacing: 36,
+  sideRecovery: 'sideB',
+};
+
 // Havoc: trap-and-punish soldier. Grenades and the missile at range, C4 as a setup (set off when a rival walks over it, or
 // slapped onto a rival up close and set off once they are in kill range), the Cypher drone to recover. The rocket launcher
 // and mortar smashes are projectile normals: moveTable gives them their flight path as reach.

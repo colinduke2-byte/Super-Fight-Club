@@ -14,6 +14,7 @@ import type { BlastZones, StageData } from './types';
 export type WorldEventType =
   | 'jump'
   | 'doubleJump'
+  | 'footstool'
   | 'land'
   | 'landBounce'
   | 'hit'
@@ -66,6 +67,7 @@ export type WorldEventType =
   | 'counter'
   | 'blast'
   | 'pillarCrumble'
+  | 'jabReset'
   | 'ko';
 /** `extra` meaning: hit/armorHit/shieldHit/pummel = damage dealt; ko = id of the last attacker (-1 none). */
 export type WorldListener = (type: WorldEventType, fighter: Fighter, x: number, y: number, magnitude: number, extra: number, tag?: string) => void;

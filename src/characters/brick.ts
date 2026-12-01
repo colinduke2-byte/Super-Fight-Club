@@ -92,6 +92,8 @@ export const brick: CharacterData = {
       hurtL: { frames: 1, fps: 1, loop: false },
       hurtU: { frames: 1, fps: 1, loop: false },
       hurtD: { frames: 1, fps: 1, loop: false },
+      teeter: { frames: 4, fps: 8, loop: true },
+      footstooled: { frames: 1, fps: 1, loop: false },
       // attack poses: frame 0 = wind-up, 1 = active, 2 = recovery (the view picks the frame from the move phase)
       jab: { frames: 6, fps: 1, loop: false },
       smashF: { frames: 6, fps: 1, loop: false },

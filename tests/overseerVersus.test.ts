@@ -10,7 +10,7 @@ import { probeFighter, victims } from './tools/killProbe';
 describe('the playable Overseer', () => {
   it('is the last roster fighter; the boss stays out of the roster under its own id', () => {
     expect(CHARACTER_LIST[CHARACTER_LIST.length - 1].id).toBe(OVERSEER_VERSUS_ID);
-    expect(CHARACTER_LIST.slice(0, -1)).toHaveLength(10);
+    expect(CHARACTER_LIST.slice(0, -1)).toHaveLength(11);
     expect(CHARACTERS.overseer).toBeUndefined();
     expect(BOSSES.overseer).toBe(overseer);
     expect(characterById('overseer')).toBe(overseer);

@@ -12,6 +12,7 @@
     "framedata": "node scripts/framedata.mjs",
     "artifact": "npm run build && node scripts/make-artifact.mjs",
     "smoke": "node tests/e2e/smoke.mjs",
+    "smoke:release": "node tests/e2e/release.mjs",
     "ci": "tsc --noEmit -p . && vitest run && vite build && node scripts/make-artifact.mjs"
   },
   "dependencies": {

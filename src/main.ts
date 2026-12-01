@@ -22,6 +22,7 @@ import { ReplayVaultScene } from './scenes/ReplayVaultScene';
 import { ProfilesScene } from './scenes/ProfilesScene';
 import { session } from './game/session';
 import { loadSettings } from './settings';
+import { music } from './audio/music';
 import { initDisplay, renderScale } from './display';
 import { errorLog, guardSceneSteps, installErrorOverlay } from './errorOverlay';
 import { guardSceneResume, guardSceneStarts } from './sceneGuard';
@@ -120,4 +121,5 @@ function boot(): void {
   (window as unknown as { __game: Phaser.Game; __session: typeof session }).__game = game;
   (window as unknown as { __session: typeof session }).__session = session; // dev / test hook
   (window as unknown as { __errors: string[] }).__errors = errorLog;
+  (window as unknown as { __music: typeof music }).__music = music; // dev / test hook (tests/e2e/release.mjs reads music.intensity)
 }

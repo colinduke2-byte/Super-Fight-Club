@@ -38,6 +38,7 @@ import { EntityViews } from '../ui/EntityViews';
 import { FighterView } from '../ui/FighterView';
 import { HazardView } from '../ui/HazardView';
 import { KoBlast } from '../ui/KoBlast';
+import { KoStarScreen } from '../ui/KoStarScreen';
 import { LaunchView } from '../ui/LaunchView';
 import { COLORS } from '../ui/menuKit';
 import { OffscreenBubbles } from '../ui/OffscreenBubbles';
@@ -151,6 +152,7 @@ export class MatchScene extends Phaser.Scene {
   debug!: DebugOverlay;
   perf!: PerfCounter;
   koBlast!: KoBlast;
+  koStarScreen!: KoStarScreen;
   bubbles!: OffscreenBubbles;
   tags!: PlayerTags;
   bubblesSay!: TauntBubbles;
@@ -332,7 +334,7 @@ export class MatchScene extends Phaser.Scene {
     // sheets not built yet (a fresh palette, the boss) come off the main thread behind a LOADING card instead of a stall
     const wants = this.fighters.map((f, i) => ({ data: f.data, palette: palettes[i] }));
     this.events.once('shutdown', () => this.runId++);
-    let loading: Phaser.GameObjects.Container | null = null;
+    let loading: { destroy(): void } | null = null;
     // the stage's art is built lazily (art workers): the match waits for it here, behind the same LOADING card
     const artReady = stageArtReady(this, stage);
     const art = artReady ? null : ensureStageArt(this, stage);
@@ -381,6 +383,7 @@ export class MatchScene extends Phaser.Scene {
     sfx.arm();
     const track = this.slots.some((s) => s.boss) ? 'boss' : (stage.music ?? 'classic');
     music.play(track);
+    music.setIntensity(0); // a rematch on the same stage starts calm again
     ambience.start(stage.background.theme);
     // back from the Controls overlay: the stage music and a clean frame clock
     const onResume = (): void => {
@@ -399,6 +402,7 @@ export class MatchScene extends Phaser.Scene {
     this.debug = new DebugOverlay(this, this.worldLayer, this.uiLayer, this.world, this.views, fontPx);
 
     this.koBlast = new KoBlast(this, this.uiLayer);
+    this.koStarScreen = new KoStarScreen(this, this.uiLayer);
     this.targetView = this.isTargets ? new TargetView(this, this.worldLayer, this.world) : null;
     this.launchView = this.launch ? new LaunchView(this, this.worldLayer, this.launch, bestLaunch(this.slots[0].character), stage.blast.right - 400) : null;
     const tagColors = this.fighters.map((f) => (f.team >= 0 ? COLORS.p[f.team] : COLORS.p[f.id % 4]));
@@ -635,6 +639,7 @@ export class MatchScene extends Phaser.Scene {
 
     this.hud.update();
     this.koBlast.update(Math.min(frameMs, 50) / 1000, this.scale.width, this.scale.height);
+    this.koStarScreen.update(Math.min(frameMs, 50) / 1000, this.scale.width, this.scale.height);
     const hu = hudUnit(this.scale.height);
     const view = this.camera.view;
     this.tags.update(view, this.scale.width, this.scale.height, hu);
