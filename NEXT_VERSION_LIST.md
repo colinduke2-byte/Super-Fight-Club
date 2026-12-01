@@ -23,3 +23,4 @@ the v52 improvement list (https://claude.ai/artifact/17ggefEnU9aXAeDY4Yu8vX).
 - Cold deep link into a gated screen waits for the whole roster on slow devices (13 s under software GL) (RC review).
 - Bundle headroom only ~37 KB under the 2400 KB budget.
 - Balance margin: several middleweight kill cells sit exactly at 110% (best-recovery rule); 105% on the stricter CPU-recovery figure and with Brick's Heat bonus; build a ~5 pt margin. Charged smashes / Brick Vent at high Heat not measured (B1 re-review).
+- Jab finishers already eligible for jab reset (base <= 32): nova jab3, rime jab3, meridian jab3 hitbox 0; decide whether finishers should launch a downed fighter.
