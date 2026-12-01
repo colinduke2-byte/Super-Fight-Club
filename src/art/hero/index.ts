@@ -10,6 +10,7 @@ import { drawObelisk } from './obelisk';
 import { drawRime } from './rime';
 import { drawHavoc } from './havoc';
 import { drawVex } from './vex';
+import { drawMeridian } from './meridian';
 import { Raster } from './raster';
 import { skeleton, type HeroPose, type Skel } from './skeleton';
 import { stylePose, type Pose } from '../poses';
@@ -31,6 +32,7 @@ const DRAWERS: Partial<Record<PlaceholderLook['build']['helmet'], (r: Raster, k:
   geode: drawObelisk,
   kasa: drawRime,
   goggles: drawHavoc,
+  crest: drawMeridian,
 };
 
 /** Builds whose drawers take the attack rows' squash / stretch and tilt (Pose.flex): the bulky ones, whose limbs alone barely change the silhouette. */

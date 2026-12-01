@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../src/art/rng';
-import { ALPHA, LOOKS, sequential, wilsonLower, zFor } from './ladderStats';
+import { ALPHA, LOOKS, notBelow, sequential, wilsonLower, wilsonUpper, zFor } from './ladderStats';
 
 /** The statistics behind the skill ladder check (tests/ladderStats.ts), checked on simulated coin flips. */
 describe('skill ladder statistics', () => {
@@ -21,7 +21,7 @@ describe('skill ladder statistics', () => {
     let first = 0;
     let games = 0;
     for (let i = 0; i < runs; i++) {
-      const r = sequential(0, () => (rnd() < 0.05 ? null : rnd() < p));
+      const r = sequential(1, 0, () => (rnd() < 0.05 ? null : rnd() < p));
       if (r.look >= 0) proven++;
       if (r.look === 0) first++;
       games += r.games;
@@ -29,14 +29,28 @@ describe('skill ladder statistics', () => {
     return { proven: proven / runs, first: first / runs, games: games / runs };
   };
 
+  it('the not-below check fails a step at 55% rarely and a coin flip about 5% of the time', () => {
+    expect(wilsonUpper(40, 100, zFor(0.05))).toBeCloseTo(1 - wilsonLower(60, 100, zFor(0.05)), 10);
+    for (const [p, lo, hi] of [
+      [0.55, 0, 0.006],
+      [0.5, 0.03, 0.07],
+    ] as const) {
+      const rnd = mulberry32(Math.round(p * 100));
+      let fails = 0;
+      for (let i = 0; i < 4000; i++) if (notBelow(1, 0, () => rnd() < p).look < 0) fails++;
+      expect(fails / 4000, `p=${p}`).toBeGreaterThanOrEqual(lo);
+      expect(fails / 4000, `p=${p}`).toBeLessThan(hi);
+    }
+  });
+
   it('a coin-flip step is "proven" at most 5% of the time (the sum of the looks\' errors)', () => {
     const r = simulate(0.5, 4000, 1);
     expect(r.proven).toBeLessThan(0.05 + 0.01); // Monte Carlo slack (sd ~0.0035)
   });
 
-  it('a step at 56% wins (the thinnest measured) fails rarely; one at 75% is proven at the first look', () => {
-    const thin = simulate(0.56, 2000, 2);
-    expect(thin.proven).toBeGreaterThan(0.96);
+  it('a step at 54% (below the thinnest measured, 56%) is still proven; one at 75% is proven at the first look', () => {
+    const thin = simulate(0.54, 2000, 2);
+    expect(thin.proven).toBeGreaterThan(0.93);
     const strong = simulate(0.75, 1000, 3);
     expect(strong.first).toBeGreaterThan(0.99);
     expect(strong.games).toBeLessThan(LOOKS[0] + 5);

@@ -67,6 +67,9 @@ const seq = (...v: number[]): (() => number) => {
   return () => v[i++ % v.length];
 };
 
+/** Fighters whose rival does not name them back. */
+const ONE_WAY_RIVALS = ['overseer-versus', 'meridian'];
+
 describe('rival routes', () => {
   it('every roster fighter has a hand-written route of eight fights in the standard shape', () => {
     for (const c of CHARACTER_LIST) {
@@ -88,8 +91,9 @@ describe('rival routes', () => {
   it('the rival fight is against the fighter\'s rival on the rival\'s home stage', () => {
     for (const c of CHARACTER_LIST) {
       const rival = RIVAL[c.id];
-      // rivals pair up (the playable Overseer's rival, Gizmo, keeps Obelisk as his own)
-      if (c.id !== 'overseer-versus') expect(RIVAL[rival]).toBe(c.id);
+      // rivals pair up (one-way: the playable Overseer's rival, Gizmo, keeps Obelisk as his own; Meridian's rival, Vex,
+      // keeps Nova: with eleven core fighters one rivalry has to be one-way)
+      if (!ONE_WAY_RIVALS.includes(c.id)) expect(RIVAL[rival]).toBe(c.id);
       const st = ROUTES[c.id].find((s) => s.kind === 'rival')!;
       expect(st.foes).toEqual([rival]);
       expect(st.stage).toBe(HOME_STAGE[rival]);
@@ -112,7 +116,8 @@ describe('rival routes', () => {
       const met = new Set(l.fights.flatMap((f) => f.opponents.map((o) => o.character)));
       // the boss fight is the Overseer itself: that run meets the playable one too
       if (met.has('overseer')) met.add('overseer-versus');
-      for (const o of CHARACTER_LIST) if (o.id !== c.id) expect(met.has(o.id), `${c.id} meets ${o.id}`).toBe(true);
+      // (routes written before Meridian joined have no slot left for it; Meridian's own route meets everyone)
+      for (const o of CHARACTER_LIST) if (o.id !== c.id && (o.id !== 'meridian' || c.id === 'meridian')) expect(met.has(o.id), `${c.id} meets ${o.id}`).toBe(true);
     }
   });
 
