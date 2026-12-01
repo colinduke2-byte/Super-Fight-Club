@@ -1,5 +1,6 @@
 import { up } from '../../art/pixelFont';
 import { announcer } from '../../audio/announcer';
+import { musicIntensity } from '../../audio/matchMusic';
 import { music } from '../../audio/music';
 import { sfx } from '../../audio/sfx';
 import type { Fighter } from '../../engine/fighter';
@@ -9,6 +10,7 @@ import { recordMatch, recordMatchStats } from '../../game/records';
 import { buildResult } from '../../game/results';
 import { session, teamName } from '../../game/session';
 import { menuInput } from '../../input/menuInput';
+import { koStyle } from '../../ui/koStyle';
 import { COLORS } from '../../ui/menuKit';
 import type { MatchScene } from '../MatchScene';
 
@@ -90,7 +92,10 @@ export class MatchFlow {
     // down to their last stock (and still in it): a LAST STOCK! call over their plate, as the announcer says it
     const m = s.match;
     const sc = m.scores[f.id];
-    if (!m.training && !m.over && m.cfg.mode === 'stock' && m.cfg.stocks > 1 && sc && !sc.eliminated && sc.stocks === 1) s.hud.call(f.id, 'LAST STOCK!', f.team >= 0 ? COLORS.p[f.team] : COLORS.p[f.id % 4]);
+    if (!m.training && !m.over && m.cfg.mode === 'stock' && m.cfg.stocks > 1 && sc && !sc.eliminated && sc.stocks === 1) {
+      s.hud.call(f.id, 'LAST STOCK!', f.team >= 0 ? COLORS.p[f.team] : COLORS.p[f.id % 4]);
+      sfx.play('finalStock', 1, 0);
+    }
     const v = s.worldCam.worldView;
     const sw = s.scale.width;
     const sh = s.scale.height;
@@ -104,7 +109,17 @@ export class MatchFlow {
       e.burst(f.koX, f.koY, 30, 160, 0xffffff, 0.6, 3);
       return;
     }
-    s.koBlast.add(((f.koX - v.x) / Math.max(1, v.width)) * sw, ((f.koY - f.h / 2 - v.y) / Math.max(1, v.height)) * sh, sw, sh, col);
+    const sx = ((f.koX - v.x) / Math.max(1, v.width)) * sw;
+    const sy = ((f.koY - f.h / 2 - v.y) / Math.max(1, v.height)) * sh;
+    // top-zone KOs: a star or a screen KO (presentation only; the seed is world tick and fighter id, never random)
+    const style = koStyle({ koX: f.koX, koY: f.koY, blast: s.world.blast, seed: s.world.tick * 4 + f.id });
+    const spr = s.views[f.id]?.sprite;
+    if (style !== 'blast' && spr) {
+      s.koStarScreen.add(style, sx, sw, sh, col, { key: spr.texture.key, frame: spr.frame.name, flipX: spr.flipX }, s.world.tick * 4 + f.id);
+      sfx.play(style === 'star' ? 'koStar' : 'koScreen', 1, 0);
+      return;
+    }
+    s.koBlast.add(sx, sy, sw, sh, col);
   }
 
   /** Time ran out on a tie: the tied fighters are back at 300%. */
@@ -115,6 +130,24 @@ export class MatchFlow {
     s.st.introTicks = 110;
     sfx.play('boom', 0.8, 0);
     s.camera.cam.snap();
+  }
+
+  /**
+   * Match-state music: the stage song shifts to its intense arrangement on a fighter's last stock, in a timed match's final
+   * 30 s, and in sudden death, and stays there (the match's rules never lower it). Mode music (boss, training, Launch
+   * Contest, Target Smash) is left alone.
+   */
+  private updateMusic(): void {
+    const s = this.s;
+    const m = s.match;
+    if (m.training || s.slots.some((sl) => sl.boss) || (m.cfg.mode !== 'stock' && m.cfg.mode !== 'time')) return;
+    const timed = m.cfg.mode === 'time' && m.cfg.timeLimitSec > 0;
+    const level = musicIntensity({
+      stocks: m.cfg.mode === 'stock' && m.cfg.stocks > 1 ? m.scores.map((sc) => (sc.eliminated ? 0 : sc.stocks)) : [],
+      timeLeft: timed ? m.ticksLeft / 60 : null,
+      suddenDeath: m.suddenDeath,
+    });
+    if (level > music.intensity) music.setIntensity(level);
   }
 
   /** Attract mode: any button (or the end of the match, or a minute) goes back to the title. Returns true if it left. */
@@ -142,6 +175,7 @@ export class MatchFlow {
     const s = this.s;
     const st = s.st;
     const m = s.match;
+    this.updateMusic();
     // (a Target Smash run that ended on this very tick still lets the banner clear, so COMPLETE! can show)
     const over = m.over && s.runner.targetTicks !== s.world.tick;
     if (st.introTicks > 0 && --st.introTicks === 0 && !over) s.hud.banner.setVisible(false);
