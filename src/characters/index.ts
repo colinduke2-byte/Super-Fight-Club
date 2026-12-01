@@ -9,6 +9,7 @@ import { riptide } from './riptide';
 import { rime } from './rime';
 import { havoc } from './havoc';
 import { vex } from './vex';
+import { meridian } from './meridian';
 import { overseer } from './overseer';
 import { overseerVersus } from './overseerVersus';
 import { makeProtoBase } from './proto';
@@ -25,6 +26,7 @@ export const CHARACTERS: Record<string, CharacterData> = {
   [obelisk.id]: obelisk,
   [rime.id]: rime,
   [havoc.id]: havoc,
+  [meridian.id]: meridian,
   // the playable Overseer (the boss's art at fighter scale) comes last, after the ten
   [overseerVersus.id]: overseerVersus,
 };

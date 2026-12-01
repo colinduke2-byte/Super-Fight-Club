@@ -50,7 +50,7 @@ beforeAll(async () => {
   ROSTER = (Object.values(M.chars.CHARACTERS) as any[]).filter((c) => c.id !== 'overseer');
 });
 
-const IDS = ['brick', 'vex', 'nova', 'gizmo', 'agni', 'halcyon', 'riptide', 'obelisk', 'rime', 'havoc', 'overseer-versus'];
+const IDS = ['brick', 'vex', 'nova', 'gizmo', 'agni', 'halcyon', 'riptide', 'obelisk', 'rime', 'havoc', 'overseer-versus', 'meridian'];
 
 interface Frame {
   k: any;
@@ -299,7 +299,7 @@ function idleLike(id: string, anim: string): string | null {
 // ---- the checks -----------------------------------------------------------------------------------------------------
 
 describe('ART1 acceptance', () => {
-  it('the roster under test is the 11 playable fighters', () => {
+  it('the roster under test is every playable fighter', () => {
     expect(ROSTER.map((c) => c.id).sort()).toEqual([...IDS].sort());
   });
 
