@@ -429,11 +429,25 @@ describe('quick match, rematch, launch, teams, replays', () => {
     rerollRandomPicks(players, () => seq[n++ % seq.length]);
     expect(players[0]).toMatchObject({ character: 'vex', palette: 1 });
     expect(players[1].character).toBe(CHARACTER_LIST[CHARACTER_LIST.length - 1].id);
-    expect(players[2].character).toBe(CHARACTER_LIST[Math.floor(0.5 * CHARACTER_LIST.length)].id);
+    const left = CHARACTER_LIST.filter((c) => c.id !== 'vex' && c.id !== players[1].character);
+    expect(players[2].character).toBe(left[Math.floor(0.5 * left.length)].id);
     expect(players[2].palette).toBeGreaterThan(0);
     expect(session.stage).toBe('wreck');
     session.stageRandom = false;
     session.rules = { ...DEFAULT_RULES };
+  });
+
+  it('REMATCH never rolls a fighter somebody already has for a CPU', () => {
+    session.stageRandom = false;
+    for (let k = 0; k < 60; k++) {
+      const players: PlayerSlot[] = [
+        { ...human, character: 'vex' },
+        { index: 1, type: 'cpu', device: null, character: 'brick', cpuLevel: 2, random: true },
+        { index: 2, type: 'cpu', device: null, character: 'nova', cpuLevel: 2, random: true },
+      ];
+      rerollRandomPicks(players, () => k / 60);
+      expect(new Set(players.map((p) => p.character)).size, `roll ${k}`).toBe(3);
+    }
   });
 
   it('Launch Contest always flies the same standard dummy', () => {
