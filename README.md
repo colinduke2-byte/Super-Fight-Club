@@ -299,6 +299,8 @@ what gets published. CI holds the two scripts together to a 2,400 KB budget.
   `?scene=<Key>` any scene.
 - `?bench=<seconds>` with a 4-CPU match (for example `?stage=reactor&players=4&cpu=3&auto&bench=20`) measures frame times
   and prints `BENCH RESULT {...}` to the console.
+- Matches started from the URL repeat exactly (fixed seeds); `&seed=<n>` picks another run. Matches started from the menus roll
+  a new seed each time (item drops, CPUs, the boss), kept in the replay.
 
 **Key design points**
 

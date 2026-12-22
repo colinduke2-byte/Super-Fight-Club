@@ -670,7 +670,7 @@ export class TrainingTools {
     const o = this.opts;
     if (o.behaviour === 'cpu') {
       const lv = (o.cpuLevel <= 3 ? 1 : o.cpuLevel <= 6 ? 2 : 3) as CpuLevel;
-      this.cpu = new CpuController(lv, 9, o.cpuLevel);
+      this.cpu = new CpuController(lv, (s.setup.seed ?? 0) + 9, o.cpuLevel);
       s.ctl.controllers[1] = this.cpu;
     } else {
       this.cpu = null;
@@ -680,7 +680,7 @@ export class TrainingTools {
     if (s.fighters[2]) {
       if (o.behaviour === 'cpu') {
         const lv = (o.cpuLevel <= 3 ? 1 : o.cpuLevel <= 6 ? 2 : 3) as CpuLevel;
-        this.cpu2 = new CpuController(lv, 10, o.cpuLevel);
+        this.cpu2 = new CpuController(lv, (s.setup.seed ?? 0) + 10, o.cpuLevel);
         s.ctl.controllers[2] = this.cpu2;
       } else {
         this.cpu2 = null;

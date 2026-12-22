@@ -128,6 +128,7 @@ export class World {
   listener: WorldListener | null = null;
   config: WorldConfig = { smashFlick: true, itemRate: 0 };
   readonly items: Item[] = Array.from({ length: MAX_ITEMS }, (_, i) => new Item(i));
+  /** Item drops draw from this; whoever sets the match up may set it before the first tick. */
   itemSeed = 12345;
 
   /** Damage % each fighter (by id) has inflicted on others; stats only, never read by the sim. */

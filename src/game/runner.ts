@@ -32,6 +32,8 @@ export interface RunnerSetup {
   stockTimeSec?: number;
   /** Item drop rate (0 = off). */
   itemRate?: number;
+  /** Seed of the item drops (absent: the world's fixed one). */
+  itemSeed?: number;
   /** Launch Contest: fighter 1 is the bag, and the contest ends the match. */
   launch?: boolean;
   /** Target Smash: the run ends when the last of the stage's targets breaks. */
@@ -91,6 +93,7 @@ export class MatchRunner {
     }
     this.isTargets = !!setup.targets && this.world.targets.length > 0;
     this.world.config.itemRate = setup.itemRate ?? 0;
+    if (setup.itemSeed !== undefined) this.world.itemSeed = setup.itemSeed;
     if (setup.itemsOff) this.world.config.itemsOff = setup.itemsOff;
     if (setup.teamAttack) this.world.config.teamAttack = true;
     this.allowSuddenDeath = setup.suddenDeath !== false;

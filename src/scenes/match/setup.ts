@@ -5,6 +5,7 @@ import type { MatchConfig } from '../../engine/match';
 import type { StageData } from '../../engine/types';
 import { challengeById, challengeRules, type Challenge } from '../../game/challenges';
 import { rulesForSlots } from '../../game/ladder';
+import { rollMatchSeed } from '../../game/matchSeed';
 import { ruledCharacter, ruledStage } from '../../game/modifiers';
 import { recordsReplay, ReplayRecorder, type Replay } from '../../game/replay';
 import type { RunnerSetup } from '../../game/runner';
@@ -33,6 +34,8 @@ export interface MatchSetup {
   stage: StageData;
   cfg: MatchConfig;
   runner: RunnerSetup;
+  /** The match's random seed (undefined: the fixed seeds; see matchSeed.ts). */
+  seed: number | undefined;
   /** Recording of the live match (versus, arcade and challenge matches). */
   recorder: ReplayRecorder | null;
 }
@@ -59,6 +62,7 @@ export function resolveMatchSetup(): MatchSetup {
   const wantsTargets = !rep && session.mode === 'targets';
   const isTargets = wantsTargets && (stage.targets?.length ?? 0) > 0;
   const cfg: MatchConfig = isTraining || isLaunch ? TRAINING : { mode: rules.mode, stocks: rules.stocks, timeLimitSec: rules.timeSec, respawnDelay: 70, staminaHp: rules.staminaHp };
+  const seed = rep ? rep.seed : rollMatchSeed();
   const runner: RunnerSetup = {
     stage,
     characters: slots.map((s, i) => ruledCharacter(s.character, rules, i)),
@@ -66,6 +70,7 @@ export function resolveMatchSetup(): MatchSetup {
     stocks: isTraining ? undefined : slots.map((s) => s.stocks),
     teams: rules.teams && !isTraining && !!(rep || session.mode === 'versus' || chal || arcade),
     itemRate: isTraining || isTargets || isLaunch || (!rep && session.mode === 'arcade') ? 0 : rules.items,
+    itemSeed: seed,
     launch: isLaunch,
     targets: wantsTargets,
     smashFlick: rep ? rep.smashFlick : settings.smashMode === 'flick',
@@ -82,9 +87,10 @@ export function resolveMatchSetup(): MatchSetup {
           slots.map((sl) => ({ character: sl.character, palette: sl.palette, type: sl.type, ...(sl.stocks ? { stocks: sl.stocks } : {}), ...(sl.boss ? { boss: true } : {}) })),
           settings.smashMode === 'flick',
           mode,
+          seed,
         )
       : null;
-  return { replay, slots, isTraining, isLaunch, wantsTargets, chal, rules, stage, cfg, runner, recorder };
+  return { replay, slots, isTraining, isLaunch, wantsTargets, chal, rules, stage, cfg, runner, seed, recorder };
 }
 
 /**

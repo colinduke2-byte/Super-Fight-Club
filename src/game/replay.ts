@@ -5,6 +5,7 @@ import type { MatchConfig } from '../engine/match';
 import { STAGES } from '../stages';
 import { sandboxStage } from '../stages/sandbox';
 import { targetCourseById } from '../stages/targetCourses';
+import { DEFAULT_BOSS_SEED } from './matchSeed';
 import { ruledCharacter, ruledStage } from './modifiers';
 import { MatchTally, MatchTimeline } from './results';
 import { MatchRunner, type RunnerSetup } from './runner';
@@ -41,6 +42,8 @@ export interface Replay {
   rules: MatchRules;
   players: ReplayPlayer[];
   smashFlick: boolean;
+  /** The match's seed: item drops and the boss script (absent: the fixed seeds; see matchSeed.ts). */
+  seed?: number;
   ticks: number;
   /** Per tick, per fighter: stickX, stickY. */
   sticks: Float64Array;
@@ -60,6 +63,7 @@ export class ReplayRecorder {
     private readonly players: ReplayPlayer[],
     private readonly smashFlick: boolean,
     private readonly mode: ReplayMode = 'versus',
+    private readonly seed?: number,
   ) {}
 
   /** Call once per simulation tick, before `world.step`, with the inputs about to be used. */
@@ -78,6 +82,7 @@ export class ReplayRecorder {
       rules: { ...this.rules },
       players: this.players.map((p) => ({ ...p })),
       smashFlick: this.smashFlick,
+      ...(this.seed !== undefined ? { seed: this.seed } : {}),
       ticks: this.ticks,
       sticks: Float64Array.from(this.sticks),
       buttons: Int32Array.from(this.buttons),
@@ -300,7 +305,7 @@ export function encodeReplay(r: Replay, meta: ReplayMeta): Uint8Array {
   const w = new Bytes();
   for (const m of MAGIC) w.byte(m);
   w.byte(FORMAT);
-  const head = new TextEncoder().encode(JSON.stringify({ meta, mode: r.mode ?? 'versus', stage: r.stage, rules: r.rules, players: r.players, smashFlick: r.smashFlick, ticks: r.ticks }));
+  const head = new TextEncoder().encode(JSON.stringify({ meta, mode: r.mode ?? 'versus', stage: r.stage, rules: r.rules, players: r.players, smashFlick: r.smashFlick, seed: r.seed, ticks: r.ticks }));
   w.int(head.length);
   w.raw(head);
   const n = r.players.length;
@@ -352,7 +357,7 @@ export function decodeReplay(bytes: Uint8Array): { replay: Replay; meta: ReplayM
     }
   }
   const mode = (['versus', 'arcade', 'challenge'] as const).find((m) => m === head.mode) ?? 'versus';
-  const replay: Replay = { mode, stage: head.stage, rules: head.rules as MatchRules, players, smashFlick: !!head.smashFlick, ticks, sticks, buttons };
+  const replay: Replay = { mode, stage: head.stage, rules: head.rules as MatchRules, players, smashFlick: !!head.smashFlick, ...(typeof head.seed === 'number' && Number.isFinite(head.seed) ? { seed: head.seed >>> 0 } : {}), ticks, sticks, buttons };
   const m = (head.meta ?? {}) as Partial<ReplayMeta>;
   const meta: ReplayMeta = {
     date: typeof m.date === 'number' ? m.date : 0,
@@ -442,6 +447,7 @@ export function replayRunnerSetup(rep: Replay): RunnerSetup {
     stocks: rep.players.map((p) => p.stocks),
     teams: !!rules.teams,
     itemRate: rules.items,
+    itemSeed: rep.seed,
     launch: false,
     targets: false,
     smashFlick: rep.smashFlick,
@@ -474,7 +480,7 @@ export class ReplaySim {
     this.tally = new MatchTally(n);
     this.timeline = new MatchTimeline(n);
     this.timeline.start(runner.fighters, runner.match.scores);
-    this.shadows = replay.players.map((p, i) => (p.boss ? new BossController(() => runner.match.scores[i].stocks, 1) : null));
+    this.shadows = replayShadows(replay, runner);
     this.ins = runner.fighters.map(() => makeInput());
     this.unsub = runner.subscribe((type, f, _x, _y, _m, extra) => {
       this.tally.onEvent(type, f, extra, runner.fighters, runner.world.cinematic?.attacker.id ?? -1);
@@ -516,6 +522,11 @@ export class ReplaySim {
     }
     return true;
   }
+}
+
+/** A replay's boss scripts, seeded as they were live (null per non-boss slot). */
+export function replayShadows(rep: Replay, rn: MatchRunner): (BossController | null)[] {
+  return rep.players.map((p, i) => (p.boss ? new BossController(() => rn.match.scores[i].stocks, rep.seed ?? DEFAULT_BOSS_SEED) : null));
 }
 
 /** The boss scripts that run beside a replay's recorded inputs (their own inputs thrown away into `scratch`). */
