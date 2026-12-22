@@ -321,7 +321,8 @@ export class VersusSetupScene extends MenuScene {
   }
 
   protected override layoutUi(w: number, h: number, u: number): void {
-    this.title.setScale(u * 4).setPosition(w / 2, Math.max(h * 0.1, 8 * u + 14 * u));
+    // (never so wide that it runs under the BACK button)
+    this.title.setScale(Math.min(u * 4, (w - 2 * (this.chipRight + 6 * u)) / Math.max(1, textPx(this.title)))).setPosition(w / 2, Math.max(h * 0.1, 8 * u + 14 * u));
     // the lineup chips under the title, then the rules list down to the footer
     const cw = Math.min(60 * u, (w * 0.9 - 18 * u) / 4);
     const gap = 6 * u;
@@ -330,9 +331,24 @@ export class VersusSetupScene extends MenuScene {
     this.chipBox = { x: w / 2 - total / 2, y: this.title.y + this.title.displayHeight / 2 + 9 * u, w: cw, h: ch, gap };
     this.chipLabels.forEach((t, i) => t.setScale(u * 2).setPosition(this.chipBox.x + i * (cw + gap) + cw / 2, this.chipBox.y + 10 * u));
     this.chipInfo.forEach((t, i) => t.setPosition(this.chipBox.x + i * (cw + gap) + cw / 2, this.chipBox.y + 27 * u));
-    const footTop = this.placeFooter(this.hint, this.desc);
-    // (finger-tall touch rows pad their plate further down: keep it off the row description)
-    this.list.layout(w / 2, this.chipBox.y + ch + 14 * u, u, 220, footTop - 10 * u - Math.max(0, tapMin(this) - 18 * u) / 2);
+    this.footTop = this.descTop();
+    // (room under the plate for its scroll arrow; finger-tall touch rows pad their plate further down: keep it off the row description)
+    this.list.layout(w / 2, this.chipBox.y + ch + 14 * u, u, 220, this.footTop - 11 * u - Math.max(0, tapMin(this) - 18 * u) / 2);
+  }
+
+  /** Top edge of the row description as the last layout reserved it. */
+  private footTop = 0;
+
+  /** Where the tallest of this page's row descriptions starts (so the list keeps its place from row to row). */
+  private descTop(): number {
+    const shown = this.desc.text;
+    let top = Infinity;
+    for (const it of this.list.items) {
+      this.desc.setText(up((typeof it.hint === 'function' ? it.hint() : it.hint) ?? ''));
+      top = Math.min(top, this.placeFooter(this.hint, this.desc));
+    }
+    this.desc.setText(shown);
+    return Math.min(top, this.placeFooter(this.hint, this.desc));
   }
 
   /** The chips: lit for each slot that plays (team colours in 2 v 2), with what each fighter starts with. */
@@ -382,7 +398,8 @@ export class VersusSetupScene extends MenuScene {
     this.list.update(time);
     this.drawChips(time);
     this.desc.setText(up(this.list.hint));
-    this.placeFooter(this.hint, this.desc);
+    // a taller description than any at the last layout (a new modifier's, or the footer's for another device)
+    if (this.placeFooter(this.hint, this.desc) < this.footTop - 0.5) this.layoutUi(this.scale.width, this.scale.height, this.u);
   }
 
   protected onEvent(e: MenuEvent): void {

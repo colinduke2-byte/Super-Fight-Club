@@ -583,7 +583,7 @@ export class MenuList {
   private drawPlate(k: number, time: number): void {
     const g = this.panel;
     g.clear();
-    if (!this.plate || !this.visible || !this.items.length) return;
+    if (!this.visible || !this.items.length) return;
     const u = this.u;
     const rh = this.rowH * u;
     const textH = 7 * k * u;
@@ -592,6 +592,12 @@ export class MenuList {
     const w = this.width * u + pad * 2;
     const y = this.top - (rh - textH) / 2 - u * 2;
     const h = this.shown * rh + u * 4; // 2 units over the first row, 2 under the last
+    if (!this.plate) {
+      // rows on the scene's own panel (the training menu): only the scroll track, its arrows on the track's own ends so they
+      // stay clear of what the scene puts above and below the rows
+      this.drawScroll(g, x, y, w, h, true);
+      return;
+    }
     drawPanel(g, x, y, w, h, u);
     // cursor bar (glides between rows; hidden while it is scrolled out of view)
     const slot = (this.barPos < 0 ? this.index : this.barPos) - this.first;
@@ -615,21 +621,30 @@ export class MenuList {
         drawIcon(g, ic, this.cx - (this.width / 2) * u + 5 * u, this.top + s * rh + textH / 2, px, !this.enabled(i) ? 0x5a5680 : sel ? COLORS.hot : COLORS.accent);
       }
     }
-    // a scrolling list: a thin track and thumb down the right edge, and arrows where more rows wait
+    this.drawScroll(g, x, y, w, h, false);
+  }
+
+  /**
+   * A scrolling list (the plate's box given): a thin track and thumb down the right edge, and arrows where more rows wait,
+   * above and below the plate or (`onTrack`) at the track's ends.
+   */
+  private drawScroll(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number, onTrack: boolean): void {
     const n = this.items.length;
-    if (n > this.shown) {
-      const tx = x + w - u * 3;
-      const ty = y + u * 4;
-      const th = h - u * 8;
-      g.fillStyle(PANEL.border, 0.9).fillRect(tx, ty, u, th);
-      const thumbH = Math.max(u * 4, (th * this.shown) / n);
-      const thumbY = ty + ((th - thumbH) * this.first) / Math.max(1, n - this.shown);
-      g.fillStyle(COLORS.title, 0.95).fillRect(tx - u * 0.5, thumbY, u * 2, thumbH);
-      const ax = x + w / 2;
-      const s = u * 3;
-      if (this.first > 0) g.fillStyle(COLORS.title, 0.95).fillTriangle(ax - s, y - u * 2, ax + s, y - u * 2, ax, y - u * 2 - s);
-      if (this.first + this.shown < n) g.fillStyle(COLORS.title, 0.95).fillTriangle(ax - s, y + h + u * 2, ax + s, y + h + u * 2, ax, y + h + u * 2 + s);
-    }
+    if (n <= this.shown) return;
+    const u = this.u;
+    const s = u * 3;
+    const tx = x + w - u * 3;
+    const ty = y + u * (onTrack ? 6 : 4);
+    const th = h - u * (onTrack ? 12 : 8);
+    g.fillStyle(PANEL.border, 0.9).fillRect(tx, ty, u, th);
+    const thumbH = Math.max(u * 4, (th * this.shown) / n);
+    const thumbY = ty + ((th - thumbH) * this.first) / Math.max(1, n - this.shown);
+    g.fillStyle(COLORS.title, 0.95).fillRect(tx - u * 0.5, thumbY, u * 2, thumbH);
+    const ax = onTrack ? tx + u * 0.5 : x + w / 2;
+    const up = onTrack ? ty - u : y - u * 2;
+    const down = onTrack ? ty + th + u : y + h + u * 2;
+    if (this.first > 0) g.fillStyle(COLORS.title, 0.95).fillTriangle(ax - s, up, ax + s, up, ax, up - s);
+    if (this.first + this.shown < n) g.fillStyle(COLORS.title, 0.95).fillTriangle(ax - s, down, ax + s, down, ax, down + s);
   }
 
   update(time: number): void {
@@ -670,7 +685,8 @@ export class MenuList {
     for (let i = 0; i < n; i++) {
       const lw = textPx(this.labels[i]);
       const vw = vals[i] ? textPx(this.values[i]) + 12 : 0;
-      if (lw + vw > room) {
+      // (half a pixel of slack: the row that set the scale fits exactly, and rounding must not cut it)
+      if (lw + vw > room + 0.5) {
         // the label gives way first (it keeps at least ~45% of the row), then the value
         truncateText(this.labels[i], labels[i], Math.max(room * 0.45, room - vw));
         if (vals[i]) truncateText(this.values[i], vals[i], Math.max(8, room - textPx(this.labels[i]) - 12));
@@ -1107,6 +1123,11 @@ export abstract class MenuScene extends Phaser.Scene {
     if (!g || g.hover === on) return;
     g.hover = on;
     this.drawChip(g);
+  }
+
+  /** The BACK button's right edge, once laid out (a centred title stays clear of it). */
+  protected get chipRight(): number {
+    return this.chip ? 5 * this.u + Math.max(48 * this.u, tapMin(this) * 1.4) : 0;
   }
 
   /** The corner buttons' bottom edge (screens start their content below it). */

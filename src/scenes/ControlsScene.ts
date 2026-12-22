@@ -395,7 +395,8 @@ export class ControlsScene extends MenuScene {
     // the rows keep their size and the list scrolls when they do not all fit above the footer
     const footTop = this.placeFooter(this.hint, this.desc);
     // (wide enough for GAMEPAD (XBOX / PS / GENERIC) beside DEVICE)
-    this.list.layout(w / 2, top, u, 350, footTop - 6 * u);
+    // (room under the plate for its scroll arrow)
+    this.list.layout(w / 2, top, u, 350, footTop - 11 * u);
   }
 
   protected override backdrop(): MenuBackdrop {
