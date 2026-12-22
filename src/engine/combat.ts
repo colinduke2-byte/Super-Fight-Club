@@ -394,7 +394,14 @@ export function deliverHit(world: World, d: HitDelivery): void {
     if (c.behind && atk && d.freezeOwner !== false) {
       // reappear just behind the attacker, facing its back
       def.x = atk.x - atk.facing * (atk.hw * atk.sizeMul + def.hw + 6);
-      def.y = atk.grounded ? atk.y : def.y;
+      if (atk.grounded) {
+        // standing on the attacker's ground (left airborne at floor height, it would be pushed out at the stage edge)
+        def.y = atk.y;
+        def.vy = 0;
+        def.grounded = true;
+        def.groundPlat = atk.groundPlat;
+      }
+      def.snapped = true;
       def.facing = atk.facing;
     } else if (atk) def.facing = atk.x >= def.x ? 1 : -1;
     if (owner) owner.hitlag = Math.max(owner.hitlag, COUNTER_FREEZE);
