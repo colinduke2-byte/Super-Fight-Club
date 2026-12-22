@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BOSSES, CHARACTERS } from '../src/characters';
 import { validateFx, validateOps, type FxOp } from '../src/engine/fxTypes';
 import { validateStage } from '../src/engine/stageValidation';
+import { LESSONS } from '../src/game/tutorial';
 import { LIBRARY_RECIPES } from '../src/fx/library';
 import { STAGES } from '../src/stages';
 
@@ -92,5 +93,14 @@ describe('architecture guard: no character-specific branches in shared code', ()
       });
     }
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('README', () => {
+  it('lists every fighter at its real weight, and the right number of tutorial lessons', () => {
+    const md = readFileSync('README.md', 'utf8');
+    for (const c of Object.values(CHARACTERS)) expect(md, c.name).toMatch(new RegExp(`\\| \\*\\*${c.name}\\*\\* \\| ${c.stats.weight} \\|`));
+    expect(LESSONS).toHaveLength(10);
+    expect(md).toContain('ten short hands-on lessons');
   });
 });

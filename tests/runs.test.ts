@@ -337,7 +337,7 @@ describe('endless records', () => {
 });
 
 describe('gauntlet', () => {
-  it('all ten fighters once, in a random order, each on its home stage', () => {
+  it('all the core fighters once, in a random order, each on its home stage', () => {
     const l = buildLadder('agni', seq(0.7, 0.1, 0.4), 2, { kind: 'gauntlet' });
     expect(l.fights).toHaveLength(CORE_CHARACTER_LIST.length);
     expect(new Set(l.fights.map((f) => f.opponents[0].character)).size).toBe(CORE_CHARACTER_LIST.length);

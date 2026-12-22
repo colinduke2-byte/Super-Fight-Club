@@ -101,7 +101,7 @@ export const SKILL_CURVES: Record<ArcadeDifficulty, readonly number[]> = {
   4: [6, 7, 8, 8, 9, 9, 9, 9, 9],
 };
 
-/** Gauntlet: the skill of each of its ten fights, per difficulty. */
+/** Gauntlet: the skill of each of its eleven fights, per difficulty (the last two share the final value). */
 export const GAUNTLET_CURVES: Record<ArcadeDifficulty, readonly number[]> = {
   1: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4],
   2: [2, 2, 3, 3, 4, 4, 5, 5, 6, 7],
@@ -371,7 +371,7 @@ export function buildEndless(player: string, rand: () => number = Math.random, d
 }
 
 /**
- * Gauntlet: each of the ten core fighters once (not the playable Overseer), in a random order (your own fighter included,
+ * Gauntlet: each of the eleven core fighters once (not the playable Overseer), in a random order (your own fighter included,
  * as a shadow match), each on its home stage with one stock. Your three stocks last the whole run; between fights you heal
  * GAUNTLET_HEAL% of your damage.
  */

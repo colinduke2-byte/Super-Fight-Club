@@ -25,8 +25,8 @@ Safari, on desktop and on phones and tablets).
 
 From the title, the **Home** screen has three tiles: **PLAY** (straight back into your last setup, or a new 1v1), **BATTLE**
 (a 1v1 at character select with your last rules; more players join there) and **MORE** (every mode, extras and settings).
-New players: the **TUTORIAL** banner on Home runs eight short hands-on lessons (move, jump, attack, specials, shield, grab and
-throw, recover, knock out), and **How to Play** (under MORE) has a page for each input device and every technique.
+New players: the **TUTORIAL** banner on Home runs ten short hands-on lessons (move, sprint, jump, attack, specials,
+shield, grab and throw, ledge, recover, knock out), and **How to Play** (under MORE) has a page for each input device and every technique.
 
 In the character lobby, each device presses its confirm button to take the next free slot. Empty slots can be filled with
 CPUs (level 1-9). Up / Down on a fighter card picks an outfit and colour.
@@ -126,7 +126,7 @@ camera, `H` HUD.
 - **Target Smash / Target Courses:** break every target as fast as you can, on each fighter's own course or the shared ones.
 - **Launch Contest:** ten seconds to pile damage on a dummy behind a barrier, then four to smash it down the runway. Best of three.
 - **Training:** a dummy, hitboxes, frame data, move scenarios, trials (with a DEMO that plays the proven route) and no clock.
-- **Tutorial:** the eight lessons described above.
+- **Tutorial:** the ten lessons described above.
 
 **EXTRAS:** Replays (your last matches and starred ones; watch, seek, share as codes), Records, Profiles (every fighter's story,
 stats and rival, plus your named player profiles), How to Play, Sound Test, Credits, Controls and Settings.
@@ -155,18 +155,18 @@ source of truth) and `<id>.fx.json` (visual effects). Full frame data per fighte
 
 | Fighter | Weight | Style | Mechanic | Neutral / Side / Up / Down special | Ultimate |
 |---|---|---|---|---|---|
-| **Brick** | 120 | heavy cyber-knight | **Tough Guy** (light melee hits never flinch him) and **Heat** (from damage taken and heavy hits; at 50%+ his smashes get armour and +15% damage; Vent spends it) | Charge Shoulder (can be stored) / Grapple Slam / Whirling Jet / Vent | Meltdown |
+| **Brick** | 128 | heavy cyber-knight | **Tough Guy** (light melee hits never flinch him) and **Heat** (from damage taken and heavy hits; at 50%+ his smashes get armour and +15% damage; Vent spends it) | Charge Shoulder (can be stored) / Grapple Slam / Whirling Jet / Vent | Meltdown |
 | **Vex** | 98 | space-pirate rogue | very fast, two double jumps, wall jump; teleports leave a **Blink Trail** marker to recall to | Blink Strike / Pirate's Dash / Shadow Climb / Snare Mine | Pirate King's Raid |
 | **Nova** | 100 | spell-slinging zoner | **Arcana Cycle**: down special cycles Fire / Ice / Lightning, which changes her bolts, runes and melee effects | Spell Bolt / Rune Trap / Aether Step / Cycle | Elemental Convergence |
-| **Gizmo** | 88 | tinkerer mech | **Scrap** from damage and broken turrets; Overclock upgrades turrets; jet hover, wall jump, tether recovery | Turret Deploy / Rocket Fist / Grapple Tether / Overclock | Mega Mech Mode |
-| **Agni** | 92 | fire-god all-rounder | **Inner Flame** levels 0-3 from dealing and taking damage; every special has a stronger variant per level | Flame Orb / Blazing Spin Kick / Rising Flare / Flare Burst | Solar Beam |
+| **Gizmo** | 80 | tinkerer mech | **Scrap** from damage and broken turrets; Overclock upgrades turrets; jet hover, wall jump, tether recovery | Turret Deploy / Rocket Fist / Grapple Tether / Overclock | Mega Mech Mode |
+| **Agni** | 95 | fire-god all-rounder | **Inner Flame** levels 0-3 from dealing and taking damage; every special has a stronger variant per level | Flame Orb / Blazing Spin Kick / Rising Flare / Flare Burst | Solar Beam |
 | **Halcyon** | 95 | storm-winged lancer | spear tip is the sweet spot; two air flaps and a held-Jump **glide**; **Gale** upgrades the Javelin | Javelin / Skewer Dash / Sky Ascent / Falcon Dive | Judgement From Above |
-| **Riptide** | 102 | cyber-shark grappler | water moves **soak** (more knockback taken, fire put out); his throws and bite wring the soak out for damage | Tidal Shot / Shark Lunge / Waterspout / Whirlpool | Maelstrom |
-| **Obelisk** | 100 | crystal golem, terrain builder | raises **crystal pillars** (solid terrain that blocks shots), shatters them into shards or knocks them over at rivals; wall jump | Crystal Spire / Shard Volley / Upheaval / Bedrock Stomp | Mountain's Wrath |
-| **Rime** | 89 | frost ninja | fastest runner, two double jumps, wall cling; **Frostbite**: six chill stacks freeze the rival solid; skates on its own ice | Ice Kunai / Frost Step / Shatter Ascent / Substitution (counter) | Thousand Cuts |
+| **Riptide** | 106 | cyber-shark grappler | water moves **soak** (more knockback taken, fire put out); his throws and bite wring the soak out for damage | Tidal Shot / Shark Lunge / Waterspout / Whirlpool | Maelstrom |
+| **Obelisk** | 96 | crystal golem, terrain builder | raises **crystal pillars** (solid terrain that blocks shots), shatters them into shards or knocks them over at rivals; wall jump | Crystal Spire / Shard Volley / Upheaval / Bedrock Stomp | Mountain's Wrath |
+| **Rime** | 86 | frost ninja | fastest runner, two double jumps, wall cling; **Frostbite**: six chill stacks freeze the rival solid; skates on its own ice | Ice Kunai / Frost Step / Shatter Ascent / Substitution (counter) | Thousand Cuts |
 | **Havoc** | 99 | gadget soldier | every explosion is a **blast** that pushes rivals out from its centre; a steerable missile and remote C4 | Frag Grenade / Remote Missile / Cypher Drone / C4 | Airstrike |
-| **Meridian** | 94 | sun-glass duelist | disjointed sword whose **tip** is the sweet spot on nearly every swing; **Edge**: tip hits hone it a notch and a counter that lands hones it fully; each notch grows the Sunlance (piercing at full edge), and a full edge turns the side special into Zenith Rend | Sunlance (a lance of light, stronger per Edge notch) / Sundering Step / Solar Arc (rides a burst of sunlight) / Turning Hour (counter) | Twelve Strokes of Noon |
-| **The Overseer** | 115 | the arena AI, cut down to fighter size | the boss's claws, eye beam and blade spires with a normal moveset and meter, no boss armour or scripts | Orb Volley / Eye Beam / Ascension / Blade Spires | Cataclysm (six spires) |
+| **Meridian** | 97 | sun-glass duelist | disjointed sword whose **tip** is the sweet spot on nearly every swing; **Edge**: tip hits hone it a notch and a counter that lands hones it fully; each notch grows the Sunlance (piercing at full edge), and a full edge turns the side special into Zenith Rend | Sunlance (a lance of light, stronger per Edge notch) / Sundering Step / Solar Arc (rides a burst of sunlight) / Turning Hour (counter) | Twelve Strokes of Noon |
+| **The Overseer** | 118 | the arena AI, cut down to fighter size | the boss's claws, eye beam and blade spires with a normal moveset and meter, no boss armour or scripts | Orb Volley / Eye Beam / Ascension / Blade Spires | Cataclysm (six spires) |
 
 The Overseer is a playable fighter too (`overseer-versus`, listed last); the Arcade boss is a separate, larger, scripted body
 (`overseer`). The Gauntlet uses the eleven core fighters.
