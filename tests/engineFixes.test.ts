@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { CHARACTERS } from '../src/characters';
 import { Button, makeInput, type FighterInput } from '../src/engine/buttons';
 import { deliverHit } from '../src/engine/combat';
 import { detonateDeployable } from '../src/engine/entityCombat';
-import { Fighter } from '../src/engine/fighter';
+import { Fighter, KILL_CREDIT_FRAMES } from '../src/engine/fighter';
 import { applyItem, type Item } from '../src/engine/items';
 import { moveTotal } from '../src/engine/moves';
+import { Platform } from '../src/engine/platform';
 import type { StageData } from '../src/engine/types';
 import { World } from '../src/engine/world';
 import { modifierVariant } from '../src/game/modifiers';
@@ -158,5 +159,107 @@ describe('TURBO', () => {
     });
     expect(bombs[0]).toBeGreaterThanOrEqual(15);
     expect(bombs[1]).toBe(bombs[0]);
+  });
+});
+
+/** A hit from a brick jab-like box (no shield, counter or armour of its own). */
+const strike = (r: Rig, def: Fighter, damage: number): void => deliverHit(r.world, { atk: r.f[0], ownerId: 0, def, hb: CHARACTERS.brick.moves.jab1.hitboxes[0], damage, facing: 1, originX: r.f[0].x, kbMult: 1 });
+
+describe('landing lag', () => {
+  it('ends with the landing: a fighter grabbed or pushed off mid-landing lands normally next time', () => {
+    const r = rig(['brick', 'vex'], [-20, 20]);
+    const v = r.f[1];
+    const heavyLanding = (): void => {
+      v.lagFrames = 30;
+      v.setState('landing');
+      r.step(3);
+      expect(v.lagFrames).toBe(30);
+    };
+    heavyLanding();
+    v.beGrabbed(r.f[0]);
+    expect(v.lagFrames).toBe(0);
+    v.releaseGrab();
+    heavyLanding();
+    v.setState('air');
+    expect(v.lagFrames).toBe(0);
+  });
+});
+
+describe('damage that is not a clean hit', () => {
+  it('armoured hits and pummels follow the damage ratio and count as dealt', () => {
+    const r = rig(['brick', 'vex'], [-20, 20]);
+    r.world.config.damageRatio = 2;
+    const [a, v] = r.f;
+    v.armorBonus = 50;
+    vi.spyOn(v, 'armorThreshold').mockReturnValue(50);
+    const shown: number[] = [];
+    r.world.listener = (type, _f, _x, _y, _m, extra) => {
+      if (type === 'armorHit' || type === 'pummel') shown.push(extra);
+    };
+    strike(r, v, 8);
+    expect(v.state).not.toBe('hitstun');
+    expect(v.damage).toBe(16);
+    expect(r.world.damageDealt[0]).toBe(16);
+    r.step(30);
+    a.grabVictim(v);
+    r.step(2);
+    r.ins[0].pressed = r.ins[0].held = Button.Attack;
+    r.step();
+    expect(v.damage).toBe(19);
+    expect(r.world.damageDealt[0]).toBe(19);
+    expect(shown).toEqual([16, 3]);
+  });
+
+  it('an armoured hit restarts the kill credit like any other', () => {
+    const r = rig(['brick', 'vex'], [-120, 120]);
+    const v = r.f[1];
+    strike(r, v, 5);
+    r.step(KILL_CREDIT_FRAMES - 40);
+    expect(v.lastHitBy).toBe(0);
+    vi.spyOn(v, 'armorThreshold').mockReturnValue(50);
+    strike(r, v, 5);
+    r.step(100); // past the first hit's time
+    expect(v.lastHitBy).toBe(0);
+    r.step(KILL_CREDIT_FRAMES);
+    expect(v.lastHitBy).toBe(-1);
+  });
+});
+
+describe('ground that moves or goes away', () => {
+  const lift: StageData = {
+    ...classicStage,
+    platforms: [...classicStage.platforms, { x: -200, y: -60, w: 120, h: 8, kind: 'pass', move: { axis: 'x', amplitude: 80, period: 240 } }],
+  };
+
+  it('a standing hold ends when the platform under it is gone', () => {
+    const r = rig(['brick', 'vex'], [-20, 14]);
+    const [a, v] = r.f;
+    const y = -60;
+    const slab = new Platform(99, { x: -60, y, w: 120, h: 8, kind: 'pass' });
+    r.world.platforms.push(slab);
+    for (const f of r.f) Object.assign(f, { y, groundPlat: slab, grounded: true });
+    a.grabVictim(v);
+    r.step(5);
+    expect([a.state, v.state]).toEqual(['holding', 'grabbed']);
+    r.world.platforms.pop();
+    slab.x = 5000;
+    r.step(2);
+    expect(a.state).not.toBe('holding');
+    expect(v.state).not.toBe('grabbed');
+    r.step(60);
+    expect([a.y, v.y]).toEqual([0, 0]);
+  });
+
+  it('fighters in hit-stop ride their platform', () => {
+    const r = rig(['brick', 'vex'], [100, -140], lift);
+    const v = r.f[1];
+    const plat = r.world.platforms.at(-1)!;
+    Object.assign(v, { x: plat.x + 60, y: plat.top, groundPlat: plat, grounded: true });
+    r.step(2);
+    expect(v.groundPlat).toBe(plat);
+    const at = v.x - plat.x;
+    v.hitlag = 20;
+    r.step(20);
+    expect(v.x - plat.x).toBeCloseTo(at);
   });
 });

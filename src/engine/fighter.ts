@@ -1065,6 +1065,23 @@ export class Fighter implements Body {
   // -------------------------------------------------------------------------------------------
   // Being hit
   // -------------------------------------------------------------------------------------------
+  /**
+   * Adds damage dealt by fighter `by` (-1: nobody): scaled by the damage-ratio rule and counted as theirs. Returns the damage
+   * actually taken.
+   */
+  takeDamage(amount: number, by: number, world: World): number {
+    const dealt = amount * (world.config.damageRatio ?? 1);
+    this.damage += dealt;
+    if (by >= 0 && by !== this.id) world.damageDealt[by] = (world.damageDealt[by] ?? 0) + dealt;
+    return dealt;
+  }
+
+  /** Fighter `by` hit this one: a KO is theirs until KILL_CREDIT_FRAMES after it is safe again (counted anew from here). */
+  creditHit(by: number): void {
+    this.lastHitBy = by;
+    this.creditClock = -1;
+  }
+
   receiveHit(hit: HitParams, world: World): void {
     if (this.state === 'ko') return;
     const inCombo = this.state === 'hitstun' || this.state === 'grabbed' || this.comboIdle < COMBO_GAP;
@@ -1072,12 +1089,10 @@ export class Fighter implements Body {
     this.comboIdle = 0;
     this.trueComboHits = this.state === 'hitstun' ? this.trueComboHits + 1 : 0;
     // match rules: damage ratio (every hit's damage) and launch rate (every launch; set knockback links stay as they are)
-    const dealt = hit.damage * (world.config.damageRatio ?? 1);
-    this.damage += dealt;
+    const dealt = this.takeDamage(hit.damage, hit.attackerId ?? -1, world);
     if (hit.attackerId !== undefined) this.lastHitBy = hit.attackerId;
     this.creditClock = -1;
     if (hit.attackerId !== undefined && hit.attackerId !== this.id) {
-      world.damageDealt[hit.attackerId] = (world.damageDealt[hit.attackerId] ?? 0) + dealt;
       world.bestCombo[hit.attackerId] = Math.max(world.bestCombo[hit.attackerId] ?? 0, this.comboHits);
     }
     if (this.jabReset(hit, dealt, world)) return;
@@ -1246,6 +1261,12 @@ export class Fighter implements Body {
     this.buffer.advance();
     this.buffer.record(inp.pressed);
 
+    // carry with a moving platform before anything else (in hit-stop too, or the platform slides away under the frozen pair)
+    if (this.grounded && this.groundPlat && this.groundPlat.moving) {
+      this.x += this.groundPlat.dx;
+      this.y = this.groundPlat.top;
+    }
+
     // hitlag freezes everything except input buffering (and grab struggling)
     if (this.hitlag > 0) {
       this.hitlag--;
@@ -1255,11 +1276,6 @@ export class Fighter implements Body {
       return;
     }
 
-    // carry with a moving platform before anything else
-    if (this.grounded && this.groundPlat && this.groundPlat.moving) {
-      this.x += this.groundPlat.dx;
-      this.y = this.groundPlat.top;
-    }
     if (this.grounded && this.groundPlat?.def.surface === 'conveyor') this.x += this.groundPlat.def.conveyor ?? 0;
     this.startBottom = this.y;
 
@@ -2388,6 +2404,7 @@ export class Fighter implements Body {
     this.grabbedBy = by.id;
     this.state = 'grabbed';
     this.stateFrame = 0;
+    this.lagFrames = 0; // a landing cut short leaves no lag for the next one
     this.vx = this.vy = 0;
     this.hitstun = 0;
     this.releaseLedge();
@@ -2415,17 +2432,18 @@ export class Fighter implements Body {
     if (!this.grounded) {
       // an air grab (Gizmo's tether): captor and victim fall together instead of hanging frozen in mid-air
       this.vy = Math.min(this.stats.fallSpeed, this.vy + this.stats.gravity);
-      this.integrate(world);
     }
+    this.integrate(world);
+    if (this.state !== 'holding') return; // the floor went away under a standing hold: it is over (World.fixGrabs lets the victim go)
     if (this.buffer.consume(Button.Attack) && this.pummelCd === 0) {
       const v = world.fighters[this.grabTarget];
       if (v) {
-        v.damage += 1.5;
+        const dealt = v.takeDamage(1.5, this.id, world);
         v.hitlag = 3;
         this.hitlag = 3;
         this.pummelCd = 14;
         this.holdTimer -= 6;
-        world.emit('pummel', v, v.x, v.y - v.h / 2, 0, 1.5);
+        world.emit('pummel', v, v.x, v.y - v.h / 2, 0, dealt);
       }
       return;
     }
@@ -2767,9 +2785,7 @@ export class Fighter implements Body {
   private splat(world: World, speed: number, x: number, y: number): void {
     if (this.stooled) return; // a footstool deals no damage, even when it drives the victim into the floor
     if (speed < SPLAT_MIN_SPEED || this.stats.weight >= 200) return; // colossi (the boss) are too massive to splat
-    const dmg = Math.min(SPLAT_MAX, (speed - SPLAT_MIN_SPEED + 2) * SPLAT_RATE);
-    this.damage += dmg;
-    if (this.lastHitBy >= 0) world.damageDealt[this.lastHitBy] = (world.damageDealt[this.lastHitBy] ?? 0) + dmg;
+    const dmg = this.takeDamage(Math.min(SPLAT_MAX, (speed - SPLAT_MIN_SPEED + 2) * SPLAT_RATE), this.lastHitBy, world);
     this.hitlag = Math.max(this.hitlag, 4 + Math.round(speed / 3));
     world.emit('splat', this, x, y, speed, dmg);
   }
@@ -2995,7 +3011,8 @@ export class Fighter implements Body {
     this.state = next;
     this.stateFrame = 0;
     this.shieldDropping = false;
-    if (this.jabResetUp) this.lagFrames = 0; // a stand-up cut short (grabbed, pushed off) leaves no lag for the next landing
+    // lag belongs to the landing it was set for: a landing cut short, or a stand-up replaced by another, leaves none for the next
+    if (next !== 'landing' || this.jabResetUp) this.lagFrames = 0;
     this.jabResetUp = false;
     if (this.jabResets > 0 && !JAB_KEEP.has(next)) this.jabResets = 0; // able to act again: a fresh pair of jab resets
   }

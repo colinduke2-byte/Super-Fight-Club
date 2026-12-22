@@ -77,8 +77,7 @@ function crash(world: World, a: Fighter, b: Fighter, speed: number): void {
   );
   b.collideMask |= 1 << a.id; // no ping-pong straight back
   // the flier: a share of the damage, and it loses momentum (more of it into a heavier body)
-  a.damage += damage * FLIER_SHARE;
-  if (a.lastHitBy >= 0) world.damageDealt[a.lastHitBy] = (world.damageDealt[a.lastHitBy] ?? 0) + damage * FLIER_SHARE;
+  a.takeDamage(damage * FLIER_SHARE, a.lastHitBy, world);
   const keep = 1 - 0.8 * (mb / (ma + mb));
   a.vx = vxBefore * keep;
   a.vy = vyBefore * keep;

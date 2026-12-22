@@ -27,8 +27,7 @@ const behavior: CharacterBehavior = {
     const d = pillarBehind(world, f.id, f.x, f.facing);
     if (!d) return;
     const extra = damage * (PILLAR_SLAM.damage - 1);
-    victim.damage += extra;
-    world.damageDealt[f.id] = (world.damageDealt[f.id] ?? 0) + extra;
+    victim.takeDamage(extra, f.id, world);
     victim.vx *= PILLAR_SLAM.launch;
     victim.vy *= PILLAR_SLAM.launch;
     d.shatter = true;
