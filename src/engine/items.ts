@@ -536,7 +536,7 @@ function swordHits(world: World, f: Fighter, h: HeldState): void {
   if (f.hitlag > 0 || !swingLive(f, m)) return;
   bladeRect(f, h.swingDir);
   for (const v of world.fighters) {
-    if (v === f || v.state === 'ko' || v.invuln > 0 || v.state === 'grabbed' || world.allied(f.id, v.id) || h.swingMask & (1 << v.id)) continue;
+    if (v === f || v.state === 'ko' || v.invuln > 0 || v.state === 'grabbed' || world.shielded(f.id, v.id) || h.swingMask & (1 << v.id)) continue;
     hurtRect(v, r);
     if (r[0] >= rb[0] + rb[2] || r[0] + r[2] <= rb[0] || r[1] >= rb[1] + rb[3] || r[1] + r[3] <= rb[1]) continue;
     h.swingMask |= 1 << v.id;
@@ -808,7 +808,7 @@ function knockItem(world: World, it: Item): boolean {
 function bumpFighters(world: World, it: Item): boolean {
   if (it.knockedBy < 0 || it.resting || Math.hypot(it.vx, it.vy) < BUMP_SPEED) return false;
   for (const f of world.fighters) {
-    if (f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed' || f.id === it.knockedBy || world.allied(it.knockedBy, f.id)) continue;
+    if (f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed' || f.id === it.knockedBy || world.shielded(it.knockedBy, f.id)) continue;
     hurtRect(f, r);
     if (it.x + HALF <= r[0] || it.x - HALF >= r[0] + r[2] || it.y + HALF <= r[1] || it.y - HALF >= r[1] + r[3]) continue;
     const dir: 1 | -1 = it.vx > 0.2 ? 1 : it.vx < -0.2 ? -1 : f.x >= it.x ? 1 : -1;
@@ -886,7 +886,7 @@ function stepThrown(world: World, it: Item): void {
   }
   if (!boom) {
     for (const f of world.fighters) {
-      if (f.state === 'ko' || (f.id === it.owner && it.age < BOMB.ownerGrace) || world.allied(it.owner, f.id) && f.id !== it.owner) continue;
+      if (f.state === 'ko' || (f.id === it.owner && it.age < BOMB.ownerGrace) || world.shielded(it.owner, f.id) && f.id !== it.owner) continue;
       hurtRect(f, r);
       if (it.x + HALF > r[0] && it.x - HALF < r[0] + r[2] && it.y + HALF > r[1] && it.y - HALF < r[1] + r[3]) {
         boom = true;
@@ -905,7 +905,7 @@ interface Blast {
   angle: number;
 }
 /**
- * Burst: everyone in the radius (the owner too, once `grace` frames have passed; never the owner's teammates) is launched away,
+ * Burst: everyone in the radius (the owner too, once `grace` frames have passed; never the owner's teammates, unless team attack is on) is launched away,
  * and crates caught in it take the hit (a hazard crate primes: chain reactions).
  */
 function explode(world: World, it: Item, P: Blast, grace: number): void {
@@ -915,7 +915,7 @@ function explode(world: World, it: Item, P: Blast, grace: number): void {
   for (const f of world.fighters) {
     if (f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed') continue;
     if (f.id === it.owner && it.age < grace) continue;
-    if (f.id !== it.owner && world.allied(it.owner, f.id)) continue;
+    if (f.id !== it.owner && world.shielded(it.owner, f.id)) continue;
     hurtRect(f, r);
     const cx = Math.max(r[0], Math.min(it.x, r[0] + r[2]));
     const cy = Math.max(r[1], Math.min(it.y, r[1] + r[3]));
@@ -963,7 +963,7 @@ function batHits(world: World, f: Fighter, h: HeldState): void {
   batRect(f, h.batSmash);
   const p = batHit(f.chargeFrac, h.batSmash);
   for (const v of world.fighters) {
-    if (v === f || v.state === 'ko' || v.invuln > 0 || v.state === 'grabbed' || world.allied(f.id, v.id) || h.swingMask & (1 << v.id)) continue;
+    if (v === f || v.state === 'ko' || v.invuln > 0 || v.state === 'grabbed' || world.shielded(f.id, v.id) || h.swingMask & (1 << v.id)) continue;
     hurtRect(v, r);
     if (r[0] >= rb[0] + rb[2] || r[0] + r[2] <= rb[0] || r[1] >= rb[1] + rb[3] || r[1] + r[3] <= rb[1]) continue;
     h.swingMask |= 1 << v.id;
@@ -1072,7 +1072,7 @@ function stepMine(world: World, it: Item): void {
   }
   if (it.age < MINE.arm) return;
   for (const f of world.fighters) {
-    if (f.state === 'ko' || f.id === it.owner || world.allied(it.owner, f.id) || f.state === 'grabbed') continue;
+    if (f.state === 'ko' || f.id === it.owner || world.shielded(it.owner, f.id) || f.state === 'grabbed') continue;
     hurtRect(f, r);
     const footY = r[1] + r[3];
     if (r[0] < it.x + MINE.trigger && r[0] + r[2] > it.x - MINE.trigger && footY > it.y - 10 && r[1] < it.y + HALF) {

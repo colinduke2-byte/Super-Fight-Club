@@ -259,7 +259,7 @@ export function resolveEntityCombat(world: World): void {
   resolveBlasts(world);
 }
 
-/** Blast projectiles that died this tick go off: everyone (but the owner and its team) in the radius is hit once. */
+/** Blast projectiles that died this tick go off: everyone (but the owner, and its team unless team attack is on) in the radius is hit once. */
 export function resolveBlasts(world: World): void {
   for (const p of world.projectiles) {
     const def = p.def;
@@ -269,7 +269,7 @@ export function resolveBlasts(world: World): void {
     const owner = world.fighters[p.owner] ?? null;
     const r = def.blast.radius;
     for (const f of world.fighters) {
-      if (f.id === p.owner || f.state === 'ko' || f.state === 'grabbed' || f.invuln > 0 || p.hitOnce[f.id] || world.allied(p.owner, f.id)) continue;
+      if (f.id === p.owner || f.state === 'ko' || f.state === 'grabbed' || f.invuln > 0 || p.hitOnce[f.id] || world.shielded(p.owner, f.id)) continue;
       hurtRect(f, rB);
       const nx = Math.max(rB[0], Math.min(p.x, rB[0] + rB[2]));
       const ny = Math.max(rB[1], Math.min(p.y, rB[1] + rB[3]));
@@ -290,7 +290,7 @@ function reflectProjectiles(world: World): void {
     rB[3] = b.h;
     for (const p of world.projectiles) {
       if (!p.active || p.owner === f.id || p.def!.reflectable === false) continue;
-      if (world.allied(p.owner, f.id)) continue; // a teammate's shot passes by: turning it around would only waste it
+      if (world.shielded(p.owner, f.id)) continue; // a teammate's shot passes by: turning it around would only waste it
       projRect(p, rA);
       if (!overlap(rA, rB)) continue;
       p.owner = f.id;
@@ -313,7 +313,7 @@ function projectilesHitFighters(world: World): void {
     const owner = world.fighters[p.owner] ?? null;
     projRect(p, rA);
     for (const f of world.fighters) {
-      if (f.id === p.owner || f.state === 'ko' || f.state === 'grabbed' || world.allied(p.owner, f.id)) continue;
+      if (f.id === p.owner || f.state === 'ko' || f.state === 'grabbed' || world.shielded(p.owner, f.id)) continue;
       if (p.rehit[f.id] > 0 || (!def.pierce && p.hitOnce[f.id])) continue;
       if (f.invuln > 0) continue;
       hurtRect(f, rB);
@@ -405,7 +405,7 @@ export function detonateDeployable(world: World, d: Deployable, radius: number):
   const owner = world.fighters[d.owner] ?? null;
   const cy = d.y - def.h / 2;
   for (const f of world.fighters) {
-    if (f.id === d.owner || f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed' || world.allied(d.owner, f.id)) continue;
+    if (f.id === d.owner || f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed' || world.shielded(d.owner, f.id)) continue;
     hurtRect(f, rB);
     const nx = Math.max(rB[0], Math.min(d.x, rB[0] + rB[2]));
     const ny = Math.max(rB[1], Math.min(cy, rB[1] + rB[3]));
@@ -426,7 +426,7 @@ function triggerDeployables(world: World): void {
     if (!trig || trig.remote || d.age < (def.armFrames ?? 0)) continue;
     depRect(d, rA);
     for (const f of world.fighters) {
-      if (f.id === d.owner || f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed' || world.allied(d.owner, f.id)) continue;
+      if (f.id === d.owner || f.state === 'ko' || f.invuln > 0 || f.state === 'grabbed' || world.shielded(d.owner, f.id)) continue;
       hurtRect(f, rB);
       if (!overlap(rA, rB)) continue;
       const owner = world.fighters[d.owner] ?? null;

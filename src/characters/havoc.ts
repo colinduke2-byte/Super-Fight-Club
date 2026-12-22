@@ -45,7 +45,7 @@ const behavior: CharacterBehavior = {
     // slap it onto a rival standing right in front, or stick it to the floor
     let target = -1;
     for (const o of world.fighters) {
-      if (o.id === f.id || o.state === 'ko' || world.allied(f.id, o.id)) continue;
+      if (o.id === f.id || o.state === 'ko' || world.shielded(f.id, o.id)) continue;
       hurtRect(o, rr);
       const ahead = (o.x - f.x) * f.facing;
       if (ahead > -4 && ahead < C4_REACH + o.hw && rr[1] < f.y && rr[1] + rr[3] > f.y - f.h) {
