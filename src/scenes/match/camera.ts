@@ -100,7 +100,7 @@ export class MatchCamera {
     }
     this.cam.step(this.targets, n, s.worldCam.width, s.worldCam.height);
     // a travelling stage: the scenery runs at the current leg's speed (slowing into the station...)
-    const leg = stagePhase(s.runner.stage, s.world.tick);
+    const leg = stagePhase(s.runner.stage, s.world.stageTick);
     if (leg) s.bg?.setScrollMul(s.runner.stage.phases![leg.index].scroll ?? 1);
   }
 

@@ -259,6 +259,22 @@ export function fullscreenSupported(): boolean {
   return typeof document !== 'undefined' && !!(document.fullscreenEnabled || (document as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled);
 }
 
+/**
+ * Turns fullscreen on or off. `refused` is called where the page may not (an embedding frame without the permission, a
+ * browser that says no). Asked for here because Phaser's startFullscreen drops the promise, so a refusal became an error.
+ */
+export function toggleFullscreen(scale: { isFullscreen: boolean; stopFullscreen(): void }, refused: () => void): void {
+  if (scale.isFullscreen) return scale.stopFullscreen();
+  if (!fullscreenSupported()) return refused();
+  const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: HTMLElement['requestFullscreen'] };
+  try {
+    const asked: unknown = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen?.();
+    if (asked instanceof Promise) asked.catch(refused);
+  } catch {
+    refused();
+  }
+}
+
 const TIP_KEY = 'sfc.homeScreenTip.v1';
 
 /** Shows the "Add to Home Screen" tip (once per device unless `force`). Returns whether it was shown. */

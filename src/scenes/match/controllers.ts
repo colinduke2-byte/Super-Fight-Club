@@ -4,6 +4,7 @@ import { Button, makeInput, type FighterInput } from '../../engine/buttons';
 import type { Fighter } from '../../engine/fighter';
 import type { World } from '../../engine/world';
 import { DummyController, NullController, type Controller } from '../../game/controllers';
+import { DEFAULT_BOSS_SEED } from '../../game/matchSeed';
 import type { MatchRunner } from '../../game/runner';
 import type { PlayerSlot } from '../../game/session';
 import type { InputDevice } from '../../input/device';
@@ -16,6 +17,8 @@ export interface ControllerOptions {
   replay: boolean;
   isTraining: boolean;
   isLaunch: boolean;
+  /** The match's seed: the CPUs and the boss draw from it (absent: fixed seeds, the same match every time). */
+  seed?: number;
 }
 
 /**
@@ -33,25 +36,17 @@ export class MatchControllers {
   constructor(
     readonly slots: PlayerSlot[],
     runner: MatchRunner,
-    opts: ControllerOptions,
+    private readonly opts: ControllerOptions,
   ) {
     this.humans = slots.map((s) => (s.type === 'human' && s.device ? new PlayerInput(s.device) : null));
     this.controllers = slots.map((s, i) =>
-      opts.replay || s.type !== 'cpu' ? new NullController() : s.boss ? new BossController(() => runner.match.scores[i].stocks, 1) : opts.isTraining && i === 1 ? this.dummy : opts.isLaunch && i === 1 ? new DummyController() : new CpuController(s.cpuLevel, i + 1, s.cpuSkill),
+      opts.replay || s.type !== 'cpu' ? new NullController() : s.boss ? new BossController(() => runner.match.scores[i].stocks, opts.seed ?? DEFAULT_BOSS_SEED) : opts.isTraining && i === 1 ? this.dummy : opts.isLaunch && i === 1 ? new DummyController() : new CpuController(s.cpuLevel, this.cpuSeed(i), s.cpuSkill),
     );
     this.inputs = slots.map(() => makeInput());
-    // a replay plays the boss's recorded inputs, but its script also drives its enrage / roar / meter directly: it runs alongside
-    // (its own inputs thrown away) so the playback stays in step with the live match
-    this.shadows = opts.replay ? slots.map((s, i) => (s.boss ? new BossController(() => runner.match.scores[i].stocks, 1) : null)) : [];
   }
 
-  /** Replay only: the boss scripts that run beside the recorded inputs (null per non-boss slot). */
-  private readonly shadows: (BossController | null)[];
-  private readonly scratch = makeInput();
-
-  /** Replay: runs the boss scripts for the tick about to be simulated (their inputs are discarded; the recording's are used). */
-  updateReplayShadows(fighters: Fighter[], world: World): void {
-    for (let i = 0; i < this.shadows.length; i++) this.shadows[i]?.update(fighters[i], world, this.scratch);
+  private cpuSeed(slot: number): number {
+    return (this.opts.seed ?? 0) + slot + 1;
   }
 
   /** Samples every human's device into its input. Returns the slot of the first one that pressed pause (-1: none). */
@@ -93,7 +88,7 @@ export class MatchControllers {
     s.type = 'cpu';
     s.device = null;
     this.humans[i] = null;
-    this.controllers[i] = new CpuController(s.cpuLevel, i + 1, s.cpuSkill);
+    this.controllers[i] = new CpuController(s.cpuLevel, this.cpuSeed(i), s.cpuSkill);
     const inp = this.inputs[i];
     inp.held = inp.pressed = inp.released = 0;
     inp.stickX = inp.stickY = 0;

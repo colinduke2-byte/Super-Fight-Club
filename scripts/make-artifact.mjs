@@ -30,15 +30,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 body{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 #game{position:fixed;inset:0}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;outline:none;display:block}
-#hint{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;padding:7px 12px;background:#07060fd9;border:1px solid var(--dim);color:var(--accent);text-align:center;max-width:calc(100% - 32px);box-sizing:border-box;pointer-events:none;transition:opacity .4s}
-#hint.top{top:calc(10px + env(safe-area-inset-top,0px));bottom:auto}
+#hint{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:5;padding:7px 12px;background:#07060fd9;border:1px solid var(--dim);color:var(--accent);text-align:center;max-width:calc(100% - 32px);box-sizing:border-box;pointer-events:none;transition:opacity .4s}
 #hint.gone{opacity:0}
 </style>
 <div id="game"></div>
 <div id="hint"></div>
 <script>(function(){var h=document.getElementById('hint');var touch=matchMedia('(pointer: coarse)').matches;
 h.textContent=touch?(innerHeight>innerWidth?'Tap to start. Turn sideways to fight.':'Tap to start.'):'Click the game, then: WASD move, J attack, K special, I jump. Esc pauses.';
-if(touch)h.className='top';var bye=function(){h.classList.add('gone')};addEventListener('pointerdown',bye,{once:true});addEventListener('keydown',bye,{once:true});setTimeout(bye,touch?4000:8000)})()</script>
+var bye=function(){h.classList.add('gone')};addEventListener('pointerdown',bye,{once:true});addEventListener('keydown',bye,{once:true});setTimeout(bye,touch?4000:8000)})()</script>
 <script id="sfc-art">${art}</script>
 <script type="module">${code}</script>
 `;

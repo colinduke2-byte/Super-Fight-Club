@@ -5,6 +5,7 @@ import type { MatchConfig } from '../engine/match';
 import { STAGES } from '../stages';
 import { sandboxStage } from '../stages/sandbox';
 import { targetCourseById } from '../stages/targetCourses';
+import { DEFAULT_BOSS_SEED } from './matchSeed';
 import { ruledCharacter, ruledStage } from './modifiers';
 import { MatchTally, MatchTimeline } from './results';
 import { MatchRunner, type RunnerSetup } from './runner';
@@ -41,6 +42,10 @@ export interface Replay {
   rules: MatchRules;
   players: ReplayPlayer[];
   smashFlick: boolean;
+  /** SMASH ATTACKS changed during the match (pause menu): the tick each new value took effect (absent: never). */
+  flickChanges?: [tick: number, flick: boolean][];
+  /** The match's seed: item drops and the boss script (absent: the fixed seeds; see matchSeed.ts). */
+  seed?: number;
   ticks: number;
   /** Per tick, per fighter: stickX, stickY. */
   sticks: Float64Array;
@@ -53,6 +58,7 @@ export class ReplayRecorder {
   private readonly sticks: number[] = [];
   private readonly buttons: number[] = [];
   private ticks = 0;
+  private readonly flickChanges: [number, boolean][] = [];
 
   constructor(
     private readonly stage: string,
@@ -60,10 +66,12 @@ export class ReplayRecorder {
     private readonly players: ReplayPlayer[],
     private readonly smashFlick: boolean,
     private readonly mode: ReplayMode = 'versus',
+    private readonly seed?: number,
   ) {}
 
-  /** Call once per simulation tick, before `world.step`, with the inputs about to be used. */
-  record(inputs: FighterInput[]): void {
+  /** Call once per simulation tick, before `world.step`, with the inputs (and the smash input mode) about to be used. */
+  record(inputs: FighterInput[], smashFlick = this.smashFlick): void {
+    if (smashFlick !== (this.flickChanges.at(-1)?.[1] ?? this.smashFlick)) this.flickChanges.push([this.ticks, smashFlick]);
     for (const i of inputs) {
       this.sticks.push(i.stickX, i.stickY);
       this.buttons.push(i.held, i.pressed, i.released);
@@ -78,11 +86,20 @@ export class ReplayRecorder {
       rules: { ...this.rules },
       players: this.players.map((p) => ({ ...p })),
       smashFlick: this.smashFlick,
+      ...(this.flickChanges.length ? { flickChanges: this.flickChanges.map(([t, f]): [number, boolean] => [t, f]) } : {}),
+      ...(this.seed !== undefined ? { seed: this.seed } : {}),
       ticks: this.ticks,
       sticks: Float64Array.from(this.sticks),
       buttons: Int32Array.from(this.buttons),
     };
   }
+}
+
+/** The smash input mode on `tick` (it can be changed from the pause menu mid-match). */
+export function replayFlick(r: Replay, tick: number): boolean {
+  let v = r.smashFlick;
+  for (const [t, f] of r.flickChanges ?? []) if (t <= tick) v = f;
+  return v;
 }
 
 /** Writes the recorded inputs of `tick` into `out` (one entry per fighter). Returns false past the end. */
@@ -107,7 +124,7 @@ export function fillReplayInputs(r: Replay, tick: number, out: FighterInput[]): 
  * Bump when the simulation code changes in a way the fighter and stage data cannot show (physics, the knockback formula,
  * item logic...): every older replay is then marked outdated instead of playing back out of step.
  */
-export const REPLAY_ENGINE_REV = 2;
+export const REPLAY_ENGINE_REV = 3;
 
 /** Data keys that only change the look or the words (art, poses, effects, names): changing them keeps old replays playable. */
 const COSMETIC = new Set(['name', 'tagline', 'difficulty', 'sprite', 'fx', 'persona', 'anim', 'pose', 'view', 'look', 'hud', 'background', 'music', 'blurb', 'portrait', 'colors', 'tint']);
@@ -300,7 +317,7 @@ export function encodeReplay(r: Replay, meta: ReplayMeta): Uint8Array {
   const w = new Bytes();
   for (const m of MAGIC) w.byte(m);
   w.byte(FORMAT);
-  const head = new TextEncoder().encode(JSON.stringify({ meta, mode: r.mode ?? 'versus', stage: r.stage, rules: r.rules, players: r.players, smashFlick: r.smashFlick, ticks: r.ticks }));
+  const head = new TextEncoder().encode(JSON.stringify({ meta, mode: r.mode ?? 'versus', stage: r.stage, rules: r.rules, players: r.players, smashFlick: r.smashFlick, flickChanges: r.flickChanges, seed: r.seed, ticks: r.ticks }));
   w.int(head.length);
   w.raw(head);
   const n = r.players.length;
@@ -351,8 +368,9 @@ export function decodeReplay(bytes: Uint8Array): { replay: Replay; meta: ReplayM
       buttons[k * 3 + 2] = prev[i * 5 + 4];
     }
   }
+  const flickChanges = (Array.isArray(head.flickChanges) ? (head.flickChanges as unknown[]) : []).filter((c): c is [number, boolean] => Array.isArray(c) && Number.isInteger(c[0]) && typeof c[1] === 'boolean');
   const mode = (['versus', 'arcade', 'challenge'] as const).find((m) => m === head.mode) ?? 'versus';
-  const replay: Replay = { mode, stage: head.stage, rules: head.rules as MatchRules, players, smashFlick: !!head.smashFlick, ticks, sticks, buttons };
+  const replay: Replay = { mode, stage: head.stage, rules: head.rules as MatchRules, players, smashFlick: !!head.smashFlick, ...(flickChanges.length ? { flickChanges } : {}), ...(typeof head.seed === 'number' && Number.isFinite(head.seed) ? { seed: head.seed >>> 0 } : {}), ticks, sticks, buttons };
   const m = (head.meta ?? {}) as Partial<ReplayMeta>;
   const meta: ReplayMeta = {
     date: typeof m.date === 'number' ? m.date : 0,
@@ -442,6 +460,7 @@ export function replayRunnerSetup(rep: Replay): RunnerSetup {
     stocks: rep.players.map((p) => p.stocks),
     teams: !!rules.teams,
     itemRate: rules.items,
+    itemSeed: rep.seed,
     launch: false,
     targets: false,
     smashFlick: rep.smashFlick,
@@ -474,7 +493,7 @@ export class ReplaySim {
     this.tally = new MatchTally(n);
     this.timeline = new MatchTimeline(n);
     this.timeline.start(runner.fighters, runner.match.scores);
-    this.shadows = replay.players.map((p, i) => (p.boss ? new BossController(() => runner.match.scores[i].stocks, 1) : null));
+    this.shadows = replayShadows(replay, runner);
     this.ins = runner.fighters.map(() => makeInput());
     this.unsub = runner.subscribe((type, f, _x, _y, _m, extra) => {
       this.tally.onEvent(type, f, extra, runner.fighters, runner.world.cinematic?.attacker.id ?? -1);
@@ -498,6 +517,7 @@ export class ReplaySim {
   step(): boolean {
     const rn = this.runner;
     if (!fillReplayInputs(this.replay, rn.world.tick, this.ins)) return false;
+    rn.smashFlick = replayFlick(this.replay, rn.world.tick);
     replayShadowStep(this.shadows, rn, this.scratch);
     rn.step(this.ins);
     this.tally.step(rn.fighters);
@@ -516,6 +536,11 @@ export class ReplaySim {
     }
     return true;
   }
+}
+
+/** A replay's boss scripts, seeded as they were live (null per non-boss slot). */
+export function replayShadows(rep: Replay, rn: MatchRunner): (BossController | null)[] {
+  return rep.players.map((p, i) => (p.boss ? new BossController(() => rn.match.scores[i].stocks, rep.seed ?? DEFAULT_BOSS_SEED) : null));
 }
 
 /** The boss scripts that run beside a replay's recorded inputs (their own inputs thrown away into `scratch`). */

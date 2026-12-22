@@ -138,6 +138,17 @@ export function challengeById(id: string | null | undefined): Challenge | undefi
   return CHALLENGES.find((c) => c.id === id) ?? dailyById(id);
 }
 
+/** How many of the listed challenges are cleared (the records also hold cleared dailies, which are not on the list). */
+export function clearedCount(cleared: Readonly<Record<string, string>>): number {
+  return CHALLENGES.filter((c) => cleared[c.id]).length;
+}
+
+/** A finished challenge run as the match history's one line: "GOLD HEAVYWEIGHT", "SILVER DAILY CHALLENGE", "FAILED ...". */
+export function challengeRunLine(run: { id: string; earned: number }): string {
+  const c = challengeById(run.id);
+  return `${run.earned ? TIER_NAMES[run.earned] : 'FAILED'}${c ? ` ${c.title.toUpperCase()}` : ''}`.slice(0, 40);
+}
+
 /** The match rules of a challenge (defaults for anything it does not set). */
 export function challengeRules(c: Challenge): MatchRules {
   return { ...DEFAULT_RULES, ...c.rules };

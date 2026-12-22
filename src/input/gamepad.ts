@@ -7,6 +7,18 @@ import { settings } from '../settings';
 type PadListener = (index: number, id: string) => void;
 
 /**
+ * navigator.getGamepads(), or no pads where there is no such API or the page may not use it (it throws in an embedding frame
+ * without the gamepad permission).
+ */
+export function safeGetGamepads(): readonly (Gamepad | null)[] {
+  try {
+    return (typeof navigator !== 'undefined' && navigator.getGamepads?.()) || [];
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Tracks connected gamepads. The Gamepad API only reveals a pad after the user presses a button
  * on it (all browsers), and `getGamepads()` must be polled for fresh state (Chrome returns
  * snapshots). Works the same for USB, wireless dongles and Bluetooth pads (macOS/Windows).
@@ -46,8 +58,7 @@ export class GamepadHub {
 
   /** Re-sync with navigator.getGamepads() (covers browsers that miss/late-fire the events). */
   scan(): void {
-    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
-    const pads = navigator.getGamepads();
+    const pads = safeGetGamepads();
     const seen = new Set<number>();
     for (let i = 0; i < pads.length; i++) {
       const p = pads[i];
@@ -81,8 +92,7 @@ export class GamepadHub {
 
   /** Read every known pad and remember the buttons that are down (see `latches`). */
   readonly latchPoll = (): void => {
-    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
-    const pads = navigator.getGamepads();
+    const pads = safeGetGamepads();
     for (const idx of this.known.keys()) {
       const p = pads[idx];
       if (p && p.connected) this.latch(idx, buttonMask(p.buttons));
@@ -176,8 +186,8 @@ export class GamepadDevice implements InputDevice {
 
   /** Short dual-motor rumble (Chromium / Edge; silently ignored where unsupported). */
   rumble(strong: number, weak: number, ms: number): void {
-    if (!settings.rumble || typeof navigator === 'undefined' || !navigator.getGamepads) return;
-    const act = (navigator.getGamepads()[this.index] as unknown as { vibrationActuator?: { playEffect?: (t: string, p: object) => Promise<unknown> } } | null)?.vibrationActuator;
+    if (!settings.rumble) return;
+    const act = (safeGetGamepads()[this.index] as unknown as { vibrationActuator?: { playEffect?: (t: string, p: object) => Promise<unknown> } } | null)?.vibrationActuator;
     void act?.playEffect?.('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) })?.catch(() => undefined);
   }
 
@@ -191,8 +201,7 @@ export class GamepadDevice implements InputDevice {
   }
 
   get connected(): boolean {
-    if (typeof navigator === 'undefined' || !navigator.getGamepads) return false;
-    const p = navigator.getGamepads()[this.index];
+    const p = safeGetGamepads()[this.index];
     return !!p && p.connected;
   }
 
@@ -200,7 +209,7 @@ export class GamepadDevice implements InputDevice {
     out.stickX = 0;
     out.stickY = 0;
     out.held = 0;
-    const p = navigator.getGamepads()[this.index];
+    const p = safeGetGamepads()[this.index];
     if (!p || !p.connected) return;
     // what is down now, plus anything pressed and released since the last tick (polled between frames)
     const now = buttonMask(p.buttons);

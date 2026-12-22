@@ -5,6 +5,7 @@ import { formatSec } from '../game/records';
 import { setReplayOrigin, type Replay } from '../game/replay';
 import { isPlayable, onVaultChange, VAULT_NAME_MAX, VAULT_RECENT, VAULT_STARS, vaultBackend, vaultDelete, vaultImport, vaultList, vaultLoad, vaultRename, vaultStar, type VaultEntry } from '../game/replayVault';
 import { session } from '../game/session';
+import { copyByHand } from '../input/prompts';
 import type { MenuEvent } from '../input/menuInput';
 import { STAGES } from '../stages';
 import { COLORS, MenuList, MenuScene, drawIcon, drawPanel, tapMin, text, textPx, type MenuBackdrop, type MenuItem } from '../ui/menuKit';
@@ -321,7 +322,7 @@ export class ReplayVaultScene extends MenuScene {
             } catch {
               ok = false;
             }
-            status.textContent = ok ? 'Code copied.' : 'Code selected: press Ctrl+C (or Cmd+C) to copy it.';
+            status.textContent = ok ? 'Code copied.' : copyByHand('Code');
           };
           if (navigator.clipboard?.writeText) navigator.clipboard.writeText(area.value).then(() => (status.textContent = 'Code copied to the clipboard.'), fallback);
           else fallback();

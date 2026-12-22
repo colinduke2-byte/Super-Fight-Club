@@ -80,7 +80,7 @@ function sinceLanding(h: HazardDef, tick: number): number {
 export function stepHazards(world: World): void {
   const hs = world.stage.hazards;
   if (!hs) return;
-  const t = world.tick;
+  const t = world.stageTick;
   for (let i = 0; i < hs.length; i++) {
     const h = hs[i];
     const phase = hazardPhase(h, t);

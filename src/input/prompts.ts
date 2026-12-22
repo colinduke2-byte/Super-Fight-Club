@@ -190,6 +190,11 @@ export function footerHint(entries: readonly (readonly [MenuVerb, string])[], de
     .toUpperCase();
 }
 
+/** What to do when the page could not copy by itself: the text is selected. */
+export function copyByHand(what: string): string {
+  return lastInput.kind === 'touch' ? 'TEXT SELECTED: HOLD IT AND CHOOSE COPY' : `${what} selected: press Ctrl+C (or Cmd+C) to copy it.`;
+}
+
 /** Changes whenever the last-used device does: compare it each frame to know when to rebuild prompt text. */
 export function promptSerial(): number {
   return lastInput.serial;

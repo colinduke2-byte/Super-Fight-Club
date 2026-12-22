@@ -105,7 +105,8 @@ function boot(): void {
     pixelArt: true,
     antialias: false,
     roundPixels: true,
-    scale: { mode: Phaser.Scale.NONE },
+    // (fullscreen shows the whole page: on its own Phaser would show only the canvas, without the touch controls and dialogs)
+    scale: { mode: Phaser.Scale.NONE, fullscreenTarget: document.documentElement },
     render: { powerPreference: 'high-performance', batchSize: 4096, mipmapFilter: 'NEAREST' },
     fps: { smoothStep: false },
     input: { keyboard: false, gamepad: false, mouse: true, touch: true },

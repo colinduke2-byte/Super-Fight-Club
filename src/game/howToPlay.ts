@@ -65,7 +65,7 @@ function keyboardPage(): HowToPage {
       ...keyRows('P1', 'kb1'),
       ...keyRows('P2', 'kb2'),
       ['SPRINT', settings.sprintKeyboard === 'doubletap' ? 'Hold a direction to run. Double-tap it to sprint.' : 'Pressing a direction sprints (Settings > Gameplay).'],
-      ['ONE KEYBOARD, ONE PLAYER', `P2 joins by holding ${boxKey(promptFor('attack', kb('kb2')))}. Rebind: Options > Controls.`],
+      ['ONE KEYBOARD, ONE PLAYER', `P2 joins by holding ${boxKey(promptFor('attack', kb('kb2')))}. Rebind: Extras > Controls.`],
     ],
     demo: ['brick', ['idle', 'mv_jab1', 'mv_fsmash', 'mv_usmash']],
   };

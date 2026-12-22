@@ -454,6 +454,9 @@ export class Sfx {
     };
     target.addEventListener('keydown', unlock);
     target.addEventListener('pointerdown', unlock);
+    // a touch only counts as a gesture once the finger lifts; capture, as the touch controls keep their events to themselves
+    target.addEventListener('pointerup', unlock, { capture: true });
+    target.addEventListener('touchend', unlock, { capture: true });
     document.addEventListener('visibilitychange', () => {
       const ctx = this.ctx as AudioContext | null;
       if (!ctx || this.offline) return;

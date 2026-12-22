@@ -39,6 +39,15 @@ export function quantizeStick(v: number): number {
   return Math.round(Math.max(-1, Math.min(1, v)) * STICK_STEPS) / STICK_STEPS;
 }
 
+/** Rounds a live input the way the tape stores it (sticks to 1/256, every button and sprint flag but Pause kept). */
+export function roundToTape(inp: FighterInput): void {
+  inp.stickX = quantizeStick(inp.stickX);
+  inp.stickY = quantizeStick(inp.stickY);
+  inp.held &= TAPE_MASK;
+  inp.pressed &= TAPE_MASK;
+  inp.released &= TAPE_MASK;
+}
+
 /**
  * A run's inputs as a change list: [tick, stickX*256, stickY*256, held, pressed, released] for each tick that differs from
  * the one before (most ticks repeat the last), flattened.
@@ -144,6 +153,12 @@ export function recordCourseRun(course: string, character: string, run: CourseRu
   load()[key(course, character)] = run;
   save();
   return true;
+}
+
+/** Forgets every course's best run, its splits and its ghost. */
+export function clearCourseRuns(): void {
+  cache = {};
+  save();
 }
 
 /** Test hook: forget the cache (re-read storage). */

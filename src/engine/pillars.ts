@@ -58,7 +58,7 @@ function lift(world: World, d: Deployable, p: Platform): void {
       if (f.grounded) f.groundPlat = p;
     }
     const bit = 1 << f.id;
-    if (pd.riseHit && f.id !== d.owner && !world.allied(d.owner, f.id) && f.invuln <= 0 && !(d.riseMask & bit)) {
+    if (pd.riseHit && f.id !== d.owner && !world.shielded(d.owner, f.id) && f.invuln <= 0 && !(d.riseMask & bit)) {
       // hit anyone whose body the pillar is rising through
       if (f.y - f.h < p.prevY + 2 && f.y >= p.top - 1) {
         d.riseMask |= bit;

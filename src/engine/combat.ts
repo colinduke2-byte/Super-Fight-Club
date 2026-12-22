@@ -394,7 +394,14 @@ export function deliverHit(world: World, d: HitDelivery): void {
     if (c.behind && atk && d.freezeOwner !== false) {
       // reappear just behind the attacker, facing its back
       def.x = atk.x - atk.facing * (atk.hw * atk.sizeMul + def.hw + 6);
-      def.y = atk.grounded ? atk.y : def.y;
+      if (atk.grounded) {
+        // standing on the attacker's ground (left airborne at floor height, it would be pushed out at the stage edge)
+        def.y = atk.y;
+        def.vy = 0;
+        def.grounded = true;
+        def.groundPlat = atk.groundPlat;
+      }
+      def.snapped = true;
       def.facing = atk.facing;
     } else if (atk) def.facing = atk.x >= def.x ? 1 : -1;
     if (owner) owner.hitlag = Math.max(owner.hitlag, COUNTER_FREEZE);
@@ -435,14 +442,14 @@ export function deliverHit(world: World, d: HitDelivery): void {
   // --- armor ---
   const armor = def.armorThreshold(d.freezeOwner === false);
   if (armor >= 0 && d.damage <= armor) {
-    def.damage += d.damage;
+    const dealt = def.takeDamage(d.damage, d.ownerId, world);
     def.hitlag = Math.round(hl * 0.6);
     if (owner) owner.hitlag = hl;
-    def.lastHitBy = d.ownerId;
-    def.gainMeterTaken(d.damage);
-    def.gainResourcesTaken(d.damage);
-    def.data.behavior?.onHitTaken?.(def, atk, d.damage, world);
-    world.emit('armorHit', def, def.x, midY, d.damage, d.damage);
+    def.creditHit(d.ownerId);
+    def.gainMeterTaken(dealt);
+    def.gainResourcesTaken(dealt);
+    def.data.behavior?.onHitTaken?.(def, atk, dealt, world);
+    world.emit('armorHit', def, def.x, midY, dealt, dealt);
     // lingering statuses still stick to an armored body (control effects like stun and freeze do not, see Fighter.absorbing)
     def.absorbing = true;
     if (hb.status && (hb.status.type === 'chill' || hb.status.type === 'burn' || hb.status.type === 'soak')) def.applyStatus(hb.status, world);

@@ -144,17 +144,18 @@ export class PlayerInput {
     return Sprint.Managed | (this.sprintDir > 0 ? Sprint.Right : this.sprintDir < 0 ? Sprint.Left : 0);
   }
 
+  /** Forgets everything in progress (after a pause). Whatever is down right now (the key that resumed) is not a new press. */
   reset(): void {
-    this.prevHeld = 0;
+    this.device.sample(this.raw);
+    this.prevHeld = this.prevRawHeld = this.raw.held;
+    this.prevStickX = this.raw.stickX;
+    this.prevStickY = this.raw.stickY;
     this.pushDir = 0;
     this.lastPushDir = 0;
     this.lastReleaseAt = -1e9;
-    this.prevStickX = 0;
     this.sprintDir = 0;
-    this.prevStickY = 0;
     this.tapJumpHeld = false;
     this.tapPending = 0;
     this.tapTapped = false;
-    this.prevRawHeld = 0;
   }
 }

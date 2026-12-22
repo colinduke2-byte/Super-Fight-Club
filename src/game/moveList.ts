@@ -99,10 +99,11 @@ export function moveListText(data: CharacterData, device?: InputDevice | null): 
   const rows = moveList(data, device);
   const iw = Math.max(16, ...rows.map((r) => r.input.length + 2));
   // every line fits the table's width, so the panel (sized to the widest line) has no empty right half
-  const tw = iw + 22 + 5 + 7;
-  const lines = [`${data.name.toUpperCase()}  -  MOVE LIST`, wrapText((data.tagline ?? '').toUpperCase(), tw), '', `${'INPUT'.padEnd(iw)}${'MOVE'.padEnd(22)}${'DMG'.padStart(5)}${'FRAME'.padStart(7)}`];
+  const nw = Math.max(22, ...rows.map((r) => r.name.length + 1));
+  const tw = iw + nw + 5 + 7;
+  const lines = [`${data.name.toUpperCase()}  -  MOVE LIST`, wrapText((data.tagline ?? '').toUpperCase(), tw), '', `${'INPUT'.padEnd(iw)}${'MOVE'.padEnd(nw)}${'DMG'.padStart(5)}${'FRAME'.padStart(7)}`];
   for (const r of rows) {
-    lines.push(`${r.input.padEnd(iw)}${r.name.toUpperCase().slice(0, 21).padEnd(22)}${(r.damage > 0 ? String(r.damage) : '-').padStart(5)}${String(r.frame).padStart(7)}`);
+    lines.push(`${r.input.padEnd(iw)}${r.name.toUpperCase().padEnd(nw)}${(r.damage > 0 ? String(r.damage) : '-').padStart(5)}${String(r.frame).padStart(7)}`);
   }
   lines.push('', 'DMG: DAMAGE %.  FRAME: HOW SOON IT HITS', '(60 FRAMES = 1 SECOND, LOWER IS FASTER).', 'FWD / BACK: TOWARD / AWAY FROM WHERE YOU FACE.');
   return lines.join('\n');

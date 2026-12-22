@@ -1,4 +1,5 @@
 import {
+  ACTION_LABEL,
   ALL_ACTIONS,
   BUTTON_ACTIONS,
   DEFAULT_KEY_SCHEMES,
@@ -118,7 +119,7 @@ export class BindingStore {
 
   /**
    * Bind a key to one slot of an action (0 = primary, 1 = alternate; the action's other keys are kept). Never leaves
-   * a conflict: an action of the same scheme that had the key takes this slot's old key instead (swap), and the other
+   * a conflict: an action of the same scheme that had the key takes this slot's old key instead (swap; with no old key to give, its only key is refused), and the other
    * scheme loses the key so one key never drives two players. Match hotkeys are refused.
    */
   rebindKey(scheme: KeyboardSchemeId, action: Action, code: string, slot = 0): RebindResult {
@@ -127,6 +128,8 @@ export class BindingStore {
     const res: RebindResult = { ok: true };
     const old = map[action][slot];
     const swap = old !== undefined && old !== code ? old : undefined;
+    const last = ALL_ACTIONS.find((a) => a !== action && swap === undefined && map[a].includes(code) && map[a].length === 1);
+    if (last) return { ok: false, reason: `ONLY KEY FOR ${ACTION_LABEL[last].toUpperCase()}` };
     for (const a of ALL_ACTIONS) {
       if (a === action || !map[a].includes(code)) continue;
       map[a] = swap !== undefined && !map[a].includes(swap) ? map[a].map((c) => (c === code ? swap : c)) : map[a].filter((c) => c !== code);
@@ -151,6 +154,8 @@ export class BindingStore {
     const res: RebindResult = { ok: true };
     const old = map[action][slot];
     const swap = old !== undefined && old !== button ? old : undefined;
+    const last = BUTTON_ACTIONS.find((a) => a !== action && swap === undefined && map[a].includes(button) && map[a].length === 1);
+    if (last) return { ok: false, reason: `ONLY BUTTON FOR ${ACTION_LABEL[last].toUpperCase()}` };
     for (const a of BUTTON_ACTIONS) {
       if (a === action || !map[a].includes(button)) continue;
       map[a] = swap !== undefined && !map[a].includes(swap) ? map[a].map((b) => (b === button ? swap : b)) : map[a].filter((b) => b !== button);

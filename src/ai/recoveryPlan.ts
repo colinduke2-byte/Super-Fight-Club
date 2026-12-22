@@ -132,6 +132,7 @@ export function simulateRecovery(f: Fighter, world: World, l: Ledge, pol: RecPol
   rig.dummy.state = 'ledge';
   // moving platforms follow the tick: the private stage replays the same motion
   w.tick = world.tick;
+  w.frozenTicks = world.frozenTicks;
   const res = g.res;
   g.spawn(f.x, f.y, f.facing);
   g.buffer.clear();
@@ -187,7 +188,7 @@ export function simulateRecovery(f: Fighter, world: World, l: Ledge, pol: RecPol
     applyHeld(simIn, held, prev);
     prev = held;
     w.tick++;
-    for (let i = 0; i < w.platforms.length; i++) w.platforms[i].update(w.tick);
+    for (let i = 0; i < w.platforms.length; i++) w.platforms[i].update(w.stageTick);
     g.update(simIn, w);
     simStats.frames++;
     log?.push(`${t} ${g.state} ${g.move?.id}@${g.moveFrame} x${g.x.toFixed(0)} y${g.y.toFixed(0)} v${g.vx.toFixed(1)},${g.vy.toFixed(1)} in${sx.toFixed(1)},${sy.toFixed(1)} h${held}`);

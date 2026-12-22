@@ -122,6 +122,30 @@ export interface DailyBest {
 }
 
 const KEY = 'sfc.daily.v1';
+/** Days kept. */
+const DAYS_KEPT = 60;
+
+/** Daily results from a save: valid days and medals only, the last DAYS_KEPT of them. */
+export function dailyFrom(v: unknown): Record<string, DailyBest> {
+  const days = Object.entries(v && typeof v === 'object' ? v : {})
+    .filter(([k, b]) => /^\d{8}$/.test(k) && !!b && [1, 2, 3].includes(b.tier) && typeof b.sec === 'number' && Number.isFinite(b.sec) && b.sec >= 0)
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  return Object.fromEntries(days.slice(-DAYS_KEPT).map(([k, b]) => [k, { tier: b.tier, sec: b.sec }]));
+}
+
+/** Every day's best (the save export). */
+export function dailyResults(): Record<string, DailyBest> {
+  return dailyFrom(load());
+}
+
+/** Replaces every day's best (a save import; {} forgets them all). */
+export function replaceDaily(days: Record<string, DailyBest>): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(days));
+  } catch {
+    // storage blocked: nothing was kept there anyway
+  }
+}
 
 function load(): Record<string, DailyBest> {
   try {
@@ -146,9 +170,9 @@ export function recordDaily(key: string, tier: number, sec: number): boolean {
   const next: DailyBest = { tier: Math.max(tier, prev?.tier ?? 0), sec: prev?.sec && prev.sec <= sec ? prev.sec : sec };
   const better = !prev || next.tier > prev.tier || next.sec < prev.sec;
   all[key] = next;
-  // keep the last 60 days
+  // keep the last DAYS_KEPT days
   const keys = Object.keys(all).sort();
-  for (const k of keys.slice(0, Math.max(0, keys.length - 60))) delete all[k];
+  for (const k of keys.slice(0, Math.max(0, keys.length - DAYS_KEPT))) delete all[k];
   try {
     localStorage.setItem(KEY, JSON.stringify(all));
   } catch {

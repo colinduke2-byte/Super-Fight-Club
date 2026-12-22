@@ -23,8 +23,7 @@ const behavior: CharacterBehavior = {
     if (lvl <= 0) return;
     const b = soakThrowBonus(lvl);
     const extra = damage * (b.damage - 1);
-    victim.damage += extra;
-    world.damageDealt[f.id] = (world.damageDealt[f.id] ?? 0) + extra;
+    victim.takeDamage(extra, f.id, world);
     victim.vx *= b.launch;
     victim.vy *= b.launch;
     victim.status.soak = 0;

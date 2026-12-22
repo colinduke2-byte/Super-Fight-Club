@@ -50,9 +50,16 @@ export function rollStage(pool: readonly string[] | undefined, rand: () => numbe
  * a RANDOM stage. Fixed picks stay as they are. Mutates the slots and the session.
  */
 export function rerollRandomPicks(players: PlayerSlot[], rand: () => number = Math.random): void {
+  // as in the lobby (LobbyModel.resolve): a CPU's from fighters nobody has, a human's from the whole roster
+  const used = new Set(players.filter((p) => !p.random).map((p) => p.character));
   for (const p of players) {
     if (!p.random && !p.randomOutfit) continue;
-    if (p.random) p.character = CHARACTER_LIST[Math.min(CHARACTER_LIST.length - 1, Math.floor(rand() * CHARACTER_LIST.length))].id;
+    if (p.random) {
+      const free = CHARACTER_LIST.filter((c) => !used.has(c.id));
+      const pool = p.type === 'cpu' && free.length ? free : CHARACTER_LIST;
+      p.character = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))].id;
+      used.add(p.character);
+    }
     p.palette = p.randomOutfit ? Math.floor(rand() * paletteCount(p.character)) : 0;
   }
   if (session.stageRandom) session.stage = rollStage(session.rules.stagePool, rand);

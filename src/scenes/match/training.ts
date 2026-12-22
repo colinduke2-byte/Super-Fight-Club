@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PIXEL_FONT, up } from '../../art/pixelFont';
 import { CpuController } from '../../ai/cpu';
+import { toggleFullscreen } from '../../display';
 import { sfx } from '../../audio/sfx';
 import { CHARACTER_LIST, CHARACTERS } from '../../characters';
 import { Button, type FighterInput } from '../../engine/buttons';
@@ -40,6 +41,7 @@ import { FighterView } from '../../ui/FighterView';
 import { deviceKind, LESSONS, markTutorialDone, takePendingTutorial, tutorialReturnScene, TutorialRunner } from '../../game/tutorial';
 import type { KeyboardSchemeId } from '../../input/actions';
 import type { InputDevice } from '../../input/device';
+import { safeGetGamepads } from '../../input/gamepad';
 import { inputManager } from '../../input/inputManager';
 import { lastInput } from '../../input/lastDevice';
 import { menuInput } from '../../input/menuInput';
@@ -212,11 +214,7 @@ class StanceDummy implements Controller {
 
 /** Tracks a short sticky "is held" edge for a gamepad button, read straight from the Gamepad API. */
 function padButtonDown(button: number): boolean {
-  try {
-    for (const p of navigator.getGamepads?.() ?? []) if (p?.buttons[button]?.pressed) return true;
-  } catch {
-    // no gamepad API (or blocked): nothing pressed
-  }
+  for (const p of safeGetGamepads()) if (p?.buttons[button]?.pressed) return true;
   return false;
 }
 
@@ -670,7 +668,7 @@ export class TrainingTools {
     const o = this.opts;
     if (o.behaviour === 'cpu') {
       const lv = (o.cpuLevel <= 3 ? 1 : o.cpuLevel <= 6 ? 2 : 3) as CpuLevel;
-      this.cpu = new CpuController(lv, 9, o.cpuLevel);
+      this.cpu = new CpuController(lv, (s.setup.seed ?? 0) + 9, o.cpuLevel);
       s.ctl.controllers[1] = this.cpu;
     } else {
       this.cpu = null;
@@ -680,7 +678,7 @@ export class TrainingTools {
     if (s.fighters[2]) {
       if (o.behaviour === 'cpu') {
         const lv = (o.cpuLevel <= 3 ? 1 : o.cpuLevel <= 6 ? 2 : 3) as CpuLevel;
-        this.cpu2 = new CpuController(lv, 10, o.cpuLevel);
+        this.cpu2 = new CpuController(lv, (s.setup.seed ?? 0) + 10, o.cpuLevel);
         s.ctl.controllers[2] = this.cpu2;
       } else {
         this.cpu2 = null;
@@ -885,8 +883,7 @@ export class TrainingTools {
         saveSettings();
         return;
       case 'KeyF':
-        if (s.scale.isFullscreen) s.scale.stopFullscreen();
-        else s.scale.startFullscreen();
+        toggleFullscreen(s.scale, () => s.hud.showToast('Fullscreen: not available here'));
         return;
       default:
         break;

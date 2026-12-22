@@ -14,4 +14,17 @@ describe('move list', () => {
       expect(moveListText(c)).toContain('MOVE LIST');
     }
   });
+
+  it('shows every move name whole, with the columns still lined up', () => {
+    for (const c of Object.values(CHARACTERS)) {
+      const lines = moveListText(c).split('\n');
+      const at = lines.findIndex((l) => l.startsWith('INPUT'));
+      const rows = moveList(c);
+      rows.forEach((r, i) => {
+        const line = lines[at + 1 + i];
+        expect(line, c.id).toContain(`${r.name.toUpperCase()} `);
+        expect(line.length, c.id).toBe(lines[at].length);
+      });
+    }
+  });
 });

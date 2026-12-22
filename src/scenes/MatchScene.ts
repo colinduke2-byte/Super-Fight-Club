@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { profileLabel } from '../game/profiles';
 import { ALT_LOOKS, assignPalettes } from '../art/palettes';
 import { ensureStageArt, stageArtReady } from '../art/stageArt';
 import { up } from '../art/pixelFont';
@@ -14,11 +13,11 @@ import type { TrainingRunner } from '../engine/training';
 import type { World } from '../engine/world';
 import { currentFight } from '../game/ladder';
 import type { LaunchContest } from '../game/launch';
-import { BossController } from '../ai/boss';
+import type { BossController } from '../ai/boss';
 import { makeInput } from '../engine/buttons';
-import { CHALLENGES, TIER_NAMES } from '../game/challenges';
+import { challengeRunLine } from '../game/challenges';
 import { demoCaption, endDemo } from '../game/demo';
-import { fillReplayInputs, replayMeta, replayShadowStep, ReplaySim, resultLine, takeReplayOrigin, type Replay, type ReplayOrigin, type ReplayRecorder } from '../game/replay';
+import { fillReplayInputs, replayFlick, replayMeta, replayShadows, replayShadowStep, ReplaySim, resultLine, takeReplayOrigin, type Replay, type ReplayOrigin, type ReplayRecorder } from '../game/replay';
 import { vaultAdd } from '../game/replayVault';
 import { MatchTally, MatchTimeline, setLastTimeline, type TimelineKo } from '../game/results';
 import { MatchRunner } from '../game/runner';
@@ -57,6 +56,7 @@ import { MatchControllers } from './match/controllers';
 import { Countdown } from './match/countdown';
 import { MatchFlow } from './match/flow';
 import { canvasDpr, hudUnit, loadingCard, MatchHud } from './match/hudLayout';
+import { slotLabels } from './match/labels';
 import { LaunchMode } from './match/launchMode';
 import type { MatchModeHooks } from './match/mode';
 import { PauseMenu } from './match/pauseMenu';
@@ -287,8 +287,7 @@ export class MatchScene extends Phaser.Scene {
     this.tally = hand ? hand.sim.tally : new MatchTally(this.fighters.length);
     this.timeline = hand ? hand.sim.timeline : new MatchTimeline(this.fighters.length);
     if (!hand) this.timeline.start(this.fighters, this.match.scores);
-    const rn = this.runner;
-    this.replayShadows = hand ? hand.sim.shadows : rep ? rep.players.map((p, i) => (p.boss ? new BossController(() => rn.match.scores[i].stocks, 1) : null)) : [];
+    this.replayShadows = hand ? hand.sim.shadows : rep ? replayShadows(rep, this.runner) : [];
     this.replayCtl = null;
     this.spectate = null;
     this.demoCap = null;
@@ -300,7 +299,7 @@ export class MatchScene extends Phaser.Scene {
     this.scan = rep && !session.demo && !(replayScan?.replay === rep && replayScan.done) ? new ReplaySim(rep, setup.runner) : null;
     if (this.scan) replayScan = { replay: rep!, kos: [], done: false };
     this.recorder = setup.recorder;
-    this.ctl = new MatchControllers(this.slots, this.runner, { replay: !!rep, isTraining: setup.isTraining, isLaunch: setup.isLaunch });
+    this.ctl = new MatchControllers(this.slots, this.runner, { replay: !!rep, isTraining: setup.isTraining, isLaunch: setup.isLaunch, seed: setup.seed });
     this.mode = this.runner.launch ? new LaunchMode(this, this.runner.launch) : this.runner.isTargets ? new TargetsMode(this) : null;
     this.flow = new MatchFlow(this);
     this.runner.onSuddenDeath(() => this.flow.suddenDeath());
@@ -407,10 +406,8 @@ export class MatchScene extends Phaser.Scene {
     this.launchView = this.launch ? new LaunchView(this, this.worldLayer, this.launch, bestLaunch(this.slots[0].character), stage.blast.right - 400) : null;
     const tagColors = this.fighters.map((f) => (f.team >= 0 ? COLORS.p[f.team] : COLORS.p[f.id % 4]));
     this.views.forEach((v, i) => (v.color = tagColors[i]));
-    // with several CPUs each gets its port number so stacked tags and HUDs can be told apart
-    const kind = (i: number): 'human' | 'cpu' => (rep ? (rep.players[i]?.type ?? 'cpu') : this.slots[i].type === 'human' ? 'human' : 'cpu');
-    const cpus = this.slots.filter((s, i) => kind(i) === 'cpu' && !s.boss).length;
-    this.labels = this.slots.map((s, i) => (s.boss ? 'BOSS' : this.isTraining ? (i === 0 ? 'YOU' : 'DUMMY') : kind(i) === 'cpu' ? (cpus > 1 ? `CPU${i + 1}` : 'CPU') : profileLabel(`P${i + 1}`)));
+    // a replay from the vault (or in the attract demo) may be anyone's: only the match just played shows the names picked for it
+    this.labels = slotLabels(this.slots, { training: this.isTraining, recorded: rep?.players, named: !rep || (this.origin === 'results' && !session.demo) });
     this.tags = new PlayerTags(this, this.uiLayer, this.fighters, this.views, this.labels, tagColors);
     this.bubblesSay = new TauntBubbles(this, this.uiLayer, this.fighters, this.views);
     this.cutIn = new UltCutIn(this, this.uiLayer);
@@ -572,7 +569,7 @@ export class MatchScene extends Phaser.Scene {
     }
     // humans are sampled every tick (START pauses even during the countdown)...
     const pauser = rp ? -1 : this.ctl.sampleHumans();
-    this.runner.smashFlick = rp ? rp.smashFlick : settings.smashMode === 'flick';
+    this.runner.smashFlick = rp ? replayFlick(rp, this.world.tick) : settings.smashMode === 'flick';
     if (this.flow.demoExit()) return;
     if (pauser >= 0 && st.endTimer < 0 && st.finaleMs < 0) {
       this.pauseUi.setPaused(true, 'user', pauser);
@@ -589,7 +586,7 @@ export class MatchScene extends Phaser.Scene {
     if (!rp) this.ctl.updateControllers(this.fighters, this.world);
     else replayShadowStep(this.replayShadows, this.runner, this.shadowScratch);
     this.trainer.beforeStep(this.ctl.inputs);
-    this.recorder?.record(this.ctl.inputs);
+    this.recorder?.record(this.ctl.inputs, this.runner.smashFlick);
     this.mode?.beforeStep?.();
     this.runner.step(this.ctl.inputs);
     this.tally.step(this.fighters);
@@ -620,7 +617,7 @@ export class MatchScene extends Phaser.Scene {
     this.slashes.update(this.world);
     this.cinArt.update(this.world, this.world.tick);
     this.bossCin.update(this.world, this.world.tick);
-    this.hazardView?.update(this.world.tick);
+    this.hazardView?.update(this.world.stageTick);
     this.targetView?.update(performance.now() / 1000);
     this.launchView?.update(performance.now() / 1000);
     this.bossSkins();
@@ -740,6 +737,7 @@ export class MatchScene extends Phaser.Scene {
   private replayStep(): boolean {
     const rep = this.replay;
     if (!rep || !fillReplayInputs(rep, this.world.tick, this.ctl.inputs)) return false;
+    this.runner.smashFlick = replayFlick(rep, this.world.tick);
     replayShadowStep(this.replayShadows, this.runner, this.shadowScratch);
     this.runner.step(this.ctl.inputs);
     this.tally.step(this.fighters);
@@ -824,8 +822,7 @@ export class MatchScene extends Phaser.Scene {
     if (this.isTargets && session.targetRun) line = session.targetRun.cleared ? `CLEAR ${formatTicks(session.targetRun.ticks)}` : `${session.targetRun.broken}/${session.targetRun.total} TARGETS`;
     else if (this.isLaunch && session.launchRun) line = `${session.launchRun.distance.toFixed(1)} M`;
     else if (session.mode === 'challenge' && session.challengeRun) {
-      const c = CHALLENGES.find((x) => x.id === session.challengeRun?.id);
-      line = `${session.challengeRun.earned ? TIER_NAMES[session.challengeRun.earned] : 'FAILED'}${c ? ` ${c.title.toUpperCase()}` : ''}`.slice(0, 40);
+      line = challengeRunLine(session.challengeRun);
     }
     recordHistory({ date: Date.now(), mode, stage: this.runner.stage.id, fighters: this.slots.map((sl, i) => ({ character: sl.character, type: sl.type, placement: res.players[i]?.placement ?? 0 })), result: line, sec: res.durationSec });
     const r = session.replay;

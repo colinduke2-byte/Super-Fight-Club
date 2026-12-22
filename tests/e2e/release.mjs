@@ -11,6 +11,7 @@
 //   5  record a short match, play it back through the replay system, compare the world hash of every tick
 //   8  Meridian: in the character select roster; plays 20 s vs a CPU with no errors and lands a hit
 //   9-12 footstool, teeter, jab reset, edge cancel: scripted scenarios on the real engine objects of the built page
+//   13-15 Esc resumes a paused match for good; a lost graphics context pauses it; fullscreen shows the whole page
 //   6  ?bench frame-time stats for a 4-CPU match (informational only)
 //
 // The page is driven through the dev hooks main.ts leaves on window in production builds too: __game (Phaser.Game),
@@ -657,7 +658,66 @@ async function benchInfo() {
   }
 }
 
-const only = process.env.RELEASE_ONLY ? new Set(process.env.RELEASE_ONLY.split(',')) : null; // e.g. RELEASE_ONLY=new : just checks 8-12
+/** The page around the game: resuming, fullscreen, a lost graphics context. */
+async function pageChecks() {
+  const paused = (page) => page.evaluate(() => window.__game.scene.getScene('Match').paused);
+  const waitPaused = (page, want) => page.waitForFunction((w) => window.__game.scene.getScene('Match').paused === w, want, { timeout: 10000 });
+  let page = null;
+  try {
+    await attempt('13 Esc pauses a match and Esc resumes it (it does not pause again), attack resumes without attacking', async () => {
+      page = await openPage('?stage=classic&players=2&cpu=1', false, { width: 640, height: 360 });
+      await waitMatchRunning(page, 30);
+      for (const key of ['Escape', 'KeyJ']) {
+        await page.keyboard.press('Escape', { delay: 60 });
+        await waitPaused(page, true);
+        await page.waitForTimeout(300);
+        await page.evaluate(() => {
+          window.__moves = [];
+          const s = window.__game.scene.getScene('Match');
+          s.runner.subscribe((type, f) => type === 'moveStart' && f?.id === 0 && window.__moves.push(f.move?.id));
+        });
+        // held well past the resume, as a finger does
+        await page.keyboard.down(key);
+        await waitPaused(page, false);
+        await page.waitForTimeout(400);
+        if (await paused(page)) throw new Fail(`${key}: paused again`);
+        await page.keyboard.up(key);
+        await page.waitForTimeout(200);
+        const moves = await page.evaluate(() => window.__moves);
+        if (moves.length) throw new Fail(`${key}: resumed into ${moves.join(', ')}`);
+      }
+      return 'Escape and KeyJ';
+    });
+    await closePage(page);
+    page = null;
+    await attempt('14 losing the graphics context pauses the match', async () => {
+      page = await openPage('?stage=classic&players=2&cpu=1', false, { width: 640, height: 360 });
+      await waitMatchRunning(page, 30);
+      if (await paused(page)) throw new Fail('already paused');
+      await page.evaluate(() => window.__game.canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext());
+      await waitPaused(page, true);
+      return 'paused';
+    });
+    await closePage(page);
+    page = null;
+    await attempt('15 fullscreen shows the whole page (touch controls and dialogs too), not only the canvas', async () => {
+      page = await openPage('?char=vex', false, { width: 640, height: 360 });
+      await waitMatchRunning(page, 30);
+      await page.keyboard.press('Control+KeyF');
+      await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 10000 });
+      const what = await page.evaluate(() => document.fullscreenElement.tagName);
+      if (what !== 'HTML') throw new Fail(`fullscreen shows only <${what.toLowerCase()}>`);
+      await page.keyboard.press('Control+KeyF');
+      await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 10000 });
+      await expectNoErrors(page);
+      return '<html>, on and off';
+    });
+  } finally {
+    if (page) await closePage(page);
+  }
+}
+
+const only = process.env.RELEASE_ONLY ? new Set(process.env.RELEASE_ONLY.split(',')) : null; // e.g. RELEASE_ONLY=new : just checks 8-15
 const want = (g) => !only || only.has(g);
 try {
   if (want('core')) {
@@ -671,6 +731,7 @@ try {
   if (want('new')) {
     await meridianChecks();
     await scenarioChecks();
+    await pageChecks();
   }
   if (want('core')) await benchInfo();
 } finally {

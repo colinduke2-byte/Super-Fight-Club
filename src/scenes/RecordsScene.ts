@@ -3,7 +3,7 @@ import { settings } from '../settings';
 import { fighterAnimKey, fighterTextureKey, uiTexK } from '../art/proceduralFighter';
 import { PIXEL_FONT, up } from '../art/pixelFont';
 import { CHARACTER_LIST } from '../characters';
-import { CHALLENGES, TIER_COLORS, TIER_NAMES } from '../game/challenges';
+import { CHALLENGES, clearedCount, TIER_COLORS, TIER_NAMES } from '../game/challenges';
 import { vaultList } from '../game/replayVault';
 import { clearedTrials, trialsFor } from '../game/trials';
 import {
@@ -20,18 +20,17 @@ import {
   fighterRecords,
   formatSec,
   HISTORY_MAX,
+  historyWon,
   matchHistory,
   stageWinRates,
   formatTicks,
   lifetimeStats,
-  resetRecordSection,
-  resetRecords,
   type RecordSection,
 } from '../game/records';
-import { exportSave, importSave, readSave, vaultSkippedInSave } from '../game/save';
+import { exportSave, importSave, readSave, RESET_ALL_TEXT, resetProgress, vaultSkippedInSave } from '../game/save';
 import { loadRunRecords } from '../game/runRecords';
 import { DIFFICULTY_NAMES } from '../game/ladder';
-import { footerHint } from '../input/prompts';
+import { copyByHand, footerHint } from '../input/prompts';
 import type { MenuEvent } from '../input/menuInput';
 import { STAGES, STAGE_LIST } from '../stages';
 import { COLORS, MenuList, MenuScene, PANEL, drawPanel, tapMin, text, textPx, type MenuBackdrop, type MenuItem } from '../ui/menuKit';
@@ -266,7 +265,8 @@ export class RecordsScene extends MenuScene {
     const recs = fighterRecords();
     const fav = Object.entries(s.stages).sort((a, b) => b[1] - a[1])[0];
     const main = CHARACTER_LIST.map((c) => [c, recs[c.id]?.played ?? 0] as const).sort((a, b) => b[1] - a[1])[0];
-    const medals = Object.values(challengeBests()).filter((b) => b.tier === 3).length;
+    const bests = challengeBests();
+    const medals = CHALLENGES.filter((c) => bests[c.id]?.tier === 3).length;
     const clears = Object.values(arcadeRecords()).reduce((n, a) => n + a.clears, 0);
     const totals: [string, string][] = [
       ['PLAY TIME', formatSec(s.playSec)],
@@ -289,8 +289,7 @@ export class RecordsScene extends MenuScene {
     // chart labels: [title, then one per bar]
     this.chartF = CHARACTER_LIST.map((c) => ({ name: c.name, n: recs[c.id]?.played ?? 0, color: accentOf(c) }));
     const stageIds = [...STAGE_LIST.map((st) => st.id), ...Object.keys(s.stages).filter((k) => !STAGE_LIST.some((st) => st.id === k))];
-    // first word of the stage name (SKYLINE, STORMSPIRE, APEX...) keeps the chart labels one size
-    this.chartS = stageIds.map((id) => ({ name: (STAGES[id]?.name ?? id).replace(/^the /i, '').split(' ')[0], n: s.stages[id] ?? 0, color: COLORS.accent }));
+    this.chartS = stageIds.map((id) => ({ name: bare(STAGES[id]?.name ?? id), n: s.stages[id] ?? 0, color: COLORS.accent }));
     this.chartT = [this.t('MATCHES BY FIGHTER', COLORS.title), this.t('MATCHES BY STAGE', COLORS.title)];
     this.chartL = [...this.chartF, ...this.chartS].map((b) => this.t(b.name.slice(0, 16), COLORS.text));
     this.chartN = [...this.chartF, ...this.chartS].map((b) => this.t(String(b.n), COLORS.dim));
@@ -355,13 +354,23 @@ export class RecordsScene extends MenuScene {
       const d = new Date(ms);
       return ms ? `${two(d.getMonth() + 1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}` : '--/-- --:--';
     };
-    const nm = (id: string): string => bare(CHARACTER_LIST.find((c) => c.id === id)?.name ?? id).slice(0, 7);
-    const rows = all.slice(this.histAt, this.histAt + HISTORY_ROWS).map((h) => {
-      const who = h.fighters.map((f) => `${f.placement === 1 ? '*' : ''}${nm(f.character)}`).join(h.fighters.length > 2 ? ',' : ' VS ');
-      return { text: `${when(h.date)}  ${h.mode.slice(0, 9).padEnd(10)}${who.slice(0, 30).padEnd(31)}${(STAGES[h.stage]?.name ?? h.stage).slice(0, 12).padEnd(13)}${h.result.slice(0, 22).padEnd(23)}${formatSec(h.sec).padStart(6)}`, tint: h.fighters.some((f) => f.type === 'human' && f.placement === 1) ? COLORS.good : COLORS.text };
-    });
+    const nm = (id: string): string => bare(CHARACTER_LIST.find((c) => c.id === id)?.name ?? id);
+    // whole names: each column is as wide as its longest entry on the page
+    const head = ['DATE', 'MODE', 'FIGHTERS (* WON)', 'STAGE', 'RESULT', 'TIME'];
+    const page = all.slice(this.histAt, this.histAt + HISTORY_ROWS);
+    const cells = page.map((h) => [
+      when(h.date),
+      h.mode.slice(0, 9),
+      h.fighters.map((f) => `${historyWon(h, f) ? '*' : ''}${nm(f.character)}`).join(h.fighters.length > 2 ? ',' : ' VS '),
+      STAGES[h.stage]?.name ?? h.stage,
+      h.result.slice(0, 22),
+      formatSec(h.sec),
+    ]);
+    const colW = head.map((t, c) => Math.max(t.length, ...cells.map((r) => r[c].length)));
+    const line = (r: string[]): string => r.map((t, c) => (c === r.length - 1 ? t.padStart(colW[c]) : t.padEnd(colW[c] + 2))).join('');
+    const rows = page.map((h, i) => ({ text: line(cells[i]), tint: h.fighters.some((f) => f.type === 'human' && historyWon(h, f)) ? COLORS.good : COLORS.text }));
     if (!rows.length) rows.push({ text: `NO MATCHES YET: THE LAST ${HISTORY_MAX} ARE KEPT HERE.`, tint: COLORS.dim });
-    this.table2(`${'DATE'.padEnd(13)}${'MODE'.padEnd(10)}${'FIGHTERS (* WON)'.padEnd(31)}${'STAGE'.padEnd(13)}${'RESULT'.padEnd(23)}${'TIME'.padStart(6)}`, rows);
+    this.table2(line(head), rows);
   }
 
   /** Combo trials cleared per fighter, and every challenge's medal and best time (read from their own saves). */
@@ -546,9 +555,9 @@ export class RecordsScene extends MenuScene {
       const max = Math.max(1, ...bars.map((b) => b.n));
       const bh = Math.min(12 * u, (h - 20 * u) / bars.length);
       const k = Math.min(ts, (bh * 0.7) / 7);
-      const labW = Math.min(pw * 0.45, Math.max(...this.chartL.map((l) => textPx(l))) * k + 4 * u);
-      // one text size per chart: the widest label decides it
+      // one text size per chart: the widest label decides it (the stages' longer names take more of their panel)
       const mine = this.chartL.slice(li, li + bars.length);
+      const labW = Math.min(pw * (ci ? 0.6 : 0.45), Math.max(...mine.map((l) => textPx(l))) * k + 4 * u);
       const lk = Math.min(k, (labW - 4 * u) / Math.max(1, ...mine.map((l) => textPx(l))));
       bars.forEach((b, i) => {
         const y = top + 16 * u + bh * i;
@@ -590,7 +599,7 @@ export class RecordsScene extends MenuScene {
           c = Phaser.Display.Color.GetColor(Math.round(255 - 150 * p), Math.round(90 + 150 * p), 90);
         }
         g.fillStyle(c, total ? 0.85 : 1).fillRect(cx + u / 2, cy + u / 2, cell - u, cell - u);
-        this.cells[i * n + j].setScale(k * 0.9).setPosition(cx + cell / 2, cy + cell / 2).setTint(total ? 0x0a0820 : COLORS.dim);
+        this.cells[i * n + j].setScale(k * 0.9).setPosition(cx + cell / 2, cy + cell / 2).setTint(COLORS.text);
       }),
     );
   }
@@ -604,7 +613,7 @@ export class RecordsScene extends MenuScene {
     this.list.update(time);
     const cleared = clearedChallenges();
     const bests = challengeBests();
-    const n = Object.keys(cleared).length;
+    const n = clearedCount(cleared);
     const gold = CHALLENGES.filter((c) => bests[c.id]?.tier === 3).length;
     this.chal.setText(`CHALLENGES CLEARED  ${n} / ${CHALLENGES.length}    GOLD MEDALS  ${gold}`).setTint(n === CHALLENGES.length ? COLORS.hot : COLORS.good);
   }
@@ -652,7 +661,7 @@ export class RecordsScene extends MenuScene {
       return b;
     };
     el('h2', `margin:0 0 6px;font-size:20px;color:#ffd46a;letter-spacing:2px`, 'SAVE DATA');
-    el('p', 'margin:0 0 10px;color:#c8c4ec', 'Copy the text below to keep your records somewhere safe or move them to another browser. To load a save, paste its text into the box and press LOAD. Settings and controls are not part of the save. Starred replays from the replay vault ride along (as many as fit); loading a save adds them to the vault.');
+    el('p', 'margin:0 0 10px;color:#c8c4ec', 'Copy the text below to keep your records somewhere safe or move them to another browser. To load a save, paste its text into the box and press LOAD. Settings, controls and Target Smash ghosts are not part of the save. Starred replays from the replay vault ride along (as many as fit); loading a save adds them to the vault.');
     const area = el('textarea', 'width:100%;height:120px;box-sizing:border-box;background:#07060f;color:#7fe8ff;border:2px solid #3c3478;font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:6px;resize:vertical');
     area.spellcheck = false;
     area.setAttribute('aria-label', 'Save text');
@@ -685,7 +694,7 @@ export class RecordsScene extends MenuScene {
           } catch {
             ok = false;
           }
-          say(ok ? 'Save copied.' : 'Save selected: press Ctrl+C (or Cmd+C) to copy it.');
+          say(ok ? 'Save copied.' : copyByHand('Save'));
         };
         // the clipboard call has to happen inside the click
         if (navigator.clipboard?.writeText) navigator.clipboard.writeText(area.value).then(() => say('Save copied to the clipboard.'), fallback);
@@ -723,7 +732,7 @@ export class RecordsScene extends MenuScene {
       load.textContent = 'LOAD PASTED SAVE';
     });
     el('h3', 'margin:14px 0 4px;font-size:15px;color:#ffd46a;letter-spacing:1px', 'RESET');
-    el('p', 'margin:0 0 6px;color:#c8c4ec', 'Clears one part of your records. Press twice to confirm. Copy your save first if you may want it back.');
+    el('p', 'margin:0 0 6px;color:#c8c4ec', `Clears one part of your records. ${RESET_ALL_TEXT} Press twice to confirm. Copy your save first if you may want it back.`);
     const row2 = el('div', 'display:flex;flex-wrap:wrap');
     const resets: HTMLButtonElement[] = [];
     const arm = (b: HTMLButtonElement, label: string, run: () => void) => {
@@ -749,7 +758,7 @@ export class RecordsScene extends MenuScene {
       const label = s.label.toUpperCase();
       const b = button(
         `RESET ${label}`,
-        (bb) => arm(bb, label, () => (s.id === 'all' ? resetRecords() : resetRecordSection(s.id))),
+        (bb) => arm(bb, label, () => resetProgress(s.id)),
         row2,
       );
       b.dataset.label = `RESET ${label}`;

@@ -227,8 +227,38 @@ export class HowToPlayScene extends MenuScene {
       this.sprite.setTexture(fighterTextureKey(c.id), 0);
       this.sprite.play(loops ? key : { key, frameRate: 10, repeat: 0 });
     }
-    const sc = Math.min(this.u * 1.6 * Math.max(1, this.box.demoW / (90 * this.u)) ** 0.5, (this.box.h * 0.5) / 64);
-    this.sprite.setScale(sc * uiTexK(c)).setPosition(this.box.demoX, this.box.floorY);
+    // sized so the page's widest pose (a lunge, spread wings) stays inside the alcove, and placed so its reach is centred there
+    const [left, right] = this.reach(c.id, poses);
+    const k = uiTexK(c);
+    const sc = Math.min(this.u * 1.6 * Math.max(1, this.box.demoW / (90 * this.u)) ** 0.5, (this.box.h * 0.5) / 64, (this.box.demoW - 6 * this.u) / ((right + left) * k));
+    const x = this.box.x + this.box.w - this.box.demoW / 2 + ((left - right) / 2) * sc * k;
+    this.sprite.setScale(sc * k).setPosition(x, this.box.floorY);
+    if (Math.abs(x - this.box.demoX) > 0.5) {
+      this.box.demoX = x;
+      this.drawPanel();
+    }
+  }
+
+  private reachOf = { key: '', lr: [32, 32] as [number, number] };
+
+  /** How far a page's poses reach left and right of the fighter's middle (texture pixels). */
+  private reach(id: string, poses: readonly string[]): [number, number] {
+    const key = `${id}|${poses.join()}`;
+    if (this.reachOf.key === key) return this.reachOf.lr;
+    let left = 0;
+    let right = 0;
+    for (const p of poses) {
+      const name = fighterAnimKey(id, p);
+      if (!this.anims.exists(name)) continue;
+      for (const { frame: f } of this.anims.get(name).frames) {
+        const mid = f.realWidth * this.sprite.originX;
+        left = Math.max(left, mid - f.x);
+        right = Math.max(right, f.x + f.cutWidth - mid);
+      }
+    }
+    if (left + right <= 0) return [32, 32];
+    this.reachOf = { key, lr: [left, right] };
+    return this.reachOf.lr;
   }
 
   protected onEvent(e: MenuEvent): void {

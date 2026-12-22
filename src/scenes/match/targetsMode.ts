@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { announcer } from '../../audio/announcer';
 import { formatTicks, recordTargetTime } from '../../game/records';
 import { session } from '../../game/session';
-import { bestCourseRun, Ghost, InputTape, quantizeStick, recordCourseRun, splitDelta, type CourseRun } from '../../game/targetRuns';
+import { bestCourseRun, Ghost, InputTape, recordCourseRun, roundToTape, splitDelta, type CourseRun } from '../../game/targetRuns';
 import { activeTurns, advanceTurn, recordTurn, standings, turnLabel } from '../../game/turns';
 import { targetCourseById } from '../../stages/targetCourses';
 import { FighterView } from '../../ui/FighterView';
@@ -70,11 +70,7 @@ export class TargetsMode implements MatchModeHooks {
     const s = this.scene;
     if (s.match.over) return;
     const i = s.ctl.inputs[0];
-    i.stickX = quantizeStick(i.stickX);
-    i.stickY = quantizeStick(i.stickY);
-    i.held &= 0x7f;
-    i.pressed &= 0x7f;
-    i.released &= 0x7f;
+    roundToTape(i);
     this.tape.record(i);
   }
 

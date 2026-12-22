@@ -75,6 +75,11 @@ function save(r: RunRecords): void {
   }
 }
 
+/** Forgets every Endless, Gauntlet and Boss Battle best. */
+export function clearRunRecords(): void {
+  save(empty());
+}
+
 /** An Endless run ended: the best is the most wins (KOs break a tie). */
 export function recordEndless(fighter: string, wins: number, kos: number): RunBestOutcome {
   const r = loadRunRecords();

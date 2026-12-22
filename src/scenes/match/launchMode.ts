@@ -145,7 +145,7 @@ export class LaunchMode implements MatchModeHooks {
 
   overBanner(banner: Phaser.GameObjects.BitmapText): void {
     const d = this.lc.distance;
-    const rec = d > 0 && (this.prevBest === null || d > this.prevBest);
+    const rec = this.record; // (what the records kept: the distance rounded as it is shown)
     banner.setText(d > 0 ? `${d.toFixed(1)} M${rec ? '\nNEW RECORD!' : ''}` : 'NO DISTANCE').setVisible(true).setTint(d > 0 ? 0x7affa0 : 0xff5a4a);
     announcer.say(d > 0 ? `${Math.round(d)} metres!${rec ? ' New record!' : ''}` : 'Too bad.');
   }

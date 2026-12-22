@@ -699,17 +699,20 @@ export class CharacterSelectScene extends MenuScene {
   }
 
   /**
-   * Every roster name at one whole-pixel scale (at most `maxK`) that fits `room` px; names too wide even at 1x break onto two
-   * lines at a space. Returns the scale.
+   * Every roster name at one whole-pixel scale (at most `maxK`) that fits `room` px; names too wide for it break onto two
+   * lines at a space, so one long name does not shrink all the others
+   * (on a touch screen only when even 1x is too wide: there the cards need the height a second line takes). Returns the scale.
    */
   private fitRosterNames(room: number, maxK: number): number {
     const full = (r: (typeof this.roster)[number]): string => (r.name.getData('full') as string | undefined) ?? r.name.text;
     for (const r of this.roster) r.name.setData('full', full(r)).setText(full(r));
     const widest = (): number => Math.max(1, ...this.roster.map((r) => textPx(r.name)));
-    let k = Math.max(1, Math.floor(Math.min(maxK, room / widest())));
-    if (widest() * k > room) {
-      for (const r of this.roster) if (textPx(r.name) > room) r.name.setText(full(r).replace(' ', '\n'));
-      k = Math.max(1, Math.floor(Math.min(maxK, room / widest())));
+    // the largest scale every name fits at, once those too wide for it are broken at their space
+    let k = Math.max(1, Math.floor(maxK));
+    const touch = tapMin(this) > 0;
+    for (; ; k--) {
+      for (const r of this.roster) if (textPx(r.name.setText(full(r))) * k > room && (k === 1 || !touch)) r.name.setText(full(r).replace(' ', '\n'));
+      if (k === 1 || widest() * k <= room) break;
     }
     const s = widest() * k > room ? room / widest() : k;
     for (const r of this.roster) r.name.setScale(s);
@@ -1277,7 +1280,7 @@ export class CharacterSelectScene extends MenuScene {
     if (inn.length !== 1) return '';
     const other = kbs.find((k) => k !== inn[0]);
     const code = other ? bindings.keys[other.scheme].attack[0] : undefined;
-    return code ? `\n2ND KEYBOARD: HOLD ${keyLabel(code)}` : '';
+    return code ? `\n2ND KEYBOARD:\nHOLD ${keyLabel(code)}` : '';
   }
 
   /** "PRESS TO JOIN" on an empty card, in the words of the device in use. */
@@ -1318,20 +1321,21 @@ export class CharacterSelectScene extends MenuScene {
 
   /**
    * A card's controls line at a whole-pixel scale (the 5x7 glyphs stay even): as large as the card unit allows on one
-   * line, else broken onto two lines at its entries, else a smaller whole scale; a fractional scale only when even
+   * line, else broken onto two lines or one line per entry, else a smaller whole scale; a fractional scale only when even
    * scale 1 cannot fit (a very narrow card).
    */
   private fitKeys(t: Phaser.GameObjects.BitmapText, msg: string, maxW: number, room: number, u: number): void {
-    const two = splitEntries(msg);
+    const parts = msg.split(/ {3,}/);
+    const forms = [msg, splitEntries(parts), parts.join('\n')];
+    const height = (s: string): number => s.split('\n').length * 9 - 2;
     for (let k = Math.max(1, Math.round(u * 0.9)); k >= 1; k--) {
-      t.setText(msg).setScale(k);
-      if (textPx(t) * k <= maxW) return;
-      if (two && 16 * k <= room) {
-        t.setText(two).setScale(k);
+      for (const s of forms) {
+        if (s !== msg && height(s) * k > room) continue;
+        t.setText(s).setScale(k);
         if (textPx(t) * k <= maxW) return;
       }
     }
-    if (two && 16 <= room) t.setText(two);
+    t.setText(forms[1] !== msg && height(forms[1]) <= room ? forms[1] : msg);
     t.setScale(Math.min(1, maxW / Math.max(1, textPx(t))));
   }
 
@@ -1922,12 +1926,18 @@ export class CharacterSelectScene extends MenuScene {
   }
 }
 
-/** 'A: X   B: Y   C: Z' broken onto two lines at an entry boundary, the first line the longer ('' with one entry). */
-function splitEntries(str: string): string {
-  const parts = str.split(/ {3,}/);
-  if (parts.length < 2) return '';
-  const cut = Math.ceil(parts.length / 2);
-  return `${parts.slice(0, cut).join('   ')}\n${parts.slice(cut).join('   ')}`;
+/** 'A: X   B: Y   C: Z' broken onto two lines at an entry boundary, where the longer line is shortest (one entry: as it is). */
+function splitEntries(parts: string[]): string {
+  let best = parts.join('   ');
+  let len = Infinity;
+  for (let cut = 1; cut < parts.length; cut++) {
+    const [a, b] = [parts.slice(0, cut).join('   '), parts.slice(cut).join('   ')];
+    if (Math.max(a.length, b.length) < len) {
+      len = Math.max(a.length, b.length);
+      best = `${a}\n${b}`;
+    }
+  }
+  return best;
 }
 
 /** A whole-pixel text scale (nearest, at least 1); below 1 the fractional scale is kept so the text still fits. */

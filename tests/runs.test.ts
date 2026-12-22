@@ -315,8 +315,29 @@ describe('endless', () => {
   });
 });
 
+describe('endless records', () => {
+  it('every win is saved at once (quitting keeps the run); the final card still compares with the best before the run', () => {
+    const l0 = buildLadder('agni', seq(0.5), 2, { kind: 'endless' });
+    applyLadderResult(l0, win({ kos: 1 }), [10]);
+    expect(loadRunRecords().endless.agni).toEqual({ wins: 1, kos: 1 }); // (quit here)
+    const l = buildLadder('agni', seq(0.5), 2, { kind: 'endless' });
+    applyLadderResult(l, win({ kos: 1 }), [10]);
+    applyLadderResult(l, win({ kos: 1 }), [10]);
+    expect(loadRunRecords().endless.agni).toEqual({ wins: 2, kos: 2 });
+    expect(applyLadderResult(l, lose())).toBe('gameover');
+    expect(l.best).toEqual({ newBest: true, prev: 1 });
+    expect(loadRunRecords().endless.agni).toEqual({ wins: 2, kos: 3 });
+    // a worse run changes nothing and is no new best
+    const l2 = buildLadder('agni', seq(0.5), 2, { kind: 'endless' });
+    applyLadderResult(l2, win({ kos: 1 }), [10]);
+    applyLadderResult(l2, lose());
+    expect(l2.best).toEqual({ newBest: false, prev: 2 });
+    expect(loadRunRecords().endless.agni).toEqual({ wins: 2, kos: 3 });
+  });
+});
+
 describe('gauntlet', () => {
-  it('all ten fighters once, in a random order, each on its home stage', () => {
+  it('all the core fighters once, in a random order, each on its home stage', () => {
     const l = buildLadder('agni', seq(0.7, 0.1, 0.4), 2, { kind: 'gauntlet' });
     expect(l.fights).toHaveLength(CORE_CHARACTER_LIST.length);
     expect(new Set(l.fights.map((f) => f.opponents[0].character)).size).toBe(CORE_CHARACTER_LIST.length);

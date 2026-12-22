@@ -202,7 +202,7 @@ export class MatchFlow {
     if (s.recorder) session.replay = s.recorder.finish();
     // (Endless and Gauntlet carry the player's damage into the next fight)
     session.endDamage = s.fighters.map((f) => Math.round(f.damage));
-    session.lastResult = buildResult(s.slots, m.scores, w.damageDealt, s.runner.elimAt, m.cfg, m.winner, w.tick, s.fighters.map((f) => f.team), m.winnerTeam, w.bestCombo, s.tally);
+    session.lastResult = buildResult(s.slots, m.scores, w.damageDealt, s.runner.elimAt, m.cfg, m.winner, w.tick, s.fighters.map((f) => f.team), m.winnerTeam, w.bestCombo, s.tally, m.contenders);
     // lifetime records for the humans who played (versus and arcade)
     const chal = s.setup.chal;
     // (a Target Smash / Launch Contest challenge was scored by its mode's saveResult above: keep that)

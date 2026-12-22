@@ -36,9 +36,11 @@ const applied = new WeakMap<object, { base: number; out: number }>();
 function scaleMoves(moves: Record<string, MoveDef>, k: number, recovery = 1): Record<string, MoveDef> {
   const out: Record<string, MoveDef> = {};
   for (const [id, m] of Object.entries(moves)) {
+    // never shorter than the move's own timeline (Havoc's Airstrike keeps dropping bombs to its last frames)
+    const least = Math.max(1, ...(m.events ?? []).map((e) => e.frame - m.startup - m.active));
     out[id] = {
       ...m,
-      recovery: recovery === 1 ? m.recovery : Math.max(1, Math.round(m.recovery * recovery)),
+      recovery: recovery === 1 ? m.recovery : Math.max(least, Math.round(m.recovery * recovery)),
       hitboxes: k === 1 ? m.hitboxes : m.hitboxes.map((h) => ({ ...h, x: h.x * k, y: h.y * k, w: h.w * k, h: h.h * k })),
     };
   }
