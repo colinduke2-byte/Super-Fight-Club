@@ -2669,9 +2669,16 @@ export class Fighter implements Body {
     this.sdiCount++;
     const dx = (inp.stickX / mag) * SDI_DIST;
     const dy = this.grounded ? 0 : (inp.stickY / mag) * SDI_DIST; // grounded victims only slide sideways
-    this.x += dx;
+    // each part only where there is room: inside a solid block, the next move would throw the body out through its nearest side
     this.y += dy;
+    if (this.insideSolid(world)) this.y -= dy;
+    this.x += dx;
+    if (this.insideSolid(world)) this.x -= dx;
     world.emit('sdi', this, this.x, this.y - this.h / 2, 0, 0);
+  }
+
+  private insideSolid(world: World): boolean {
+    return world.platforms.some((p) => p.kind === 'solid' && this.x + this.hw > p.x && this.x - this.hw < p.right && this.y > p.top && this.y - this.h < p.bottom);
   }
 
   /**
