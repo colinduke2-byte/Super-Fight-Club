@@ -619,7 +619,7 @@ export class MatchScene extends Phaser.Scene {
     this.slashes.update(this.world);
     this.cinArt.update(this.world, this.world.tick);
     this.bossCin.update(this.world, this.world.tick);
-    this.hazardView?.update(this.world.tick);
+    this.hazardView?.update(this.world.stageTick);
     this.targetView?.update(performance.now() / 1000);
     this.launchView?.update(performance.now() / 1000);
     this.bossSkins();

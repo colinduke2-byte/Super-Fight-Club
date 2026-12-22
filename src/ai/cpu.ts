@@ -631,7 +631,7 @@ export class CpuController implements Controller {
     const path = pl?.def.path;
     if (!pl || !self.grounded || !path) return false;
     const main = this.mainPlatform(world);
-    const now = pathOffset(path, world.tick);
+    const now = pathOffset(path, world.stageTick);
     const nx = now.dx;
     const ny = now.dy;
     const b = world.blast;
@@ -639,7 +639,7 @@ export class CpuController implements Controller {
     let soon = false;
     let later = false;
     for (const ahead of ROUTE_LOOK) {
-      const o = pathOffset(path, world.tick + ahead);
+      const o = pathOffset(path, world.stageTick + ahead);
       const dy = o.dy - ny;
       const dx = o.dx - nx;
       const futureX = self.x + dx;
@@ -847,11 +847,11 @@ export class CpuController implements Controller {
     if (!hs || this.rnd() < this.params.mistakes * 0.3) return false;
     const air = !self.grounded;
     for (const h of hs) {
-      const ph = hazardPhase(h, world.tick);
+      const ph = hazardPhase(h, world.stageTick);
       if (ph === 'idle') continue;
       if (h.kind === 'avalanche') {
         // only once the wall is rolling (the rumble before it is just a warning: keep fighting)
-        const front = avalancheX(h, (world.tick + (h.offset ?? 0)) % h.period);
+        const front = avalancheX(h, (world.stageTick + (h.offset ?? 0)) % h.period);
         if (front === null) continue;
         const dir = (h.travel ?? 1) >= 0 ? 1 : -1;
         const speed = Math.abs(h.travel ?? 0) / Math.max(1, h.active - 1);
@@ -906,7 +906,7 @@ export class CpuController implements Controller {
     const hs = world.stage.hazards;
     if (!hs || dir === 0) return false;
     for (const h of hs) {
-      if (h.kind === 'avalanche' || hazardPhase(h, world.tick) === 'idle' || !inColumn(h, self)) continue;
+      if (h.kind === 'avalanche' || hazardPhase(h, world.stageTick) === 'idle' || !inColumn(h, self)) continue;
       const gap = (h.x - self.x) * dir - h.w / 2 - self.hw;
       if (gap > -4 && gap < 26 + Math.max(0, self.vx * dir) * 8) return true; // a run still slides after letting go
     }
@@ -921,7 +921,7 @@ export class CpuController implements Controller {
     for (const h of hs) {
       if (h.kind === 'avalanche') {
         // the snow wall: frames until its front reaches us (only once it is rolling)
-        const front = avalancheX(h, (world.tick + (h.offset ?? 0)) % h.period);
+        const front = avalancheX(h, (world.stageTick + (h.offset ?? 0)) % h.period);
         if (front === null || !self.grounded) continue;
         const ahead = (self.x - front) * ((h.travel ?? 1) >= 0 ? 1 : -1);
         const speed = Math.abs(h.travel ?? 0) / Math.max(1, h.active - 1);
@@ -931,7 +931,7 @@ export class CpuController implements Controller {
       // drifting / sliding toward the column: a move started now still carries us into it
       const drift = (h.x - self.x) * self.vx > 0 ? Math.abs(self.vx) * 10 : 0;
       if (Math.abs(self.x - h.x) >= h.w / 2 + 12 + drift || !inColumn(h, self)) continue;
-      const p = (world.tick + (h.offset ?? 0)) % h.period;
+      const p = (world.stageTick + (h.offset ?? 0)) % h.period;
       const start = h.period - h.active;
       const t = p >= start ? 0 : start - p;
       if (t < 90) due = Math.min(due, t);

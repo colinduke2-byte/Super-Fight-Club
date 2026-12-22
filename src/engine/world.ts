@@ -125,6 +125,12 @@ export class World {
   cinematic: CinematicState | null = null;
   private deploySerial = 0;
   tick = 0;
+  /** Ticks spent in cinematics so far. */
+  frozenTicks = 0;
+  /** The stage's own clock (moving platforms, hazards): it stands still during a cinematic, as the fighters do. */
+  get stageTick(): number {
+    return this.tick - this.frozenTicks;
+  }
   listener: WorldListener | null = null;
   config: WorldConfig = { smashFlick: true, itemRate: 0 };
   readonly items: Item[] = Array.from({ length: MAX_ITEMS }, (_, i) => new Item(i));
@@ -208,11 +214,12 @@ export class World {
 
   step(inputs: ReadonlyArray<Readonly<import('./buttons').FighterInput>>): void {
     this.tick++;
+    if (this.cinematic) this.frozenTicks++;
+    for (let i = 0; i < this.platforms.length; i++) this.platforms[i].update(this.stageTick); // (in a cinematic: held in place)
     if (this.cinematic) {
       this.stepCinematic();
       return;
     }
-    for (let i = 0; i < this.platforms.length; i++) this.platforms[i].update(this.tick);
     stepPillars(this);
     this.markIce();
     for (let i = 0; i < this.fighters.length; i++) this.fighters[i].update(inputs[i], this);
