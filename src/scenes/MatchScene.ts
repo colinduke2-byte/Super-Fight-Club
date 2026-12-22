@@ -18,7 +18,7 @@ import type { BossController } from '../ai/boss';
 import { makeInput } from '../engine/buttons';
 import { CHALLENGES, TIER_NAMES } from '../game/challenges';
 import { demoCaption, endDemo } from '../game/demo';
-import { fillReplayInputs, replayMeta, replayShadows, replayShadowStep, ReplaySim, resultLine, takeReplayOrigin, type Replay, type ReplayOrigin, type ReplayRecorder } from '../game/replay';
+import { fillReplayInputs, replayFlick, replayMeta, replayShadows, replayShadowStep, ReplaySim, resultLine, takeReplayOrigin, type Replay, type ReplayOrigin, type ReplayRecorder } from '../game/replay';
 import { vaultAdd } from '../game/replayVault';
 import { MatchTally, MatchTimeline, setLastTimeline, type TimelineKo } from '../game/results';
 import { MatchRunner } from '../game/runner';
@@ -571,7 +571,7 @@ export class MatchScene extends Phaser.Scene {
     }
     // humans are sampled every tick (START pauses even during the countdown)...
     const pauser = rp ? -1 : this.ctl.sampleHumans();
-    this.runner.smashFlick = rp ? rp.smashFlick : settings.smashMode === 'flick';
+    this.runner.smashFlick = rp ? replayFlick(rp, this.world.tick) : settings.smashMode === 'flick';
     if (this.flow.demoExit()) return;
     if (pauser >= 0 && st.endTimer < 0 && st.finaleMs < 0) {
       this.pauseUi.setPaused(true, 'user', pauser);
@@ -588,7 +588,7 @@ export class MatchScene extends Phaser.Scene {
     if (!rp) this.ctl.updateControllers(this.fighters, this.world);
     else replayShadowStep(this.replayShadows, this.runner, this.shadowScratch);
     this.trainer.beforeStep(this.ctl.inputs);
-    this.recorder?.record(this.ctl.inputs);
+    this.recorder?.record(this.ctl.inputs, this.runner.smashFlick);
     this.mode?.beforeStep?.();
     this.runner.step(this.ctl.inputs);
     this.tally.step(this.fighters);
@@ -739,6 +739,7 @@ export class MatchScene extends Phaser.Scene {
   private replayStep(): boolean {
     const rep = this.replay;
     if (!rep || !fillReplayInputs(rep, this.world.tick, this.ctl.inputs)) return false;
+    this.runner.smashFlick = replayFlick(rep, this.world.tick);
     replayShadowStep(this.replayShadows, this.runner, this.shadowScratch);
     this.runner.step(this.ctl.inputs);
     this.tally.step(this.fighters);

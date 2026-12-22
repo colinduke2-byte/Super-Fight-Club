@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { Button, makeInput } from '../src/engine/buttons';
 import { rollMatchSeed } from '../src/game/matchSeed';
-import { decodeReplay, encodeReplay, replayMeta, ReplaySim, type Replay } from '../src/game/replay';
+import { decodeReplay, encodeReplay, replayMeta, ReplayRecorder, replayRunnerSetup, ReplaySim, type Replay } from '../src/game/replay';
 import { MatchRunner } from '../src/game/runner';
 import { DEFAULT_RULES, newSession, session, type PlayerSlot } from '../src/game/session';
 import { MatchControllers } from '../src/scenes/match/controllers';
@@ -85,6 +86,38 @@ describe('match seeds', () => {
     expect(sim.runner.world.itemSeed).toBe(12345);
     sim.runTo(Infinity);
     expect(sim.runner.world.hash()).toBe(old.hash);
+  });
+
+  it('SMASH ATTACKS changed mid-match (pause menu) is recorded, so the replay stays in step', () => {
+    const rules = { ...DEFAULT_RULES };
+    const players = ['brick', 'vex'].map((character) => ({ character }));
+    const rec = new ReplayRecorder('classic', rules, players, true);
+    const r = new MatchRunner(replayRunnerSetup({ stage: 'classic', rules, players, smashFlick: true, ticks: 0, sticks: new Float64Array(), buttons: new Int32Array() }));
+    const ins = [makeInput(), makeInput()];
+    const moves: string[] = [];
+    r.subscribe((type, f) => {
+      if (type === 'moveStart' && f?.id === 0 && f.move) moves.push(f.move.id);
+    });
+    for (let t = 0; t < 400; t++) {
+      // a side flick with attack every 100 ticks: a smash with STICK FLICK, a tilt with BUTTON ONLY
+      const on = t % 100 >= 60 && t % 100 < 63;
+      ins[0].stickX = on ? 1 : 0;
+      ins[0].held = on ? Button.Attack : 0;
+      ins[0].pressed = t % 100 === 60 ? Button.Attack : 0;
+      ins[0].released = t % 100 === 63 ? Button.Attack : 0;
+      r.smashFlick = t < 200 || t >= 300;
+      rec.record(ins, r.smashFlick);
+      r.step(ins);
+    }
+    expect(moves[1]).toBe('fsmash');
+    expect(moves[2]).not.toBe('fsmash');
+    const live = rec.finish();
+    expect(live.flickChanges).toEqual([[200, false], [300, true]]);
+    const { replay } = decodeReplay(encodeReplay(live, replayMeta(live, null, 1)));
+    expect(replay.flickChanges).toEqual(live.flickChanges);
+    const sim = new ReplaySim(replay);
+    sim.runTo(Infinity);
+    expect(sim.runner.world.hash()).toBe(r.world.hash());
   });
 
   it('the Overseer opens differently from match to match, and its replay stays in step', () => {
