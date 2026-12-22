@@ -5,7 +5,7 @@ import { levelForSkill, type CpuLevel } from './lobby';
 import { canBeMetal } from './metal';
 import { recordArcadeClear, type ArcadeClearOutcome } from './records';
 import { HOME_STAGE, RIVAL, routeFor, type RouteStep } from './routes';
-import { recordBoss, recordEndless, recordGauntlet, type RunBestOutcome } from './runRecords';
+import { loadRunRecords, recordBoss, recordEndless, recordGauntlet, type EndlessBest, type RunBestOutcome } from './runRecords';
 import { DEFAULT_RULES, type MatchResult, type MatchRules, type PlayerSlot } from './session';
 
 export interface LadderOpponent {
@@ -81,6 +81,8 @@ export interface LadderState {
   stocksLeft?: number;
   /** Endless / Gauntlet / Boss Battle: what the finished run improved in its records. */
   best?: RunBestOutcome;
+  /** Endless: the fighter's best before this run (null: none). The record is saved after every win, so quitting keeps it. */
+  bestBefore?: EndlessBest | null;
 }
 
 /** Arcade difficulty: 1 easy, 2 normal, 3 hard, 4 very hard. */
@@ -494,6 +496,7 @@ export function ladderOutcomeFor(state: LadderState, result: MatchResult | null,
 export function applyLadderResult(state: LadderState, result: MatchResult | null, endDamage?: readonly number[], rand: () => number = Math.random): LadderOutcome {
   const won = humanSideWon(result);
   const kind = runKind(state);
+  if (kind === 'endless' && state.bestBefore === undefined) state.bestBefore = loadRunRecords().endless[state.player] ?? null;
   if (won) {
     state.kos += humanKos(result);
     state.seconds += result!.durationSec;
@@ -501,6 +504,7 @@ export function applyLadderResult(state: LadderState, result: MatchResult | null
     state.index++;
     const myDamage = Math.max(0, endDamage?.[0] ?? 0);
     if (kind === 'endless') {
+      recordEndless(state.player, state.index, state.kos);
       const next = endlessFight(state.player, state.index, rand);
       next.playerDamage = Math.min(ENDLESS_CARRY_CAP, Math.round(myDamage * ENDLESS_CARRY));
       state.fights.push(next);
@@ -525,7 +529,9 @@ export function applyLadderResult(state: LadderState, result: MatchResult | null
   if (state.continuesLeft <= 0) {
     if (kind === 'endless' && !state.best) {
       state.kos += humanKos(result); // the KOs of the round that ended the run still count
-      state.best = recordEndless(state.player, state.index, state.kos);
+      recordEndless(state.player, state.index, state.kos);
+      const was = state.bestBefore ?? null;
+      state.best = { newBest: state.index > 0 && (!was || state.index > was.wins || (state.index === was.wins && state.kos > was.kos)), prev: was ? was.wins : null };
     }
     return 'gameover';
   }
