@@ -589,7 +589,7 @@ export class ResultsScene extends MenuScene {
       // (heights from the font's real line height; the plate under them ends clear of the footer's dark band)
       const nameH = this.champName ? this.champName.getTextBounds().local.height * nameK : 0;
       const quoteH = this.champLine ? this.champLine.getTextBounds().local.height * quoteK : 0;
-      const below = s * (nr ? 16 : 10) + 9 * u + nameH / 2 + (quote ? nameH / 2 + 6 * u + quoteH / 2 : 0) + 4 * u;
+      const below = s * (nr ? 16 : 10) + 9 * u + nameH / 2 + (quote ? nameH / 2 + 3 * u + quoteH : 0) + 4 * u;
       const fy = Math.min(h * 0.74, footTop - 6 * u - below);
       this.floor = { x: nr === 0 && !portrait ? w * 0.22 : fx, y: fy, s };
       podiumTop = fy - 70 * s;
@@ -610,7 +610,7 @@ export class ResultsScene extends MenuScene {
       this.champName?.setScale(nameK).setPosition(this.floor.x, this.floor.y + s * (this.runners.length ? 16 : 10) + 9 * u);
       // short windows (phones held sideways) drop the victory quote: there is no room under the podium
       this.champLine?.setVisible(quote);
-      if (this.champName && this.champLine && this.champLine.visible) this.champLine.setScale(quoteK).setPosition(this.floor.x, this.champName.y + this.champName.displayHeight / 2 + 6 * u);
+      if (this.champName && this.champLine && this.champLine.visible) this.champLine.setScale(quoteK).setPosition(this.floor.x, this.champName.y + (nameH + quoteH) / 2 + 3 * u);
       // a plate under the name and quote so they read over any stage's ground (kept on screen beside the table)
       if (this.champName) {
         const last = this.champLine?.visible ? this.champLine : this.champName;
