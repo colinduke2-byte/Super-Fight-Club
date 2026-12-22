@@ -109,3 +109,6 @@
 2026-12-01 09:40 UTC RC1 sfc-v70rc1 = b0e4a31 GATE GREEN: npm run ci 1532 passed / 0 failed, JS 2367 KiB, artifact sha256 c00dee17..., smoke pass, release smoke 15/15, KILL_TARGETS 15/15. Merging #21 and cutting rc2 with the same gate.
 2026-12-01 09:45 UTC #21 merged (main f5b02a9); RC2 sfc-v70rc2 GATE GREEN (same as rc1, artifact sha256 b229a3fb...). Owner pinged for publish go -> owner
 2026-12-01 17:41 UTC OWNER said "publish". Published sfc-v70rc2 (f5b02a9) dist/super-fight-club.html sha256 b229a3fb... to https://claude.ai/artifact/6jy1SBiWnaLn7jakZNhtSH as Version 70 (version id 1796146858-3104), label "v70 feel release". Live read-back: built file contained byte-for-byte inside the artifact wrapper (+546 bytes). Publish VERIFIED. Rollback: release/v69 + rollback/.
+
+## 2026-12-22 version 71 (small fixes)
+PR 22 merged as fb61eb42 (= live). Artifact version id 1797952293-6593, sha256 d48fb4b03c13104d..., REPLAY_ENGINE_REV 3. vitest 1583 passed / 24 skipped, smoke passed, release checks 18/18. Previous live build: main f5b02a9b.

@@ -2,7 +2,7 @@
 
 Larger fixes and improvements, from the whole-game review of version 70 (2026-12-22) plus what was already open.
 Size: S = under a day of agent work's worth of change, M = one focused change, L = several, XL = a project.
-"Owner" = needs the owner's decision before anyone starts. Small bugs from the same review went into branch v71/fixes.
+"Owner" = needs the owner's decision before anyone starts. Small bugs from the same review were fixed in version 71 (PR 22, main fb61eb42).
 
 ## 1. Do first: players hit these
 
@@ -14,7 +14,7 @@ Size: S = under a day of agent work's worth of change, M = one focused change, L
    Freeze immunity after a freeze would be a balance change (owner).
 3. **"Rotate your phone" has no way out (M, owner picks the wording).** With rotation lock on you can't play or quit. Add QUIT and
    PLAY ANYWAY. `src/display.ts:216`.
-4. **Small-screen layouts (M).** Records unreadable in phone landscape; Settings help over the last row; titles under BACK and
+4. **Small-screen layouts (M).** Records (MATCHUPS, HISTORY, STATS) unreadable in phone landscape; Settings help over the last row; titles under BACK and
    tiny How to Play text in portrait.
 5. **Arcade, Gauntlet and Endless runs are lost if the page closes (M).** Offer CONTINUE RUN between fights.
 6. **TEXT SIZE 150% makes some text smaller (M).** Character select and stage select shrink to fit; both need a real large layout.
