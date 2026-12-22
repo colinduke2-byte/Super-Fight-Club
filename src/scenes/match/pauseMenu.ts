@@ -103,9 +103,11 @@ export class PauseMenu {
       if (document.hidden) onBlur();
     };
     window.addEventListener('blur', onBlur);
+    s.renderer.on('losewebgl', onBlur); // the graphics driver dropped the page: a black screen until it is back
     document.addEventListener('visibilitychange', onVisibility);
     s.events.once('shutdown', () => {
       window.removeEventListener('blur', onBlur);
+      s.renderer.off('losewebgl', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
     });
   }

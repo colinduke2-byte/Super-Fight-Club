@@ -220,8 +220,9 @@ class Announcer {
         done();
         // the engine cannot speak at all (no voices installed, no speech service): fall back for good, and still make this
         // call if it failed straight away
-        if (!started && (ev?.error === 'synthesis-failed' || ev?.error === 'synthesis-unavailable' || ev?.error === 'voice-unavailable' || ev?.error === 'audio-hardware')) {
-          this.mute = true;
+        if (!started && (ev?.error === 'synthesis-failed' || ev?.error === 'synthesis-unavailable' || ev?.error === 'voice-unavailable' || ev?.error === 'audio-hardware' || ev?.error === 'not-allowed')) {
+          // ('not-allowed' may only mean before the first press: later calls try again)
+          if (ev.error !== 'not-allowed') this.mute = true;
           if (this.now() - now < 400) this.fallback(text);
         }
       };

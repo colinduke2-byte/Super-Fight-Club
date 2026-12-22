@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { PIXEL_FONT, up } from '../art/pixelFont';
 import { ACTION_LABEL, ALL_ACTIONS, BUTTON_ACTIONS, RESERVED_PAD_BUTTONS, type Action, type ButtonAction } from '../input/actions';
 import { bindings, type RebindResult } from '../input/bindings';
-import type { GamepadDevice } from '../input/gamepad';
+import { safeGetGamepads, type GamepadDevice } from '../input/gamepad';
 import { inputManager } from '../input/inputManager';
 import { keyboardHub } from '../input/keyboard';
 import type { MenuEvent } from '../input/menuInput';
@@ -315,7 +315,7 @@ export class ControlsScene extends MenuScene {
   /** Rebindable buttons (standard mapping 0..15, minus the hard-wired d-pad) currently down on a pad. */
   private pressedButtons(index: number): Set<number> {
     const out = new Set<number>();
-    const p = navigator.getGamepads()[index];
+    const p = safeGetGamepads()[index];
     if (!p) return out;
     for (let i = 0; i < Math.min(16, p.buttons.length); i++) if (p.buttons[i].pressed && !RESERVED_PAD_BUTTONS.has(i)) out.add(i);
     return out;

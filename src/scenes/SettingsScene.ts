@@ -3,7 +3,7 @@ import { PIXEL_FONT, up } from '../art/pixelFont';
 import { sfx } from '../audio/sfx';
 import type { MenuEvent } from '../input/menuInput';
 import { resetSettings, saveSettings, settings, type ParticleQuality, type RenderQuality, type Settings, type SmashMode, SPRINT_LABEL, stepSprint } from '../settings';
-import { applySize, fullscreenSupported, isIosBrowser, showHomeScreenTip } from '../display';
+import { applySize, fullscreenSupported, isIosBrowser, showHomeScreenTip, toggleFullscreen } from '../display';
 import { COLORS, MenuList, MenuScene, PANEL, PORT_SHAPES, drawButton, drawPanel, drawPortShape, playerColors, pointerXY, tapMin, text, textPx, type MenuBackdrop, type MenuItem } from '../ui/menuKit';
 
 const QUALITY: ParticleQuality[] = ['low', 'medium', 'high'];
@@ -55,6 +55,8 @@ export class SettingsScene extends MenuScene {
   private back = 'ModeSelect';
   private backData: object | undefined;
   private overlay = false;
+  /** The browser turned fullscreen down (a frame that does not allow it). */
+  private fullscreenRefused = false;
   /** The match pause menu offers SETTINGS only when this scene can open over it. */
   readonly overlaySupported = true;
   /** RESET TO DEFAULTS asks for a second press. */
@@ -191,8 +193,8 @@ export class SettingsScene extends MenuScene {
               }
             : {
                 label: 'FULLSCREEN', hint: 'Fill the whole screen. On a phone it also turns the game sideways where the browser allows.',
-                value: () => onOff(this.scale.isFullscreen),
-                onConfirm: () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()),
+                value: () => (this.fullscreenRefused || !fullscreenSupported() ? 'NOT AVAILABLE HERE' : onOff(this.scale.isFullscreen)),
+                onConfirm: () => toggleFullscreen(this.scale, () => (this.fullscreenRefused = true)),
               },
           sw('showPerf', 'FPS COUNTER', 'Show the frame rate in the corner during matches.'),
           { label: 'SCREEN SHAKE', hint: 'How hard the camera kicks on big hits.', value: () => pct(settings.screenShake), onLeft: step('screenShake', -0.25, 0, 1), onRight: step('screenShake', 0.25, 0, 1) },

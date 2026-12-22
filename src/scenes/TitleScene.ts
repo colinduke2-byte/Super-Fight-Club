@@ -7,6 +7,7 @@ import { CHARACTER_LIST } from '../characters';
 import { inputManager } from '../input/inputManager';
 import { keyboardHub } from '../input/keyboard';
 import { menuInput, type MenuEvent } from '../input/menuInput';
+import { safeGetGamepads } from '../input/gamepad';
 import { lastInput, moveLabel, promptFor } from '../input/prompts';
 import { watchLobbyOrigin } from './CharacterSelectScene';
 import { sfx } from '../audio/sfx';
@@ -156,8 +157,7 @@ export class TitleScene extends MenuScene {
 
   /** Any fresh button on any pad (bitmask of the first 32), optionally counting it as a press. */
   private scanPads(press: boolean): void {
-    if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
-    const pads = navigator.getGamepads();
+    const pads = safeGetGamepads();
     for (let i = 0; i < pads.length; i++) {
       const p = pads[i];
       if (!p || !p.connected) continue;

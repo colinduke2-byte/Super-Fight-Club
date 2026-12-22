@@ -19,7 +19,8 @@ export class KeyboardHub {
     if (this.attached) return;
     this.attached = true;
     target.addEventListener('keydown', this.down, { passive: false });
-    target.addEventListener('keyup', this.up, { passive: false });
+    // capture: a text dialog keeps its key events to itself, but a key let go there is still let go
+    target.addEventListener('keyup', this.up, { passive: false, capture: true });
     target.addEventListener('blur', this.clear);
     document.addEventListener('visibilitychange', this.clear);
   }
@@ -53,6 +54,8 @@ export class KeyboardHub {
   private readonly up = (e: KeyboardEvent): void => {
     if (ALWAYS_PREVENT.has(e.code)) e.preventDefault();
     this.held.delete(e.code);
+    // macOS sends no keyup for keys let go while Cmd is down: take them all as let go with it
+    if (e.code === 'MetaLeft' || e.code === 'MetaRight') this.held.clear();
   };
   private readonly clear = (): void => {
     this.held.clear();

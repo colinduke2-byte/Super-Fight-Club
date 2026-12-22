@@ -30,7 +30,7 @@ import {
 import { exportSave, importSave, readSave, RESET_ALL_TEXT, resetProgress, vaultSkippedInSave } from '../game/save';
 import { loadRunRecords } from '../game/runRecords';
 import { DIFFICULTY_NAMES } from '../game/ladder';
-import { footerHint } from '../input/prompts';
+import { copyByHand, footerHint } from '../input/prompts';
 import type { MenuEvent } from '../input/menuInput';
 import { STAGES, STAGE_LIST } from '../stages';
 import { COLORS, MenuList, MenuScene, PANEL, drawPanel, tapMin, text, textPx, type MenuBackdrop, type MenuItem } from '../ui/menuKit';
@@ -685,7 +685,7 @@ export class RecordsScene extends MenuScene {
           } catch {
             ok = false;
           }
-          say(ok ? 'Save copied.' : 'Save selected: press Ctrl+C (or Cmd+C) to copy it.');
+          say(ok ? 'Save copied.' : copyByHand('Save'));
         };
         // the clipboard call has to happen inside the click
         if (navigator.clipboard?.writeText) navigator.clipboard.writeText(area.value).then(() => say('Save copied to the clipboard.'), fallback);
