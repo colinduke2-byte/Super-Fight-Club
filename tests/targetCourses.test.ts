@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS } from '../src/characters';
-import { Button, makeInput, type FighterInput } from '../src/engine/buttons';
+import { Button, INPUT_MASK, makeInput, Sprint, type FighterInput } from '../src/engine/buttons';
 import { validateStage } from '../src/engine/stageValidation';
 import { MatchRunner } from '../src/game/runner';
-import { bestCourseRun, Ghost, InputTape, quantizeStick, recordCourseRun, resetCourseRunCache, splitDelta, TapeReader } from '../src/game/targetRuns';
+import { bestCourseRun, Ghost, InputTape, quantizeStick, recordCourseRun, resetCourseRunCache, roundToTape, splitDelta, TapeReader } from '../src/game/targetRuns';
 import { courseFor, SHARED_COURSES, TARGET_COURSES, targetCourseById } from '../src/stages/targetCourses';
 import { memStorage } from './tools/memStorage';
 import { proveCourse } from './tools/targetSolver';
@@ -76,6 +76,12 @@ describe('Target Smash ghosts and splits', () => {
       expect(ghost.fighter.y, `y at ${t}`).toBe(xs[t * 2 + 1]);
     }
     expect(ghost.over).toBe(true);
+  });
+
+  it('the live input keeps its sprint flags (only Pause is dropped)', () => {
+    const inp = { stickX: 0.3, stickY: 0, held: INPUT_MASK, pressed: Sprint.Right | Button.Pause, released: Sprint.Managed };
+    roundToTape(inp);
+    expect(inp).toEqual({ stickX: quantizeStick(0.3), stickY: 0, held: INPUT_MASK & ~Button.Pause, pressed: Sprint.Right, released: Sprint.Managed });
   });
 
   it('the tape reader gives back each tick as recorded', () => {
