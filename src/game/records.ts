@@ -404,6 +404,11 @@ export function matchHistory(): HistoryEntry[] {
   return load().history.map((h) => ({ ...h, fighters: h.fighters.map((f) => ({ ...f })) }));
 }
 
+/** Did fighter `f` of match `h` win it? (Drawn fighters share 1st place, but nobody won.) */
+export function historyWon(h: HistoryEntry, f: HistoryEntry['fighters'][number]): boolean {
+  return f.placement === 1 && h.result !== 'DRAW';
+}
+
 /** Per stage: matches played with a human and how many a human won (win rate = wins / played). */
 export function stageWinRates(): { stage: string; played: number; wins: number }[] {
   const s = load().stats;
@@ -449,7 +454,8 @@ export interface StatsMatch {
 
 /**
  * Lifetime stats for one finished match: play time, stage use, totals and longest combo of the human players, and
- * the head-to-head table (each human against every opponent: a win when they finished ahead, by team or placement).
+ * the head-to-head table (each human against every opponent: a win when they finished ahead, by team or placement; a draw
+ * counts for neither side).
  * Does nothing for a match without a human. `ultimateKos` (player index -> KOs) overrides the per-player field.
  */
 export function recordMatchStats(result: StatsMatch, stage: string, ultimateKos?: Record<number, number>): void {
@@ -464,6 +470,7 @@ export function recordMatchStats(result: StatsMatch, stage: string, ultimateKos?
     const humanWon = humans.some((p) => (result.winnerTeam >= 0 ? p.team === result.winnerTeam : p.index === result.winner));
     if (humanWon) s.stageWins[stage] = (s.stageWins[stage] ?? 0) + 1;
   }
+  const drawn = result.winner < 0 && result.winnerTeam < 0;
   for (const p of humans) {
     s.kos += count(p.kos);
     s.falls += count(p.falls);
@@ -475,7 +482,7 @@ export function recordMatchStats(result: StatsMatch, stage: string, ultimateKos?
       s.bestComboBy = p.character;
     }
     for (const q of result.players) {
-      if (q === p) continue;
+      if (q === p || drawn) continue;
       const teams = result.winnerTeam >= 0 || (p.team >= 0 && q.team >= 0);
       if (teams && p.team === q.team) continue; // a team-mate is not an opponent
       let won: boolean | null;

@@ -10,6 +10,8 @@ import {
   challengeBests,
   clearedChallenges,
   fighterRecords,
+  historyWon,
+  type HistoryEntry,
   invalidateRecordsCache,
   lifetimeStats,
   mostUsedStage,
@@ -104,6 +106,16 @@ describe('deeper records', () => {
     expect(mostUsedStage()).toBe('classic');
     expect(s.matchups.brick.vex).toEqual({ w: 1, l: 1 });
     expect(s.matchups.nova).toEqual({ vex: { w: 1, l: 0 }, agni: { w: 1, l: 0 } });
+  });
+
+  it('a draw counts for neither side of the head-to-head, and nobody is marked as its winner', () => {
+    recordMatchStats(res([pl(0, 'rime', { placement: 1 }), pl(1, 'vex', { placement: 1 })], { winner: -1 }), 'classic');
+    recordMatchStats(res([pl(0, 'rime', { placement: 1 }), pl(1, 'vex', { placement: 2 })], { winner: -1 }), 'classic');
+    expect(lifetimeStats().matches).toBe(2);
+    expect(lifetimeStats().matchups).toEqual({});
+    const h: HistoryEntry = { date: 1, mode: 'versus', stage: 'classic', fighters: [{ character: 'rime', type: 'human', placement: 1 }, { character: 'vex', type: 'human', placement: 1 }], result: 'DRAW', sec: 60 };
+    expect(h.fighters.some((f) => historyWon(h, f))).toBe(false);
+    expect(historyWon({ ...h, result: 'P1 WINS' }, h.fighters[0])).toBe(true);
   });
 
   it('team battles: team-mates are not opponents', () => {

@@ -20,6 +20,7 @@ import {
   fighterRecords,
   formatSec,
   HISTORY_MAX,
+  historyWon,
   matchHistory,
   stageWinRates,
   formatTicks,
@@ -357,8 +358,8 @@ export class RecordsScene extends MenuScene {
     };
     const nm = (id: string): string => bare(CHARACTER_LIST.find((c) => c.id === id)?.name ?? id).slice(0, 7);
     const rows = all.slice(this.histAt, this.histAt + HISTORY_ROWS).map((h) => {
-      const who = h.fighters.map((f) => `${f.placement === 1 ? '*' : ''}${nm(f.character)}`).join(h.fighters.length > 2 ? ',' : ' VS ');
-      return { text: `${when(h.date)}  ${h.mode.slice(0, 9).padEnd(10)}${who.slice(0, 30).padEnd(31)}${(STAGES[h.stage]?.name ?? h.stage).slice(0, 12).padEnd(13)}${h.result.slice(0, 22).padEnd(23)}${formatSec(h.sec).padStart(6)}`, tint: h.fighters.some((f) => f.type === 'human' && f.placement === 1) ? COLORS.good : COLORS.text };
+      const who = h.fighters.map((f) => `${historyWon(h, f) ? '*' : ''}${nm(f.character)}`).join(h.fighters.length > 2 ? ',' : ' VS ');
+      return { text: `${when(h.date)}  ${h.mode.slice(0, 9).padEnd(10)}${who.slice(0, 30).padEnd(31)}${(STAGES[h.stage]?.name ?? h.stage).slice(0, 12).padEnd(13)}${h.result.slice(0, 22).padEnd(23)}${formatSec(h.sec).padStart(6)}`, tint: h.fighters.some((f) => f.type === 'human' && historyWon(h, f)) ? COLORS.good : COLORS.text };
     });
     if (!rows.length) rows.push({ text: `NO MATCHES YET: THE LAST ${HISTORY_MAX} ARE KEPT HERE.`, tint: COLORS.dim });
     this.table2(`${'DATE'.padEnd(13)}${'MODE'.padEnd(10)}${'FIGHTERS (* WON)'.padEnd(31)}${'STAGE'.padEnd(13)}${'RESULT'.padEnd(23)}${'TIME'.padStart(6)}`, rows);

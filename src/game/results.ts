@@ -4,7 +4,8 @@ import type { MatchResult, PlayerResult, PlayerSlot } from './session';
 /**
  * Turns the live match scores into the results screen data.
  * Placement: the winner is 1st; in stock matches the rest rank by elimination order (last out = 2nd), then
- * stocks; in time matches by points (KOs - falls).
+ * stocks; in time matches by points (KOs - falls), the fighters who went to sudden death (`contenders`) ahead of the rest
+ * and ranked by who fell last. Tied fighters share a placement, so a draw has more than one 1st and no winner.
  */
 export function buildResult(
   slots: readonly PlayerSlot[],
@@ -18,19 +19,22 @@ export function buildResult(
   winnerTeam = -1,
   bestCombo: readonly number[] = [],
   tally: Pick<MatchTally, 'ultKos' | 'ledgeGrabs' | 'biggestLaunch'> | null = null,
+  contenders: readonly number[] = [],
 ): MatchResult {
-  const order = slots.map((_, i) => i);
   const points = (i: number): number => scores[i].kos - (cfg.mode === 'time' ? scores[i].falls : 0);
-  order.sort((a, b) => {
-    if (winnerTeam >= 0 && (teams[a] === winnerTeam) !== (teams[b] === winnerTeam)) return teams[a] === winnerTeam ? -1 : 1;
-    if (a === winner) return -1;
-    if (b === winner) return 1;
-    if (cfg.mode === 'time') return points(b) - points(a);
-    const ea = scores[a].eliminated ? eliminatedAt[a] : Infinity;
-    const eb = scores[b].eliminated ? eliminatedAt[b] : Infinity;
-    if (ea !== eb) return eb - ea; // eliminated later = better
-    return scores[b].stocks - scores[a].stocks;
-  });
+  const outAt = (i: number): number => (scores[i].eliminated ? eliminatedAt[i] : Infinity);
+  /** Above 0: `b` finished ahead of `a`; 0: they tied. */
+  const compare = (a: number, b: number): number => {
+    if (winnerTeam >= 0 && (teams[a] === winnerTeam || teams[b] === winnerTeam)) return Number(teams[b] === winnerTeam) - Number(teams[a] === winnerTeam);
+    if (a === winner || b === winner) return Number(b === winner) - Number(a === winner);
+    if (cfg.mode === 'time' && !contenders.length) return points(b) - points(a);
+    const ca = contenders.includes(a);
+    if (ca !== contenders.includes(b)) return ca ? -1 : 1;
+    if (contenders.length && !ca) return points(b) - points(a);
+    if (outAt(a) !== outAt(b)) return outAt(b) > outAt(a) ? 1 : -1; // eliminated later = better
+    return contenders.length ? 0 : scores[b].stocks - scores[a].stocks;
+  };
+  const placement = (i: number): number => 1 + slots.filter((_, j) => j !== i && compare(i, j) > 0).length;
   const players: PlayerResult[] = slots.map((s, i) => ({
     index: s.index,
     character: s.character,
@@ -42,7 +46,7 @@ export function buildResult(
     damageDealt: damageDealt[i] ?? 0,
     bestCombo: bestCombo[i] ?? 0,
     eliminated: scores[i].eliminated,
-    placement: winnerTeam >= 0 && teams[i] === winnerTeam ? 1 : order.indexOf(i) + 1,
+    placement: placement(i),
     team: teams[i] ?? -1,
     ...(tally ? { ultimateKos: tally.ultKos[i] ?? 0, ledgeGrabs: tally.ledgeGrabs[i] ?? 0, biggestLaunch: tally.biggestLaunch[i] ?? 0 } : {}),
   }));
