@@ -688,7 +688,12 @@ async function pageChecks() {
       }
       return 'Escape and KeyJ';
     });
+    await closePage(page);
+    page = null;
     await attempt('14 losing the graphics context pauses the match', async () => {
+      page = await openPage('?stage=classic&players=2&cpu=1', false, { width: 640, height: 360 });
+      await waitMatchRunning(page, 30);
+      if (await paused(page)) throw new Fail('already paused');
       await page.evaluate(() => window.__game.canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext());
       await waitPaused(page, true);
       return 'paused';
