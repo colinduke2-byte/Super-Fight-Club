@@ -50,10 +50,10 @@ export function resolveMatchSetup(): MatchSetup {
   const isTraining = !rep && session.mode === 'training';
   const isLaunch = !rep && session.mode === 'launch' && slots.length === 2;
   const chal = !rep && session.mode === 'challenge' ? challengeById(session.challenge) : undefined;
-  // versus rules (timed, stamina...) belong to versus: arcade and the single-player modes always play standard stocks
+  // versus rules (timed, stamina, modifiers, stage forms...) belong to versus: training, arcade and the single-player modes always play standard stocks
   // (ladder fights: standard stocks plus what the fight sets up: teams, carried-over damage, a metal rival)
   const arcade = !rep && session.mode === 'arcade' && !!session.ladder;
-  const rules = rep ? rep.rules : chal ? challengeRules(chal) : session.mode === 'versus' || session.mode === 'training' ? session.rules : arcade ? rulesForSlots(slots) : { ...DEFAULT_RULES };
+  const rules = rep ? rep.rules : chal ? challengeRules(chal) : session.mode === 'versus' ? session.rules : arcade ? rulesForSlots(slots) : { ...DEFAULT_RULES };
   const stageId = rep ? rep.stage : session.stage;
   const base = STAGES[stageId] ?? targetCourseById(stageId)?.stage ?? sandboxStage;
   // the stage in the rules' form, hazards per the rules (versus, challenges, replays), damage ratio and launch rate

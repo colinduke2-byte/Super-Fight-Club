@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Button, makeInput } from '../src/engine/buttons';
+import { CHARACTERS } from '../src/characters';
+import { createProfile, reloadProfiles, setActiveProfiles } from '../src/game/profiles';
+import { slotLabels } from '../src/scenes/match/labels';
+import { memStorage } from './tools/memStorage';
 import { rollMatchSeed } from '../src/game/matchSeed';
 import { decodeReplay, encodeReplay, replayMeta, ReplayRecorder, replayRunnerSetup, ReplaySim, type Replay } from '../src/game/replay';
 import { MatchRunner } from '../src/game/runner';
@@ -40,6 +44,32 @@ function play(setup: MatchSetup, ticks: number): { drops: string; hash: number; 
   }
   return { drops: drops.join(' '), hash: r.world.hash(), opening: moves.slice(0, 12).join(' '), replay: setup.recorder!.finish() };
 }
+
+describe('match setup', () => {
+  it('training plays its own rules, not the last versus modifiers, form and ratios', () => {
+    session.mode = 'training';
+    session.stage = 'classic';
+    session.players = [cpu(0, 'vex', { type: 'human' }), cpu(1, 'brick')];
+    session.rules = { ...DEFAULT_RULES, modifier: 'giant', stageForm: 'plain', damageRatio: 2, launchRate: 0.5 };
+    const s = resolveMatchSetup();
+    const r = new MatchRunner(s.runner);
+    expect(s.stage.form ?? 'normal').toBe('normal');
+    expect(r.world.config.damageRatio ?? 1).toBe(1);
+    expect(r.fighters.map((f) => f.stats.weight)).toEqual([CHARACTERS.vex.stats.weight, CHARACTERS.brick.stats.weight]);
+  });
+
+  it('a replay from the vault labels its fighters P1-P4, not with the names playing now', () => {
+    memStorage();
+    reloadProfiles();
+    const p = createProfile('ANNA');
+    setActiveProfiles([p.ok ? p.profile.id : null]);
+    const slots = [cpu(0, 'vex'), cpu(1, 'brick'), cpu(2, 'nova'), cpu(3, 'overseer', { boss: true })];
+    const recorded = [{ character: 'vex', type: 'human' as const }, { character: 'brick', type: 'human' as const }, { character: 'nova', type: 'cpu' as const }, { character: 'overseer', type: 'cpu' as const, boss: true }];
+    expect(slotLabels(slots, { recorded, named: false })).toEqual(['P1', 'P2', 'CPU', 'BOSS']);
+    expect(slotLabels(slots, { recorded, named: true })).toEqual(['ANNA', 'P2', 'CPU', 'BOSS']);
+    setActiveProfiles([]);
+  });
+});
 
 describe('match seeds', () => {
   it('rolls a seed per match; dev URL runs keep the fixed one unless they name one', () => {

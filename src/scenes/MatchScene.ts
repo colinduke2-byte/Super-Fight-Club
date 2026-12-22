@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { profileLabel } from '../game/profiles';
 import { ALT_LOOKS, assignPalettes } from '../art/palettes';
 import { ensureStageArt, stageArtReady } from '../art/stageArt';
 import { up } from '../art/pixelFont';
@@ -57,6 +56,7 @@ import { MatchControllers } from './match/controllers';
 import { Countdown } from './match/countdown';
 import { MatchFlow } from './match/flow';
 import { canvasDpr, hudUnit, loadingCard, MatchHud } from './match/hudLayout';
+import { slotLabels } from './match/labels';
 import { LaunchMode } from './match/launchMode';
 import type { MatchModeHooks } from './match/mode';
 import { PauseMenu } from './match/pauseMenu';
@@ -406,10 +406,8 @@ export class MatchScene extends Phaser.Scene {
     this.launchView = this.launch ? new LaunchView(this, this.worldLayer, this.launch, bestLaunch(this.slots[0].character), stage.blast.right - 400) : null;
     const tagColors = this.fighters.map((f) => (f.team >= 0 ? COLORS.p[f.team] : COLORS.p[f.id % 4]));
     this.views.forEach((v, i) => (v.color = tagColors[i]));
-    // with several CPUs each gets its port number so stacked tags and HUDs can be told apart
-    const kind = (i: number): 'human' | 'cpu' => (rep ? (rep.players[i]?.type ?? 'cpu') : this.slots[i].type === 'human' ? 'human' : 'cpu');
-    const cpus = this.slots.filter((s, i) => kind(i) === 'cpu' && !s.boss).length;
-    this.labels = this.slots.map((s, i) => (s.boss ? 'BOSS' : this.isTraining ? (i === 0 ? 'YOU' : 'DUMMY') : kind(i) === 'cpu' ? (cpus > 1 ? `CPU${i + 1}` : 'CPU') : profileLabel(`P${i + 1}`)));
+    // a replay from the vault (or in the attract demo) may be anyone's: only the match just played shows the names picked for it
+    this.labels = slotLabels(this.slots, { training: this.isTraining, recorded: rep?.players, named: !rep || (this.origin === 'results' && !session.demo) });
     this.tags = new PlayerTags(this, this.uiLayer, this.fighters, this.views, this.labels, tagColors);
     this.bubblesSay = new TauntBubbles(this, this.uiLayer, this.fighters, this.views);
     this.cutIn = new UltCutIn(this, this.uiLayer);

@@ -4,7 +4,6 @@ import type { Fighter } from '../engine/fighter';
 import type { FighterView } from './FighterView';
 import { drawPortShape, portOfColor } from './menuKit';
 import { settings } from '../settings';
-import { profileLabel } from '../game/profiles';
 import { placeTag } from './tagPlacement';
 
 /**
@@ -53,8 +52,7 @@ export class PlayerTags {
       const p = portOfColor(c);
       return p >= 0 ? p : i % 4;
     });
-    this.texts = labels.map((l, i) => {
-      const name = profileLabel(l);
+    this.texts = labels.map((name, i) => {
       const t = scene.add.bitmapText(0, 0, PIXEL_FONT, crowded ? shortTag(name) : name).setOrigin(0.5, 1).setTint(colors[i]);
       layer.add(t);
       return t;
