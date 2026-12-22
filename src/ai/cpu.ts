@@ -2207,6 +2207,12 @@ export class CpuController implements Controller {
       }
       if (this.hotAhead(self, world, this.sx)) this.sx = 0;
       if (p.smart && this.tryAerial(self, world, tgt, chasing ? 1 : p.aggression)) return;
+      // the rival stands on a platform one jump does not reach (a top platform): double jump near the top of the hop
+      const up = tgt.grounded ? tgt.groundPlat : null;
+      if (up && self.jumpsLeft > 0 && !self.helpless && self.vy > -1 && overStage(self.x, self.y, world) && dist < 110 && self.y > up.top + 4 && self.y - up.top < 130 && (this.prevHeld & Button.Jump) === 0) {
+        this.held |= Button.Jump;
+        return;
+      }
       // winged fighters glide in on a rival ahead and below, then strike out of the glide (Halcyon's Talon Dive)
       const gl = self.data.glide;
       if (gl && p.smart && self.jumpsLeft === 0 && self.vy > 0 && !self.helpless && self.facing === dir && dist > 30 && dist < 200 && dy > -10 && dy < 120 && overStage(self.x + dir * 40, self.y, world) && self.glideFrames < gl.max) {
