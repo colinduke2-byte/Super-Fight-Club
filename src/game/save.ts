@@ -1,11 +1,15 @@
 import { CHARACTER_LIST } from '../characters';
 import { DIFFICULTY_KEY } from './ladder';
 import { LAST_FIGHTER_KEY, QUICK_CPU_KEY } from './quick';
-import { RECORDS_VERSION, recordsFrom, recordsSnapshot, replaceRecords, type Records } from './records';
+import { clearedCount } from './challenges';
+import { dailyFrom, dailyResults, replaceDaily, type DailyBest } from './daily';
+import { launchBoards, launchBoardsFrom, replaceLaunchBoards, type LaunchEntry } from './launch';
+import { RECORDS_VERSION, recordsFrom, recordsSnapshot, replaceRecords, resetRecords, resetRecordSection, type Records, type RecordSection } from './records';
 import { favouritesForSave, favouritesFrom, restoreFavourites, vaultCached, type SavedFavourite } from './replayVault';
 import { RULES_KEY, sanitizeRules } from './rulesets';
 import type { MatchRules } from './session';
-import { RUN_RECORDS_KEY, loadRunRecords, type RunRecords } from './runRecords';
+import { clearCourseRuns } from './targetRuns';
+import { RUN_RECORDS_KEY, clearRunRecords, loadRunRecords, type RunRecords } from './runRecords';
 import { PROFILES_KEY, listProfiles, profilesFrom, reloadProfiles, type PlayerProfile } from './profiles';
 
 /** Storage keys of the other progress a save carries (owned by trials.ts and tutorial.ts). */
@@ -31,6 +35,10 @@ export interface SaveExtras {
   runRecords?: RunRecords;
   /** Local player names and their win counts (profiles.ts). */
   profiles?: PlayerProfile[];
+  /** Each day's daily challenge result (the streak is counted from them). */
+  daily?: Record<string, DailyBest>;
+  /** Launch Contest top fives, per fighter. */
+  launchBoard?: Record<string, LaunchEntry[]>;
 }
 
 /** Validate run records from a save (the same rules runRecords.ts reads storage with; bad entries are dropped). */
@@ -119,6 +127,8 @@ export function extrasFrom(d: unknown): SaveExtras {
   if (Array.isArray(d.vault)) out.vault = favouritesFrom(d.vault);
   if (isObj(d.runRecords)) out.runRecords = runRecordsFrom(d.runRecords);
   if (Array.isArray(d.profiles)) out.profiles = profilesFrom(d.profiles);
+  if (isObj(d.daily)) out.daily = dailyFrom(d.daily);
+  if (isObj(d.launchBoard)) out.launchBoard = launchBoardsFrom(d.launchBoard);
   return out;
 }
 
@@ -136,6 +146,10 @@ export function currentExtras(): SaveExtras {
   if (Object.keys(runs.endless).length || Object.keys(runs.gauntlet).length || Object.keys(runs.boss).length) x.runRecords = runRecordsFrom(runs);
   const names = listProfiles();
   if (names.length) x.profiles = profilesFrom(names);
+  const daily = dailyResults();
+  if (Object.keys(daily).length) x.daily = daily;
+  const boards = launchBoards();
+  if (Object.keys(boards).length) x.launchBoard = boards;
   return x;
 }
 
@@ -166,6 +180,8 @@ export function applyExtras(x: SaveExtras): void {
     put(PROFILES_KEY, { list: x.profiles, last: [] });
     reloadProfiles();
   }
+  if (x.daily) replaceDaily(x.daily);
+  if (x.launchBoard) replaceLaunchBoards(x.launchBoard);
   // the vault is asynchronous storage: its favourites arrive a moment later (and never replace what is there)
   if (x.vault?.length) void restoreFavourites(x.vault).catch(() => undefined);
 }
@@ -217,11 +233,28 @@ export function importSave(text: string): ImportResult {
   return { ok: true, records, summary: summarize(records, r.extras), ...(r.extras ? { extras: r.extras } : {}) };
 }
 
+/** What RESET EVERYTHING clears beyond the sections of the list, and what it leaves alone (shown above the reset buttons). */
+export const RESET_ALL_TEXT = 'EVERYTHING clears all of these, plus the Endless, Gauntlet and Boss Battle bests and the combo trials. Player names, saved replays, rules, settings and controls stay.';
+
+/** Records > SAVE DATA > RESET: forgets one part of the progress, or all of it, wherever it is kept. */
+export function resetProgress(section: RecordSection | 'all'): void {
+  const all = section === 'all';
+  if (all) resetRecords();
+  else resetRecordSection(section);
+  if (all || section === 'targets') clearCourseRuns();
+  if (all || section === 'launch') replaceLaunchBoards({});
+  if (all || section === 'challenges') replaceDaily({});
+  if (all) {
+    clearRunRecords();
+    applyExtras({ trials: [] });
+  }
+}
+
 /** One line on what a save holds. */
 export function summarize(r: Records, x?: SaveExtras): string {
   const played = Object.values(r.fighters).reduce((n, f) => n + f.played, 0);
   const clears = Object.values(r.arcade).reduce((n, a) => n + a.clears, 0);
-  const chal = Object.keys(r.challenges).length;
+  const chal = clearedCount(r.challenges);
   const trials = x?.trials ? `, ${x.trials.length} trials` : '';
   const vault = x?.vault?.length ? `, ${x.vault.length} favourite replays` : '';
   const runs = x?.runRecords ? Object.keys(x.runRecords.endless).length + Object.keys(x.runRecords.gauntlet).length + Object.keys(x.runRecords.boss).length : 0;

@@ -3,7 +3,7 @@ import { settings } from '../settings';
 import { fighterAnimKey, fighterTextureKey, uiTexK } from '../art/proceduralFighter';
 import { PIXEL_FONT, up } from '../art/pixelFont';
 import { CHARACTER_LIST } from '../characters';
-import { CHALLENGES, TIER_COLORS, TIER_NAMES } from '../game/challenges';
+import { CHALLENGES, clearedCount, TIER_COLORS, TIER_NAMES } from '../game/challenges';
 import { vaultList } from '../game/replayVault';
 import { clearedTrials, trialsFor } from '../game/trials';
 import {
@@ -25,11 +25,9 @@ import {
   stageWinRates,
   formatTicks,
   lifetimeStats,
-  resetRecordSection,
-  resetRecords,
   type RecordSection,
 } from '../game/records';
-import { exportSave, importSave, readSave, vaultSkippedInSave } from '../game/save';
+import { exportSave, importSave, readSave, RESET_ALL_TEXT, resetProgress, vaultSkippedInSave } from '../game/save';
 import { loadRunRecords } from '../game/runRecords';
 import { DIFFICULTY_NAMES } from '../game/ladder';
 import { footerHint } from '../input/prompts';
@@ -267,7 +265,8 @@ export class RecordsScene extends MenuScene {
     const recs = fighterRecords();
     const fav = Object.entries(s.stages).sort((a, b) => b[1] - a[1])[0];
     const main = CHARACTER_LIST.map((c) => [c, recs[c.id]?.played ?? 0] as const).sort((a, b) => b[1] - a[1])[0];
-    const medals = Object.values(challengeBests()).filter((b) => b.tier === 3).length;
+    const bests = challengeBests();
+    const medals = CHALLENGES.filter((c) => bests[c.id]?.tier === 3).length;
     const clears = Object.values(arcadeRecords()).reduce((n, a) => n + a.clears, 0);
     const totals: [string, string][] = [
       ['PLAY TIME', formatSec(s.playSec)],
@@ -605,7 +604,7 @@ export class RecordsScene extends MenuScene {
     this.list.update(time);
     const cleared = clearedChallenges();
     const bests = challengeBests();
-    const n = Object.keys(cleared).length;
+    const n = clearedCount(cleared);
     const gold = CHALLENGES.filter((c) => bests[c.id]?.tier === 3).length;
     this.chal.setText(`CHALLENGES CLEARED  ${n} / ${CHALLENGES.length}    GOLD MEDALS  ${gold}`).setTint(n === CHALLENGES.length ? COLORS.hot : COLORS.good);
   }
@@ -653,7 +652,7 @@ export class RecordsScene extends MenuScene {
       return b;
     };
     el('h2', `margin:0 0 6px;font-size:20px;color:#ffd46a;letter-spacing:2px`, 'SAVE DATA');
-    el('p', 'margin:0 0 10px;color:#c8c4ec', 'Copy the text below to keep your records somewhere safe or move them to another browser. To load a save, paste its text into the box and press LOAD. Settings and controls are not part of the save. Starred replays from the replay vault ride along (as many as fit); loading a save adds them to the vault.');
+    el('p', 'margin:0 0 10px;color:#c8c4ec', 'Copy the text below to keep your records somewhere safe or move them to another browser. To load a save, paste its text into the box and press LOAD. Settings, controls and Target Smash ghosts are not part of the save. Starred replays from the replay vault ride along (as many as fit); loading a save adds them to the vault.');
     const area = el('textarea', 'width:100%;height:120px;box-sizing:border-box;background:#07060f;color:#7fe8ff;border:2px solid #3c3478;font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;padding:6px;resize:vertical');
     area.spellcheck = false;
     area.setAttribute('aria-label', 'Save text');
@@ -724,7 +723,7 @@ export class RecordsScene extends MenuScene {
       load.textContent = 'LOAD PASTED SAVE';
     });
     el('h3', 'margin:14px 0 4px;font-size:15px;color:#ffd46a;letter-spacing:1px', 'RESET');
-    el('p', 'margin:0 0 6px;color:#c8c4ec', 'Clears one part of your records. Press twice to confirm. Copy your save first if you may want it back.');
+    el('p', 'margin:0 0 6px;color:#c8c4ec', `Clears one part of your records. ${RESET_ALL_TEXT} Press twice to confirm. Copy your save first if you may want it back.`);
     const row2 = el('div', 'display:flex;flex-wrap:wrap');
     const resets: HTMLButtonElement[] = [];
     const arm = (b: HTMLButtonElement, label: string, run: () => void) => {
@@ -750,7 +749,7 @@ export class RecordsScene extends MenuScene {
       const label = s.label.toUpperCase();
       const b = button(
         `RESET ${label}`,
-        (bb) => arm(bb, label, () => (s.id === 'all' ? resetRecords() : resetRecordSection(s.id))),
+        (bb) => arm(bb, label, () => resetProgress(s.id)),
         row2,
       );
       b.dataset.label = `RESET ${label}`;

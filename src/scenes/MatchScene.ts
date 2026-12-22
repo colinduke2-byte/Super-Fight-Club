@@ -16,7 +16,7 @@ import { currentFight } from '../game/ladder';
 import type { LaunchContest } from '../game/launch';
 import type { BossController } from '../ai/boss';
 import { makeInput } from '../engine/buttons';
-import { CHALLENGES, TIER_NAMES } from '../game/challenges';
+import { challengeRunLine } from '../game/challenges';
 import { demoCaption, endDemo } from '../game/demo';
 import { fillReplayInputs, replayFlick, replayMeta, replayShadows, replayShadowStep, ReplaySim, resultLine, takeReplayOrigin, type Replay, type ReplayOrigin, type ReplayRecorder } from '../game/replay';
 import { vaultAdd } from '../game/replayVault';
@@ -824,8 +824,7 @@ export class MatchScene extends Phaser.Scene {
     if (this.isTargets && session.targetRun) line = session.targetRun.cleared ? `CLEAR ${formatTicks(session.targetRun.ticks)}` : `${session.targetRun.broken}/${session.targetRun.total} TARGETS`;
     else if (this.isLaunch && session.launchRun) line = `${session.launchRun.distance.toFixed(1)} M`;
     else if (session.mode === 'challenge' && session.challengeRun) {
-      const c = CHALLENGES.find((x) => x.id === session.challengeRun?.id);
-      line = `${session.challengeRun.earned ? TIER_NAMES[session.challengeRun.earned] : 'FAILED'}${c ? ` ${c.title.toUpperCase()}` : ''}`.slice(0, 40);
+      line = challengeRunLine(session.challengeRun);
     }
     recordHistory({ date: Date.now(), mode, stage: this.runner.stage.id, fighters: this.slots.map((sl, i) => ({ character: sl.character, type: sl.type, placement: res.players[i]?.placement ?? 0 })), result: line, sec: res.durationSec });
     const r = session.replay;

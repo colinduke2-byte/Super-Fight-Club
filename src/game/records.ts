@@ -596,14 +596,14 @@ export type RecordSection = 'fighters' | 'arcade' | 'challenges' | 'targets' | '
 export const RECORD_SECTIONS: { id: RecordSection; label: string }[] = [
   { id: 'fighters', label: 'Versus records' },
   { id: 'arcade', label: 'Arcade clears' },
-  { id: 'challenges', label: 'Challenge medals' },
-  { id: 'targets', label: 'Target Smash times' },
+  { id: 'challenges', label: 'Challenge and daily medals' },
+  { id: 'targets', label: 'Target Smash times and ghosts' },
   { id: 'launch', label: 'Launch Contest distances' },
   { id: 'stats', label: 'Lifetime stats and matchups' },
   { id: 'history', label: 'Match history' },
 ];
 
-/** Forget one section. */
+/** Forget one section of these records. (Records > RESET goes through save.resetProgress, which also clears what other files keep.) */
 export function resetRecordSection(section: RecordSection): void {
   const r = loadForWrite();
   if (section === 'challenges') {
@@ -615,7 +615,7 @@ export function resetRecordSection(section: RecordSection): void {
   save(r);
 }
 
-/** Forget everything (Records > RESET). */
+/** Forget everything these records hold (see save.resetProgress for all of the progress). */
 export function resetRecords(): void {
   save(empty());
 }

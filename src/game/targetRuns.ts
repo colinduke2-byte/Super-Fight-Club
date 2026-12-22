@@ -155,6 +155,12 @@ export function recordCourseRun(course: string, character: string, run: CourseRu
   return true;
 }
 
+/** Forgets every course's best run, its splits and its ghost. */
+export function clearCourseRuns(): void {
+  cache = {};
+  save();
+}
+
 /** Test hook: forget the cache (re-read storage). */
 export function resetCourseRunCache(): void {
   cache = null;

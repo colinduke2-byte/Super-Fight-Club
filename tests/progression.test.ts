@@ -4,15 +4,19 @@ import { BossController } from '../src/ai/boss';
 import { CpuController } from '../src/ai/cpu';
 import { characterById, CHARACTER_LIST } from '../src/characters';
 import { makeInput } from '../src/engine/buttons';
-import { CHALLENGES, challengeById, challengeRunResult, weightLine } from '../src/game/challenges';
+import { CHALLENGES, challengeById, challengeRunLine, challengeRunResult, clearedCount, weightLine } from '../src/game/challenges';
+import { dailyBest, dailyStreak, dayKey, recordDaily } from '../src/game/daily';
 import { applyLadderResult, buildLadder, canPickDifficulty, continueLadder, currentFight, fightSkill, ladderOutcomeFor, setLadderDifficulty, slotsForFight, SKILL_CURVES, type ArcadeDifficulty } from '../src/game/ladder';
-import { launchSlots, standardDummy } from '../src/game/launch';
+import { launchBoard, launchSlots, recordLaunchBoard, resetLaunchBoardCache, standardDummy } from '../src/game/launch';
 import { quickCpuSkill, rerollRandomPicks, QUICK_CPU_KEY } from '../src/game/quick';
-import { arcadeRecords, arcadeScore, fighterRecords, invalidateRecordsCache, lifetimeStats, recordArcadeClear, recordMatch, recordMatchStats, recordTargetTime, bestTargetTime } from '../src/game/records';
+import { loadRunRecords, recordEndless } from '../src/game/runRecords';
+import { bestCourseRun, recordCourseRun, resetCourseRunCache } from '../src/game/targetRuns';
+import { clearedTrials, markTrialCleared } from '../src/game/trials';
+import { arcadeRecords, arcadeScore, bestLaunch, challengeBests, clearedChallenges, fighterRecords, invalidateRecordsCache, lifetimeStats, recordArcadeClear, recordMatch, recordChallengeTier, recordLaunch, recordMatchStats, recordTargetTime, bestTargetTime } from '../src/game/records';
 import { fillReplayInputs, recordsReplay, ReplayRecorder } from '../src/game/replay';
 import { bodyHalf, buildResult, MatchTally, podiumSpots, type TallyFighter } from '../src/game/results';
 import { MatchRunner } from '../src/game/runner';
-import { exportSave, importSave, readSave, TRIALS_KEY, TUTORIAL_KEY } from '../src/game/save';
+import { exportSave, importSave, readSave, resetProgress, TRIALS_KEY, TUTORIAL_KEY } from '../src/game/save';
 import { DEFAULT_RULES, session, teamName, type MatchResult, type PlayerResult, type PlayerSlot } from '../src/game/session';
 import { endingCards, fightCard } from '../src/game/story';
 import { STAGES } from '../src/stages';
@@ -288,6 +292,93 @@ describe('save export v2', () => {
     expect(fighterRecords().brick.played).toBe(2);
     expect(JSON.parse(localStorage.getItem(TRIALS_KEY)!)).toHaveLength(2);
     expect(readSave(JSON.stringify({ game: 'super-fight-club', save: 3, records: {} })).ok).toBe(false);
+  });
+});
+
+describe('everything the progress keeps', () => {
+  const fill = (): void => {
+    recordTargetTime('vex', 900);
+    recordCourseRun('targets-vex', 'vex', { ticks: 900, splits: [900], tape: [], tapeTicks: 900, flick: false });
+    recordLaunch('vex', 80);
+    recordLaunchBoard('vex', 80, 120, 'P2', 5);
+    recordEndless('vex', 4, 6);
+    recordChallengeTier('heavyweight', 'vex', 3, 40);
+    recordDaily(dayKey(new Date(2026, 5, 2)), 3, 50);
+    recordDaily(dayKey(new Date(2026, 5, 1)), 1, 90);
+    markTrialCleared('vex', 'jab');
+  };
+  const today = new Date(2026, 5, 2, 12);
+  beforeEach(() => {
+    resetLaunchBoardCache();
+    resetCourseRunCache();
+  });
+
+  it('RESET EVERYTHING forgets it all, wherever it is kept', () => {
+    fill();
+    resetProgress('all');
+    for (const again of [false, true]) {
+      if (again) {
+        // (and it is gone from storage, not only from memory)
+        resetLaunchBoardCache();
+        resetCourseRunCache();
+        invalidateRecordsCache();
+      }
+      expect(bestTargetTime('vex')).toBeNull();
+      expect(bestCourseRun('targets-vex', 'vex')).toBeNull();
+      expect(bestLaunch('vex')).toBeNull();
+      expect(launchBoard('vex')).toEqual([]);
+      expect(loadRunRecords().endless).toEqual({});
+      expect(challengeBests()).toEqual({});
+      expect(dailyStreak(today)).toBe(0);
+      expect(clearedTrials().size).toBe(0);
+    }
+  });
+
+  it('resetting one part clears that part everywhere, and nothing else', () => {
+    fill();
+    resetProgress('targets');
+    expect(bestTargetTime('vex')).toBeNull();
+    expect(bestCourseRun('targets-vex', 'vex')).toBeNull();
+    expect(launchBoard('vex')).toHaveLength(1);
+    resetProgress('launch');
+    expect(bestLaunch('vex')).toBeNull();
+    expect(launchBoard('vex')).toEqual([]);
+    expect(dailyStreak(today)).toBe(2);
+    resetProgress('challenges');
+    expect(dailyStreak(today)).toBe(0);
+    expect(loadRunRecords().endless.vex.wins).toBe(4);
+    expect(clearedTrials().size).toBe(1);
+  });
+
+  it('the save carries the daily results and the launch top fives', () => {
+    fill();
+    const text = exportSave(new Date(0));
+    const old = JSON.parse(text);
+    resetProgress('all');
+    expect(importSave(text).ok).toBe(true);
+    expect(dailyStreak(today)).toBe(2);
+    expect(dailyBest('20260602')).toEqual({ tier: 3, sec: 50 });
+    expect(launchBoard('vex')).toEqual([{ m: 80, dmg: 120, who: 'P2', at: 5 }]);
+    // an export from before they were part of it leaves them alone; junk in them is dropped
+    delete old.extras.daily;
+    delete old.extras.launchBoard;
+    expect(importSave(JSON.stringify(old)).ok).toBe(true);
+    expect(dailyStreak(today)).toBe(2);
+    old.extras.daily = { '20260602': { tier: 9, sec: 1 }, x: 3, '20260601': { tier: 2, sec: 10 } };
+    old.extras.launchBoard = { vex: [{ m: 'far' }, { m: 5, dmg: 1, who: '<b>', at: 1 }], nobody: [{ m: 1, dmg: 1 }] };
+    expect(importSave(JSON.stringify(old)).ok).toBe(true);
+    expect(dailyStreak(today)).toBe(1); // (the bad day is dropped, the day before kept)
+    expect(dailyBest('20260601')?.tier).toBe(2);
+    expect(launchBoard('vex')).toEqual([{ m: 5, dmg: 1, who: '', at: 1 }]);
+  });
+
+  it('cleared dailies do not count towards the listed challenges, and the history names them', () => {
+    recordChallengeTier(CHALLENGES[0].id, 'vex', 1, 40);
+    recordChallengeTier('daily-20260602', 'vex', 3, 40);
+    expect(clearedCount(clearedChallenges())).toBe(1);
+    expect(readSave(exportSave(new Date(0)))).toMatchObject({ summary: expect.stringContaining(' 1 challenges cleared') });
+    expect(challengeRunLine({ id: 'daily-20260602', earned: 3 })).toBe('GOLD DAILY CHALLENGE');
+    expect(challengeRunLine({ id: CHALLENGES[0].id, earned: 0 })).toBe(`FAILED ${CHALLENGES[0].title.toUpperCase()}`);
   });
 });
 

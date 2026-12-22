@@ -237,6 +237,36 @@ export function recordLaunchBoard(character: string, m: number, dmg: number, who
   return place < BOARD_SIZE ? place : -1;
 }
 
+/** Leaderboards from a save: known fighters and sane entries only, best first, BOARD_SIZE each. */
+export function launchBoardsFrom(v: unknown): Record<string, LaunchEntry[]> {
+  const out: Record<string, LaunchEntry[]> = {};
+  const num = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  for (const c of CHARACTER_LIST) {
+    const list: unknown = v && typeof v === 'object' ? (v as Record<string, unknown>)[c.id] : null;
+    if (!Array.isArray(list)) continue;
+    const ok = list
+      .filter((e) => !!e && num(e.m) && e.m > 0 && num(e.dmg))
+      .map((e): LaunchEntry => ({ m: e.m, dmg: e.dmg, who: /^P[1-4]$/.test(e.who) ? e.who : '', at: num(e.at) ? e.at : 0 }));
+    if (ok.length) out[c.id] = ok.sort((a, b) => b.m - a.m || a.at - b.at).slice(0, BOARD_SIZE);
+  }
+  return out;
+}
+
+/** Every fighter's top five (the save export). */
+export function launchBoards(): Record<string, LaunchEntry[]> {
+  return launchBoardsFrom(loadBoard());
+}
+
+/** Replaces every leaderboard (a save import; {} forgets them all). */
+export function replaceLaunchBoards(boards: Record<string, LaunchEntry[]>): void {
+  board = boards;
+  try {
+    localStorage.setItem(BOARD_KEY, JSON.stringify(board));
+  } catch {
+    // storage blocked: the boards last for this session
+  }
+}
+
 /** Test hook: re-read the board from storage. */
 export function resetLaunchBoardCache(): void {
   board = null;
